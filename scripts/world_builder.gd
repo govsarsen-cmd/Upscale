@@ -81,6 +81,7 @@ func _build_village() -> void:
 	_add_interactable("meet_yuzi", "Позвать бабушку Юзю у велосипеда «Ящер»", Vector3(0, 0, -30.8), Color(0.65, 0.44, 0.23))
 
 	var stepan := StepanScript.new()
+	stepan.name = "Stepan"
 	stepan.position = Vector3(18, 0, -1)
 	stepan.active = GameState.objective_index >= 3
 	add_child(stepan)
