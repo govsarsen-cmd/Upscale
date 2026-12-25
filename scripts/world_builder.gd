@@ -296,6 +296,7 @@ func _build_school() -> void:
 	_add_ceiling_fixture(Vector3(-7, 5.95, -22), Color(0.58, 0.68, 0.82), 0.62, 8.0)
 	_add_ceiling_fixture(Vector3(7, 5.95, -9), Color(0.73, 0.78, 0.67), 0.48, 7.0)
 	_add_ground_fog(Vector3(0, 1.5, -15), Vector3(8.0, 3.2, 5.5), Color(0.48, 0.56, 0.60), 0.055)
+	_add_school_visual_details()
 
 	_add_interactable("find_school_key", "Поднять ключ со стола", Vector3(5, 0, -12.0), Color(0.72, 0.62, 0.3))
 	_add_interactable("hide_from_stepan", "Спрятаться в шкафу", Vector3(-6.5, 0, -18), Color(0.25, 0.48, 0.45))
@@ -330,6 +331,7 @@ func _build_hospital() -> void:
 		_add_ceiling_fixture(Vector3(0, 4.85, z), Color(0.66, 0.82, 0.76), 0.56, 8.5)
 	_add_ground_fog(Vector3(0, 1.35, -4), Vector3(8.2, 2.8, 5.0), Color(0.42, 0.56, 0.52), 0.07)
 	_add_ground_fog(Vector3(0, 1.25, -19), Vector3(8.0, 2.5, 5.0), Color(0.38, 0.51, 0.48), 0.065)
+	_add_hospital_visual_details()
 
 	_add_quest_trigger("leave_ward", Vector3(3.2, 0, 10), Vector3(3.0, 2.8, 3.0), "Ты вышел из палаты. В коридоре мигает аварийная лампа.")
 	_add_quest_trigger("follow_grandpa_phantom", Vector3(0, 0, -2), Vector3(4.2, 2.8, 4.2), "Фантом деда растворяется, оставляя после себя холодный след.")
@@ -604,6 +606,98 @@ func _add_school_exit_frame() -> void:
 	exit_label.pixel_size = 0.008
 	exit_label.modulate = Color(0.7, 0.16, 0.12)
 	self.add_child(exit_label)
+
+func _add_school_visual_details() -> void:
+	var frame := _material(Color(0.12, 0.075, 0.045), 0.88)
+	var chalkboard := _material(Color(0.035, 0.105, 0.09), 0.96)
+	var chalk := _material(Color(0.68, 0.67, 0.57), 0.82)
+	var grime := _material(Color(0.075, 0.065, 0.055), 0.98)
+
+	# A framed chalkboard and a stopped school clock break up the bare wall blocks.
+	_add_box_mesh(self, "Classroom chalkboard", Vector3(-11.63, 2.65, -12.0), Vector3(0.09, 1.65, 4.2), chalkboard)
+	_add_box_mesh(self, "Chalkboard top frame", Vector3(-11.55, 3.52, -12.0), Vector3(0.12, 0.12, 4.4), frame)
+	_add_box_mesh(self, "Chalkboard lower frame", Vector3(-11.55, 1.78, -12.0), Vector3(0.12, 0.12, 4.4), frame)
+	_add_box_mesh(self, "Chalk tray", Vector3(-11.42, 1.82, -12.0), Vector3(0.18, 0.055, 4.0), frame)
+	_add_box_mesh(self, "Old chalk writing", Vector3(-11.565, 2.82, -12.2), Vector3(0.018, 0.025, 1.65), chalk)
+	_add_box_mesh(self, "Old chalk underline", Vector3(-11.565, 2.52, -11.75), Vector3(0.018, 0.018, 2.2), chalk)
+
+	var clock_ring := MeshInstance3D.new()
+	clock_ring.name = "Stopped classroom clock"
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.27
+	ring.outer_radius = 0.32
+	clock_ring.mesh = ring
+	clock_ring.position = Vector3(-11.58, 4.25, -5.2)
+	clock_ring.rotation.y = PI * 0.5
+	clock_ring.material_override = frame
+	add_child(clock_ring)
+	_add_rod(self, Vector3(-11.54, 4.25, -5.2), Vector3(-11.54, 4.42, -5.2), 0.018, chalk)
+	_add_rod(self, Vector3(-11.54, 4.25, -5.2), Vector3(-11.54, 4.25, -5.36), 0.012, chalk)
+
+	# Grime streaks and cracked plaster are modeled as shallow surface geometry.
+	for index in range(7):
+		var z_position: float = -24.0 + float(index) * 3.1
+		var streak_height: float = 0.35 + float(index % 3) * 0.22
+		_add_box_mesh(self, "School plaster damp stain " + str(index), Vector3(-11.67, 2.1 + streak_height * 0.5, z_position), Vector3(0.018, streak_height, 0.12 + float(index % 2) * 0.1), grime)
+	_add_rod(self, Vector3(11.66, 3.9, -18.0), Vector3(11.66, 3.25, -17.65), 0.018, grime)
+	_add_rod(self, Vector3(11.66, 3.25, -17.65), Vector3(11.66, 2.95, -18.0), 0.014, grime)
+
+	# Separate desk legs make the furniture read as furniture, not a single cube.
+	for desk_z in [-18.2, -20.5]:
+		for desk_x in [3.9, 6.1]:
+			_add_box_mesh(self, "Classroom desk leg", Vector3(desk_x, 0.26, desk_z), Vector3(0.075, 0.52, 0.075), frame)
+		_add_box_mesh(self, "Classroom chair seat", Vector3(4.95, 0.55, desk_z - 1.0), Vector3(0.75, 0.1, 0.68), frame)
+		_add_box_mesh(self, "Classroom chair back", Vector3(4.95, 0.92, desk_z - 1.28), Vector3(0.75, 0.72, 0.08), frame)
+
+func _add_hospital_visual_details() -> void:
+	var enamel := _material(Color(0.42, 0.45, 0.42), 0.42, 0.38)
+	var steel := _material(Color(0.19, 0.22, 0.22), 0.34, 0.72)
+	var glass := _material(Color(0.20, 0.31, 0.31, 0.78), 0.24, 0.25)
+	var dark := _material(Color(0.045, 0.055, 0.06), 0.9)
+	var warning := _material(Color(0.48, 0.025, 0.025), 0.48)
+	warning.emission_enabled = true
+	warning.emission = Color(0.42, 0.008, 0.006)
+	warning.emission_energy_multiplier = 1.1
+
+	# Bed rails, frame and an IV stand add recognizable hospital silhouettes.
+	_add_rod(self, Vector3(-4.45, 0.9, 12.35), Vector3(-4.45, 1.25, 12.35), 0.035, steel)
+	_add_rod(self, Vector3(-2.35, 0.9, 12.35), Vector3(-2.35, 1.25, 12.35), 0.035, steel)
+	_add_rod(self, Vector3(-4.45, 1.25, 12.35), Vector3(-2.35, 1.25, 12.35), 0.035, steel)
+	_add_rod(self, Vector3(-4.45, 0.9, 15.55), Vector3(-4.45, 1.25, 15.55), 0.035, steel)
+	_add_rod(self, Vector3(-2.35, 0.9, 15.55), Vector3(-2.35, 1.25, 15.55), 0.035, steel)
+	_add_rod(self, Vector3(-4.45, 1.25, 15.55), Vector3(-2.35, 1.25, 15.55), 0.035, steel)
+	_add_box_mesh(self, "Bed frame apron", Vector3(-3.4, 0.35, 14), Vector3(2.15, 0.12, 3.25), enamel)
+
+	_add_rod(self, Vector3(-5.1, 0.0, 13.1), Vector3(-5.1, 2.4, 13.1), 0.035, steel)
+	_add_rod(self, Vector3(-5.55, 2.4, 13.1), Vector3(-4.65, 2.4, 13.1), 0.035, steel)
+	_add_box_mesh(self, "IV fluid bag", Vector3(-4.9, 2.08, 13.1), Vector3(0.34, 0.48, 0.13), glass)
+	_add_rod(self, Vector3(-4.9, 1.82, 13.1), Vector3(-4.9, 1.05, 13.1), 0.012, glass)
+
+	# A dark monitor with a pale ECG trace makes the nurse station recognizable.
+	_add_box_mesh(self, "Nurse station monitor", Vector3(3.8, 1.55, -9.48), Vector3(1.0, 0.72, 0.14), dark)
+	_add_box_mesh(self, "Monitor screen glass", Vector3(3.8, 1.55, -9.39), Vector3(0.88, 0.58, 0.025), glass)
+	_add_rod(self, Vector3(3.45, 1.62, -9.365), Vector3(3.62, 1.62, -9.365), 0.012, warning)
+	_add_rod(self, Vector3(3.62, 1.62, -9.365), Vector3(3.74, 1.75, -9.365), 0.012, warning)
+	_add_rod(self, Vector3(3.74, 1.75, -9.365), Vector3(3.9, 1.42, -9.365), 0.012, warning)
+	_add_rod(self, Vector3(3.9, 1.42, -9.365), Vector3(4.08, 1.62, -9.365), 0.012, warning)
+
+	# Wall labels, water damage and cracked paint guide the eye down the corridor.
+	var sign_material := _material(Color(0.58, 0.61, 0.55), 0.88)
+	_add_box_mesh(self, "Ward 06 sign", Vector3(-6.68, 3.45, 8.0), Vector3(0.06, 0.48, 1.45), sign_material)
+	var sign_text := Label3D.new()
+	sign_text.text = "ПАЛАТА 06"
+	sign_text.position = Vector3(-6.63, 3.45, 8.0)
+	sign_text.rotation.y = PI * 0.5
+	sign_text.font_size = 24
+	sign_text.pixel_size = 0.006
+	sign_text.modulate = Color(0.11, 0.15, 0.13)
+	add_child(sign_text)
+	for index in range(8):
+		var z_position: float = 10.0 - float(index) * 5.2
+		var stain_height: float = 0.45 + float(index % 3) * 0.24
+		_add_box_mesh(self, "Hospital water stain " + str(index), Vector3(6.72, 2.1 + stain_height * 0.5, z_position), Vector3(0.018, stain_height, 0.16 + float(index % 2) * 0.11), dark)
+	_add_point_light(Vector3(6.2, 3.4, -26.0), Color(0.85, 0.025, 0.015), 0.28, 4.2)
+	_add_box_mesh(self, "Archive warning lamp lens", Vector3(6.66, 3.4, -26.0), Vector3(0.12, 0.18, 0.18), warning)
 
 func _add_hospital_photo() -> void:
 	var frame := _material(Color(0.16, 0.12, 0.08), 0.85, 0.12)
