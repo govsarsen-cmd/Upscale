@@ -276,10 +276,21 @@ func _add_open_house(label: String, position: Vector3, size: Vector3, color: Col
 	_add_static_box(label + " back wall", position + Vector3(0, 0, -size.z * 0.48), Vector3(size.x, size.y, 0.3), wall)
 	_add_static_box(label + " left wall", position + Vector3(-size.x * 0.48, 0, 0), Vector3(0.3, size.y, size.z), wall)
 	_add_static_box(label + " right wall", position + Vector3(size.x * 0.48, 0, 0), Vector3(0.3, size.y, size.z), wall)
-	var door_width := 2.0
-	var segment_width := (size.x - door_width) * 0.5
-	_add_static_box(label + " front wall left", position + Vector3(-door_width * 0.5 - segment_width * 0.5, 0, size.z * 0.48), Vector3(segment_width, size.y, 0.3), wall)
-	_add_static_box(label + " front wall right", position + Vector3(door_width * 0.5 + segment_width * 0.5, 0, size.z * 0.48), Vector3(segment_width, size.y, 0.3), wall)
+	var front_z: float = size.z * 0.48
+	# Split the front facade around two window openings and the entrance.
+	for side in [-1.0, 1.0]:
+		_add_static_box(label + " front outer wall " + str(side), position + Vector3(side * 4.25, 0.0, front_z), Vector3(1.1, size.y, 0.3), wall)
+		_add_static_box(label + " front inner wall " + str(side), position + Vector3(side * 1.65, 0.0, front_z), Vector3(1.3, size.y, 0.3), wall)
+		_add_static_box(label + " window lower wall " + str(side), position + Vector3(side * 2.9, -1.65, front_z), Vector3(1.5, 1.7, 0.3), wall)
+		_add_static_box(label + " window upper wall " + str(side), position + Vector3(side * 2.9, 2.05, front_z), Vector3(1.5, 0.9, 0.3), wall)
+		_add_static_box(label + " window dark recess " + str(side), position + Vector3(side * 2.9, 0.55, front_z + 0.17), Vector3(1.25, 1.15, 0.05), dark_wood, false)
+		_add_static_box(label + " window glass " + str(side), position + Vector3(side * 2.9, 0.55, front_z + 0.20), Vector3(1.05, 0.92, 0.035), Color(0.025, 0.045, 0.052), false, 0.25, 0.1)
+		_add_static_box(label + " window sill " + str(side), position + Vector3(side * 2.9, -0.10, front_z + 0.27), Vector3(1.55, 0.12, 0.22), dark_wood, false)
+		_add_static_box(label + " window crossbar " + str(side), position + Vector3(side * 2.9, 0.55, front_z + 0.24), Vector3(0.055, 1.0, 0.04), dark_wood, false)
+	_add_static_box(label + " entrance lintel", position + Vector3(0.0, 2.15, front_z), Vector3(2.1, 0.7, 0.3), wall)
+	_add_static_box(label + " entrance left frame", position + Vector3(-1.05, -0.1, front_z + 0.18), Vector3(0.14, 2.7, 0.18), dark_wood, false)
+	_add_static_box(label + " entrance right frame", position + Vector3(1.05, -0.1, front_z + 0.18), Vector3(0.14, 2.7, 0.18), dark_wood, false)
+	_add_static_box(label + " entrance step", position + Vector3(0.0, -2.35, front_z + 0.38), Vector3(2.4, 0.2, 0.75), Color(0.18, 0.19, 0.17))
 
 func _build_school() -> void:
 	player_spawn = Vector3(0, 0, 17)
