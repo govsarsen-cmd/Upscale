@@ -171,7 +171,7 @@ func _build_school() -> void:
 	_add_point_light(Vector3(0, 4.7, -15), Color(0.72, 0.72, 0.58), 1.3, 10.0)
 	_add_point_light(Vector3(-7, 4.1, -22), Color(0.58, 0.66, 0.78), 0.7, 8.0)
 
-	_add_interactable("find_school_key", "Поднять ключ со стола", Vector3(5, 0, -11.35), Color(0.72, 0.62, 0.3))
+	_add_interactable("find_school_key", "Поднять ключ со стола", Vector3(5, 0, -12.0), Color(0.72, 0.62, 0.3))
 	_add_interactable("hide_from_stepan", "Спрятаться в шкафу", Vector3(-6.5, 0, -18), Color(0.25, 0.48, 0.45))
 	_add_quest_trigger("escape_school", Vector3(0, 0, -30.5), Vector3(4.4, 2.8, 2.5), "Ты выбрался из школы. Позади раздаётся скрежет закрывающейся двери.")
 	_add_interactable("battery_school_1", "Поднять батарейку", Vector3(-8, 0, -23), Color(0.25, 0.65, 0.35))
@@ -203,7 +203,7 @@ func _build_hospital() -> void:
 
 	_add_quest_trigger("leave_ward", Vector3(3.2, 0, 10), Vector3(3.0, 2.8, 3.0), "Ты вышел из палаты. В коридоре мигает аварийная лампа.")
 	_add_quest_trigger("follow_grandpa_phantom", Vector3(0, 0, -2), Vector3(4.2, 2.8, 4.2), "Фантом деда растворяется, оставляя после себя холодный след.")
-	_add_interactable("find_pig_record", "Прочитать медицинскую запись", Vector3(3.6, 0, -24.3), Color(0.72, 0.68, 0.52))
+	_add_interactable("find_pig_record", "Прочитать медицинскую запись", Vector3(3.6, 0, -25.0), Color(0.72, 0.68, 0.52))
 	_add_quest_trigger("reach_yuzi_phantom", Vector3(3.2, 0, -16), Vector3(4.0, 2.8, 4.0), "Юзя шепчет: «Посмотри в архиве. Там всё началось».")
 	_add_interactable("open_archive", "Открыть архив", Vector3(2.2, 0, -27.5), Color(0.32, 0.42, 0.36))
 	_add_interactable("battery_hospital_1", "Поднять батарейку", Vector3(-4.5, 0, -7), Color(0.25, 0.65, 0.35))
@@ -308,7 +308,6 @@ func _build_interactable_prop(item: Node3D, action_id: String, color: Color) -> 
 
 	match action_id:
 		"inspect_sign":
-			_add_box_mesh(prop, "Sign face", Vector3(0, 2.25, 1.5), Vector3(2.5, 1.0, 0.18), wood)
 			var sign_text := Label3D.new()
 			sign_text.name = "Village sign lettering"
 			sign_text.text = "ТЕШЕВЛЕ"
@@ -363,13 +362,13 @@ func _build_interactable_prop(item: Node3D, action_id: String, color: Color) -> 
 			ring_mesh.inner_radius = 0.07
 			ring_mesh.outer_radius = 0.095
 			key_ring.mesh = ring_mesh
-			key_ring.position = Vector3(-0.13, 0.92, 0)
+			key_ring.position = Vector3(-0.13, 1.3, 0)
 			key_ring.rotation_degrees = Vector3(90, 0, 0)
 			key_ring.material_override = metal
 			prop.add_child(key_ring)
-			_add_rod(prop, Vector3(-0.04, 0.92, 0), Vector3(0.28, 0.92, 0), 0.035, metal)
-			_add_box_mesh(prop, "Key tooth one", Vector3(0.19, 0.87, 0), Vector3(0.07, 0.08, 0.05), metal)
-			_add_box_mesh(prop, "Key tooth two", Vector3(0.27, 0.87, 0), Vector3(0.07, 0.08, 0.05), metal)
+			_add_rod(prop, Vector3(-0.04, 1.3, 0), Vector3(0.28, 1.3, 0), 0.035, metal)
+			_add_box_mesh(prop, "Key tooth one", Vector3(0.19, 1.25, 0), Vector3(0.07, 0.08, 0.05), metal)
+			_add_box_mesh(prop, "Key tooth two", Vector3(0.27, 1.25, 0), Vector3(0.07, 0.08, 0.05), metal)
 		"battery_village_1", "battery_village_2", "battery_school_1", "battery_school_2", "battery_hospital_1", "battery_hospital_2":
 			var battery_body := MeshInstance3D.new()
 			battery_body.name = "Battery cell"
@@ -387,11 +386,11 @@ func _build_interactable_prop(item: Node3D, action_id: String, color: Color) -> 
 			var battery_band := _material(Color(0.19, 0.42, 0.27), 0.72, 0.15)
 			_add_box_mesh(prop, "Battery green label", Vector3(0, 0.23, 0.09), Vector3(0.16, 0.08, 0.02), battery_band)
 		"find_pig_record":
-			_add_box_mesh(prop, "Pig record folder", Vector3(0, 0.73, 0), Vector3(0.72, 0.08, 0.88), _material(Color(0.42, 0.28, 0.16), 0.96))
-			_add_box_mesh(prop, "Pig record paper", Vector3(0, 0.785, -0.02), Vector3(0.62, 0.018, 0.76), paper)
-			_add_box_mesh(prop, "Red file tab", Vector3(0.22, 0.81, -0.34), Vector3(0.18, 0.025, 0.1), accent)
+			_add_box_mesh(prop, "Pig record folder", Vector3(0, 1.32, 0), Vector3(0.72, 0.08, 0.88), _material(Color(0.42, 0.28, 0.16), 0.96))
+			_add_box_mesh(prop, "Pig record paper", Vector3(0, 1.375, -0.02), Vector3(0.62, 0.018, 0.76), paper)
+			_add_box_mesh(prop, "Red file tab", Vector3(0.22, 1.4, -0.34), Vector3(0.18, 0.025, 0.1), accent)
 			for line_index in range(6):
-				_add_box_mesh(prop, "Medical record line " + str(line_index), Vector3(-0.015, 0.8, -0.27 + float(line_index) * 0.1), Vector3(0.42, 0.006, 0.012), ink)
+				_add_box_mesh(prop, "Medical record line " + str(line_index), Vector3(-0.015, 1.39, -0.27 + float(line_index) * 0.1), Vector3(0.42, 0.006, 0.012), ink)
 		"open_archive":
 			var archive_pivot := Node3D.new()
 			archive_pivot.name = "ArchiveDoorPivot"
