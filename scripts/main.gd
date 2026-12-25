@@ -725,7 +725,9 @@ func _run_headless_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 	var grandpa_door_collision := grandpa_door.get_node_or_null("CollisionShape3D") as CollisionShape3D
-	var grandpa_door_shape := grandpa_door_collision.shape as BoxShape3D if grandpa_door_collision != null else null
+	var grandpa_door_shape: BoxShape3D = null
+	if grandpa_door_collision != null:
+		grandpa_door_shape = grandpa_door_collision.shape as BoxShape3D
 	if grandpa_door_shape == null or grandpa_door_shape.size.x < 1.85 or grandpa_door_shape.size.y < 2.45:
 		push_error("The grandfather house door must fit its full entrance opening.")
 		get_tree().quit(1)
