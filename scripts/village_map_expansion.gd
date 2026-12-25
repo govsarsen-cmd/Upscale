@@ -180,6 +180,63 @@ func _build_outskirts_houses() -> void:
 	_build_distant_house("South_AbandonedHouse", Vector3(-27.0, 0.0, 23.0), _wall_material_b, _roof_material, "")
 
 
+func _add_house_gable(parent: Node3D, node_name: String, center: Vector3, width: float, height: float, depth: float, material: Material) -> MeshInstance3D:
+	var front_left := Vector3(-width * 0.5, 0.0, depth * 0.5)
+	var front_right := Vector3(width * 0.5, 0.0, depth * 0.5)
+	var front_peak := Vector3(0.0, height, depth * 0.5)
+	var back_left := Vector3(-width * 0.5, 0.0, -depth * 0.5)
+	var back_right := Vector3(width * 0.5, 0.0, -depth * 0.5)
+	var back_peak := Vector3(0.0, height, -depth * 0.5)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.add_vertex(front_left)
+	surface.add_vertex(front_right)
+	surface.add_vertex(front_peak)
+	surface.add_vertex(back_right)
+	surface.add_vertex(back_left)
+	surface.add_vertex(back_peak)
+	surface.add_vertex(back_left)
+	surface.add_vertex(front_left)
+	surface.add_vertex(front_peak)
+	surface.add_vertex(back_left)
+	surface.add_vertex(front_peak)
+	surface.add_vertex(back_peak)
+	surface.add_vertex(front_right)
+	surface.add_vertex(back_right)
+	surface.add_vertex(back_peak)
+	surface.add_vertex(front_right)
+	surface.add_vertex(back_peak)
+	surface.add_vertex(front_peak)
+	surface.add_vertex(front_left)
+	surface.add_vertex(back_left)
+	surface.add_vertex(back_right)
+	surface.add_vertex(front_left)
+	surface.add_vertex(back_right)
+	surface.add_vertex(front_right)
+	surface.generate_normals()
+	var gable := MeshInstance3D.new()
+	gable.name = node_name
+	gable.mesh = surface.commit()
+	gable.material_override = material
+	gable.position = center
+	parent.add_child(gable)
+	return gable
+
+
+func _add_house_roof_details(parent: Node3D, node_name: String, center: Vector3, width: float, length: float, slope_degrees: float, material: Material) -> void:
+	var details := Node3D.new()
+	details.name = node_name
+	details.position = center
+	details.rotation.z = deg_to_rad(slope_degrees)
+	parent.add_child(details)
+	for row_index in range(6):
+		var row_z := -length * 0.5 + 0.30 + float(row_index) * ((length - 0.60) / 5.0)
+		_box_on(details, "Roof_WeatherSeam_" + str(row_index), Vector3(0.0, 0.16, row_z), Vector3(width - 0.10, 0.045, 0.07), material)
+	for batten_index in range(4):
+		var batten_x := -width * 0.5 + 0.38 + float(batten_index) * ((width - 0.76) / 3.0)
+		_box_on(details, "Roof_WoodBatten_" + str(batten_index), Vector3(batten_x, 0.16, 0.0), Vector3(0.06, 0.04, length - 0.1), material)
+
+
 func _build_distant_house(house_name: String, origin: Vector3, wall_material: Material, roof_material: Material, sign_text: String) -> void:
 	var house := StaticBody3D.new()
 	house.name = house_name
@@ -235,16 +292,36 @@ func _build_distant_house(house_name: String, origin: Vector3, wall_material: Ma
 		_box_on(house, "House_WindowSill_" + str(window_x), Vector3(window_x, 1.61, 3.34), Vector3(1.55, 0.12, 0.28), _wood_material)
 
 	# Two sloped roof planes form a readable pitched roof instead of a flat slab.
-	var left_roof := _box_on(house, "House_Roof_Left", Vector3(-1.82, 4.08, 0.0), Vector3(4.35, 0.24, 7.25), roof_material)
+	var left_roof := _box_on(house, "House_Roof_Left", Vector3(-1.82, 4.86, 0.0), Vector3(4.35, 0.24, 7.25), roof_material)
 	left_roof.rotation_degrees.z = 29.0
-	var right_roof := _box_on(house, "House_Roof_Right", Vector3(1.82, 4.08, 0.0), Vector3(4.35, 0.24, 7.25), roof_material)
+	var right_roof := _box_on(house, "House_Roof_Right", Vector3(1.82, 4.86, 0.0), Vector3(4.35, 0.24, 7.25), roof_material)
 	right_roof.rotation_degrees.z = -29.0
-	_box_on(house, "House_RidgeBeam", Vector3(0.0, 5.12, 0.0), Vector3(0.22, 0.22, 7.35), _wood_dark_material)
+	_box_on(house, "House_RidgeBeam", Vector3(0.0, 5.91, 0.0), Vector3(0.22, 0.22, 7.35), _wood_dark_material)
+	# Triangular gable walls remove the empty dark gap beneath the raised roof.
+	_add_house_gable(house, "House_FrontGable", Vector3(0.0, 3.81, 3.22), 7.4, 2.10, 0.22, wall_material)
+	_add_house_gable(house, "House_BackGable", Vector3(0.0, 3.81, -3.22), 7.4, 2.10, 0.22, wall_material)
+	_add_house_roof_details(house, "House_RoofLeftDetails", Vector3(-1.82, 4.86, 0.0), 4.35, 7.25, 29.0, _wood_dark_material)
+	_add_house_roof_details(house, "House_RoofRightDetails", Vector3(1.82, 4.86, 0.0), 4.35, 7.25, -29.0, _wood_dark_material)
+
+	# Exposed timber framing and weathered siding give the three cottages different depth from a plain box.
+	for x_sign in [-1.0, 1.0]:
+		for z_sign in [-1.0, 1.0]:
+			var corner_z := 3.37 if z_sign > 0.0 else -3.37
+			_box_on(house, "House_CornerTimber_" + str(x_sign) + "_" + str(z_sign), Vector3(x_sign * 3.76, 2.08, corner_z), Vector3(0.18, 3.42, 0.18), _wood_dark_material)
+	for siding_index in range(6):
+		var siding_y := 0.68 + float(siding_index) * 0.61
+		_box_on(house, "House_LeftSiding_" + str(siding_index), Vector3(-3.76, siding_y, 0.0), Vector3(0.07, 0.075, 6.20), _wood_material)
+		_box_on(house, "House_RightSiding_" + str(siding_index), Vector3(3.76, siding_y, 0.0), Vector3(0.07, 0.075, 6.20), _wood_material)
+		_box_on(house, "House_BackSiding_" + str(siding_index), Vector3(0.0, siding_y, -3.37), Vector3(7.10, 0.075, 0.07), _wood_material)
+	_box_on(house, "House_FrontEaveTrim", Vector3(0.0, 3.78, 3.37), Vector3(7.55, 0.15, 0.18), _wood_dark_material)
+	_box_on(house, "House_BackEaveTrim", Vector3(0.0, 3.78, -3.37), Vector3(7.55, 0.15, 0.18), _wood_dark_material)
+	_box_on(house, "House_FrontFoundationLeft", Vector3(-2.70, 0.39, 3.36), Vector3(3.55, 0.28, 0.24), _stone_material)
+	_box_on(house, "House_FrontFoundationRight", Vector3(2.70, 0.39, 3.36), Vector3(3.55, 0.28, 0.24), _stone_material)
 	for beam_index in range(5):
 		var z := -2.8 + float(beam_index) * 1.4
-		var left_beam := _box_on(house, "House_RoofBeam_Left_" + str(beam_index), Vector3(-1.82, 4.10, z), Vector3(4.35, 0.08, 0.09), _wood_dark_material)
+		var left_beam := _box_on(house, "House_RoofBeam_Left_" + str(beam_index), Vector3(-1.82, 4.88, z), Vector3(4.35, 0.08, 0.09), _wood_dark_material)
 		left_beam.rotation_degrees.z = 29.0
-		var right_beam := _box_on(house, "House_RoofBeam_Right_" + str(beam_index), Vector3(1.82, 4.10, z), Vector3(4.35, 0.08, 0.09), _wood_dark_material)
+		var right_beam := _box_on(house, "House_RoofBeam_Right_" + str(beam_index), Vector3(1.82, 4.88, z), Vector3(4.35, 0.08, 0.09), _wood_dark_material)
 		right_beam.rotation_degrees.z = -29.0
 
 	# Porch, warped support posts, broken shutter and chimney add a lived-in silhouette.
@@ -253,8 +330,9 @@ func _build_distant_house(house_name: String, origin: Vector3, wall_material: Ma
 	_cylinder_on(house, "House_PorchPost_Right", Vector3(1.28, 1.52, 4.58), 0.07, 0.09, 2.9, _wood_dark_material)
 	_box_on(house, "House_PorchStep", Vector3(0.0, 0.42, 4.35), Vector3(2.2, 0.18, 0.62), _stone_material)
 	_box_on(house, "House_Shutter_Left", Vector3(-2.95, 2.22, 3.36), Vector3(0.34, 0.88, 0.12), _wood_material, Vector3(0.0, 0.0, 12.0))
-	_box_on(house, "House_Chimney", Vector3(-2.45, 4.62, -1.7), Vector3(0.5, 1.2, 0.55), _stone_material)
-	_box_on(house, "House_ChimneyCap", Vector3(-2.45, 5.25, -1.7), Vector3(0.72, 0.12, 0.72), _wood_dark_material)
+	_box_on(house, "House_Chimney", Vector3(-2.45, 5.34, -1.7), Vector3(0.5, 1.82, 0.55), _stone_material)
+	_box_on(house, "House_ChimneyCap", Vector3(-2.45, 6.29, -1.7), Vector3(0.72, 0.12, 0.72), _wood_dark_material)
+	_box_on(house, "House_ChimneyDarkMouth", Vector3(-2.45, 6.36, -1.7), Vector3(0.40, 0.025, 0.40), _ditch_material)
 	if not sign_text.is_empty():
 		_label_on(house, "House_NumberPlate", sign_text, Vector3(0.0, 2.95, 3.40), 24, Color(0.55, 0.50, 0.40))
 
