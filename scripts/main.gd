@@ -413,6 +413,8 @@ func _on_chapter_finished(chapter_number: int) -> void:
 		await _fade_screen(0.0, 1.1)
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif chapter_number < 3:
+		if player != null:
+			player.controls_locked = true
 		await get_tree().create_timer(2.8).timeout
 		GameState.begin_chapter(chapter_number + 1)
 		_build_chapter()
