@@ -539,6 +539,12 @@ func _run_headless_smoke_test() -> void:
 		push_error("Chapter one walk-through quest triggers were not created as Area3D zones.")
 		get_tree().quit(1)
 		return
+	var grandpa_door := world.get_node("GrandpaFrontDoorPivot") as AnimatableBody3D
+	var grandpa_door_sensor := world.get_node("GrandpaDoorApproachSensor") as Area3D
+	if grandpa_door == null or grandpa_door_sensor == null or absf(grandpa_door.rotation.y) > 0.01:
+		push_error("The grandfather house needs a closed physical door and an approach sensor.")
+		get_tree().quit(1)
+		return
 
 	world.get_node("hide_wardrobe_village").interact(player)
 	if not player.is_hidden:
@@ -558,6 +564,18 @@ func _run_headless_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 	world.get_node("read_grandpa_note").interact(player)
+	player.global_position = grandpa_door_sensor.global_position
+	await get_tree().physics_frame
+	await get_tree().create_timer(0.65).timeout
+	if grandpa_door.rotation.y < 1.4:
+		push_error("The grandfather door did not open when the player approached.")
+		get_tree().quit(1)
+		return
+	await _smoke_enter_trigger("enter_grandpa_house")
+	if GameState.current_objective_id() != "read_grandpa_note":
+		push_error("The doorway trigger should only complete after the player crosses inside.")
+		get_tree().quit(1)
+		return
 	await _smoke_enter_trigger("search_old_yard")
 	if GameState.current_objective_id() != "meet_yuzi":
 		push_error("Entering the old yard quest zone did not unlock the rescue objective.")
