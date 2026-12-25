@@ -194,11 +194,7 @@ func _build_distant_house(house_name: String, origin: Vector3, wall_material: Ma
 
 	# Recessed entrance, frame, threshold and a visibly warped plank door.
 	_box_on(house, "House_DoorShadow", Vector3(0.0, 1.48, 3.105), Vector3(1.48, 2.48, 0.035), _wood_dark_material)
-	_box_on(house, "House_FrontDoor", Vector3(0.0, 1.48, 3.02), Vector3(1.18, 2.28, 0.10), _wood_material, Vector3(0.0, 0.0, -1.5))
-	_box_on(house, "House_DoorPlank_01", Vector3(-0.34, 1.48, 2.955), Vector3(0.025, 2.05, 0.025), _wood_dark_material)
-	_box_on(house, "House_DoorPlank_02", Vector3(0.02, 1.48, 2.955), Vector3(0.025, 2.05, 0.025), _wood_dark_material)
-	_box_on(house, "House_DoorBrace_Top", Vector3(0.0, 2.15, 2.94), Vector3(1.05, 0.10, 0.06), _wood_dark_material)
-	_box_on(house, "House_DoorBrace_Bottom", Vector3(0.0, 0.82, 2.94), Vector3(1.05, 0.10, 0.06), _wood_dark_material)
+	_add_hinged_door(house, "HouseFrontDoor", Vector3(-0.59, 0.36, 3.02), 1.18, 2.28, 0.10, _wood_material, 102.0)
 	_box_on(house, "House_DoorFrame_Left", Vector3(-0.72, 1.5, 3.28), Vector3(0.14, 2.55, 0.16), _wood_dark_material)
 	_box_on(house, "House_DoorFrame_Right", Vector3(0.72, 1.5, 3.28), Vector3(0.14, 2.55, 0.16), _wood_dark_material)
 	_box_on(house, "House_DoorFrame_Top", Vector3(0.0, 2.78, 3.28), Vector3(1.58, 0.14, 0.16), _wood_dark_material)
@@ -256,6 +252,9 @@ func _build_distant_house(house_name: String, origin: Vector3, wall_material: Ma
 	_box_on(house, "Interior_Pillow", Vector3(2.05, 0.98, -2.32), Vector3(0.78, 0.12, 0.48), _wood_material)
 	_box_on(house, "Interior_Cabinet", Vector3(2.92, 1.32, 1.35), Vector3(0.48, 1.85, 1.25), _wood_dark_material)
 	_add_box_collision(house, "Interior_CabinetCollision", Vector3(2.92, 1.32, 1.35), Vector3(0.48, 1.85, 1.25))
+	# Two independent cupboard leaves swing outward from the front face.
+	_add_hinged_door(house, "CabinetDoorLeft", Vector3(2.66, 0.40, 0.725), 0.625, 1.78, 0.065, _wood_material, 92.0, PI * 0.5)
+	_add_hinged_door(house, "CabinetDoorRight", Vector3(2.66, 0.40, 1.35), 0.625, 1.78, 0.065, _wood_material, -92.0, PI * 0.5)
 	for shelf_y in [0.72, 1.32, 1.92]:
 		_box_on(house, "Interior_CabinetShelf_" + str(shelf_y), Vector3(2.66, shelf_y, 1.35), Vector3(0.05, 0.055, 1.12), _wood_material)
 	_box_on(house, "Interior_OverturnedChairSeat", Vector3(-2.65, 0.58, 0.55), Vector3(0.72, 0.14, 0.72), _wood_material, Vector3(0.0, 0.0, 18.0))
@@ -281,6 +280,46 @@ func _build_distant_house(house_name: String, origin: Vector3, wall_material: Ma
 			_add_house_note(house, "read_house_warning_east", "Записка на двери", "«Если услышишь стук изнутри стены — не открывай шкаф. Мы заложили проход досками, но оно всё равно стучит».", Vector3(2.1, 1.02, -1.45))
 		"South_AbandonedHouse":
 			_add_house_note(house, "read_house_letter_south", "Письмо без адреса", "«Автобус больше не приходит. Дорога есть на карте, но никто не помнит, куда она ведёт. Я оставил ключ там, где сушат дрова».", Vector3(-1.7, 1.08, 1.4))
+
+
+func _add_hinged_door(house: StaticBody3D, door_name: String, hinge_position: Vector3, width: float, height: float, depth: float, material: Material, open_angle: float, base_yaw: float = 0.0) -> void:
+	var pivot := AnimatableBody3D.new()
+	pivot.name = door_name + "Pivot"
+	pivot.position = hinge_position
+	pivot.rotation.y = base_yaw
+	pivot.sync_to_physics = true
+	pivot.collision_layer = 1
+	pivot.collision_mask = 1
+	house.add_child(pivot)
+	var panel := MeshInstance3D.new()
+	panel.name = door_name + "Panel"
+	var panel_mesh := BoxMesh.new()
+	panel_mesh.size = Vector3(width, height, depth)
+	panel.mesh = panel_mesh
+	panel.material_override = material
+	panel.position = Vector3(width * 0.5, height * 0.5, 0.0)
+	pivot.add_child(panel)
+	var panel_collision := CollisionShape3D.new()
+	var panel_shape := BoxShape3D.new()
+	panel_shape.size = panel_mesh.size
+	panel_collision.shape = panel_shape
+	panel_collision.position = panel.position
+	pivot.add_child(panel_collision)
+	var interaction := InteractableScript.new() as Area3D
+	interaction.name = door_name + "Interaction"
+	interaction.action_id = "toggle_hinged_door"
+	interaction.prompt_text = "Открыть / закрыть"
+	interaction.target_path = NodePath("../" + pivot.name)
+	interaction.open_angle_degrees = open_angle
+	interaction.position = hinge_position + Vector3(width * 0.5, height * 0.5, 0.0) if is_zero_approx(base_yaw) else hinge_position + Vector3(0.0, height * 0.5, width * 0.5)
+	interaction.collision_layer = 1
+	interaction.collision_mask = 0
+	house.add_child(interaction)
+	var trigger_shape := CollisionShape3D.new()
+	var trigger := SphereShape3D.new()
+	trigger.radius = maxf(0.9, width * 0.8)
+	trigger_shape.shape = trigger
+	interaction.add_child(trigger_shape)
 
 
 func _add_house_note(house: StaticBody3D, action_id: String, title: String, body_text: String, local_position: Vector3) -> void:
