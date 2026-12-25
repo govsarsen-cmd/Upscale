@@ -3,7 +3,7 @@ extends Node3D
 const WorldScript = preload("res://scripts/world_builder.gd")
 const PlayerScript = preload("res://scripts/player.gd")
 
-var world: Node3D
+var world
 var player: CharacterBody3D
 var hud_layer: CanvasLayer
 var overlay_layer: CanvasLayer
@@ -211,6 +211,12 @@ func _start_new_game() -> void:
 func _continue_game() -> void:
 	if not GameState.load_game():
 		GameState.reset_progress()
+	if GameState.is_chapter_complete():
+		if GameState.chapter < 3:
+			GameState.begin_chapter(GameState.chapter + 1)
+		else:
+			_show_ending()
+			return
 	_start_play()
 
 func _start_chapter_one() -> void:
@@ -252,6 +258,7 @@ func _build_chapter() -> void:
 		player.global_position = GameState.saved_player_position
 	else:
 		player.global_position = world.player_spawn
+	GameState.save_game()
 
 	_on_objective_updated(GameState.current_objective_text())
 	_on_battery_updated(GameState.battery, GameState.flashlight_on)
