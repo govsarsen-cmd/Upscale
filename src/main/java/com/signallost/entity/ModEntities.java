@@ -15,7 +15,7 @@ public final class ModEntities {
             Registry.ENTITY_TYPE,
             new Identifier("signallost", "watcher"),
             FabricEntityTypeBuilder.create(SpawnGroup.MONSTER, WatcherEntity::new)
-                    .dimensions(EntityDimensions.fixed(0.85F, 3.0F))
+                    .dimensions(EntityDimensions.fixed(0.72F, 2.65F))
                     .trackRangeBlocks(80)
                     .trackedUpdateRate(2)
                     .build()
