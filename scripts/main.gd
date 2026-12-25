@@ -27,9 +27,14 @@ func _ready() -> void:
 	_show_main_menu()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		if not running:
-			return
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	if event.keycode == KEY_J and running and not get_tree().paused:
+		get_tree().paused = true
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		_show_journal()
+		return
+	if event.keycode == KEY_ESCAPE and running:
 		if get_tree().paused:
 			get_tree().paused = false
 			_remove_overlay()
@@ -152,7 +157,7 @@ func _show_main_menu() -> void:
 	_add_menu_button(column, "НАЧАТЬ С ЧАСТИ III", _start_chapter_three)
 
 	var controls := Label.new()
-	controls.text = "WASD — движение   Shift — бег   C — присесть\nE — взаимодействие   F — фонарик   F5 — сохранить\nEsc — меню/пауза"
+	controls.text = "WASD — движение   Shift — бег   C — присесть\nE — взаимодействие   F — фонарик   F5 — сохранить\nJ — журнал   Esc — меню/пауза"
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	controls.add_theme_font_size_override("font_size", 14)
 	column.add_child(controls)
@@ -303,6 +308,37 @@ func _on_chapter_finished(chapter_number: int) -> void:
 		GameState.save_game()
 		_show_ending()
 	transition_in_progress = false
+
+func _show_journal() -> void:
+	_remove_overlay()
+	overlay_layer = CanvasLayer.new()
+	overlay_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(overlay_layer)
+
+	var background := ColorRect.new()
+	background.color = Color(0.01, 0.015, 0.02, 0.93)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay_layer.add_child(background)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay_layer.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(700, 470)
+	center.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 14)
+	panel.add_child(column)
+	var title := Label.new()
+	title.text = "ЖУРНАЛ ВЛАДА"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 28)
+	column.add_child(title)
+	var entries := Label.new()
+	entries.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	entries.custom_minimum_size = Vector2(620, 300)
+	entries.text = "Пока нет найденных записей." if GameState.journal.is_empty() else "\n\n".join(GameState.journal)
+	column.add_child(entries)
+	_add_menu_button(column, "ЗАКРЫТЬ ЖУРНАЛ", _resume_game)
 
 func _show_ending() -> void:
 	running = false
