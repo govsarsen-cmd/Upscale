@@ -511,8 +511,12 @@ func _add_grandpa_house_exterior() -> void:
 	_add_static_box("GrandpaDoor_TransomMoulding", Vector3(-8.0, 4.26, -7.91), Vector3(2.12, 0.10, 0.16), timber_dark, false)
 
 	# Porch canopy, supports, drain pipe and a small warm entrance lantern.
-	_add_static_box("GrandpaPorch_Canopy", Vector3(-8.0, 3.12, -7.12), Vector3(3.55, 0.16, 1.52), roof_detail, false)
+	var porch_canopy := _add_static_box("GrandpaPorch_Canopy", Vector3(-8.0, 3.12, -7.12), Vector3(3.55, 0.16, 1.52), roof_detail, false)
+	porch_canopy.rotation_degrees.x = 5.0
 	_add_static_box("GrandpaPorch_Fascia", Vector3(-8.0, 3.03, -6.40), Vector3(3.65, 0.18, 0.12), timber_dark, false)
+	_add_static_box("GrandpaPorch_Deck", Vector3(-8.0, 0.105, -6.78), Vector3(3.15, 0.18, 1.12), timber_worn, false)
+	for deck_board in range(7):
+		_add_static_box("GrandpaPorch_DeckBoard_" + str(deck_board), Vector3(-9.35 + float(deck_board) * 0.45, 0.205, -6.78), Vector3(0.035, 0.018, 1.02), timber_dark, false)
 	_add_static_box("GrandpaPorch_PostLeft", Vector3(-9.48, 1.55, -6.47), Vector3(0.14, 2.92, 0.14), timber_dark, false)
 	_add_static_box("GrandpaPorch_PostRight", Vector3(-6.52, 1.55, -6.47), Vector3(0.14, 2.92, 0.14), timber_dark, false)
 	_add_static_box("GrandpaPorch_LanternBody", Vector3(-9.55, 2.72, -7.78), Vector3(0.20, 0.30, 0.16), metal, false)
@@ -574,12 +578,11 @@ func _add_open_house(label: String, position: Vector3, size: Vector3, color: Col
 	for side in [-1.0, 1.0]:
 		_add_static_box(label + " front outer wall " + str(side), position + Vector3(side * 4.25, 0.0, front_z), Vector3(1.1, size.y, 0.3), wall)
 		_add_static_box(label + " front inner wall " + str(side), position + Vector3(side * 1.65, 0.0, front_z), Vector3(1.3, size.y, 0.3), wall)
-		_add_static_box(label + " window lower wall " + str(side), position + Vector3(side * 2.9, -1.65, front_z), Vector3(1.5, 1.7, 0.3), wall)
-		_add_static_box(label + " window upper wall " + str(side), position + Vector3(side * 2.9, 2.05, front_z), Vector3(1.5, 0.9, 0.3), wall)
-		_add_static_box(label + " window dark recess " + str(side), position + Vector3(side * 2.9, 0.55, front_z + 0.17), Vector3(1.25, 1.15, 0.05), dark_wood, false)
-		_add_static_box(label + " window glass " + str(side), position + Vector3(side * 2.9, 0.55, front_z + 0.20), Vector3(1.05, 0.92, 0.035), Color(0.025, 0.045, 0.052), false, 0.25, 0.1)
-		_add_static_box(label + " window sill " + str(side), position + Vector3(side * 2.9, -0.10, front_z + 0.27), Vector3(1.55, 0.12, 0.22), dark_wood, false)
-		_add_static_box(label + " window crossbar " + str(side), position + Vector3(side * 2.9, 0.55, front_z + 0.24), Vector3(0.055, 1.0, 0.04), dark_wood, false)
+		# Window opening is now a compact, proportionate 1.7 m aperture with a full frame.
+		_add_static_box(label + " window lower wall " + str(side), position + Vector3(side * 2.9, -1.575, front_z), Vector3(1.5, 1.85, 0.3), wall)
+		_add_static_box(label + " window upper wall " + str(side), position + Vector3(side * 2.9, 1.775, front_z), Vector3(1.5, 1.45, 0.3), wall)
+		_add_static_box(label + " window dark recess " + str(side), position + Vector3(side * 2.9, 0.20, front_z + 0.17), Vector3(1.34, 1.62, 0.05), dark_wood, false)
+		_add_static_box(label + " window glass " + str(side), position + Vector3(side * 2.9, 0.20, front_z + 0.21), Vector3(1.13, 1.43, 0.035), Color(0.018, 0.035, 0.045), false, 0.24, 0.08)
 	_add_static_box(label + " entrance lintel", position + Vector3(0.0, 2.15, front_z), Vector3(2.1, 0.7, 0.3), wall)
 	_add_static_box(label + " entrance left frame", position + Vector3(-1.05, -0.1, front_z + 0.18), Vector3(0.14, 2.7, 0.18), dark_wood, false)
 	_add_static_box(label + " entrance right frame", position + Vector3(1.05, -0.1, front_z + 0.18), Vector3(0.14, 2.7, 0.18), dark_wood, false)
@@ -1479,11 +1482,12 @@ func _add_weathered_house_details() -> void:
 	_add_grandpa_front_door(wood_dark, wood_mid)
 	var door_pivot := get_node_or_null("GrandpaFrontDoorPivot") as Node3D
 	if door_pivot != null:
-		for plank_index in range(5):
-			var plank_x := 0.15 + float(plank_index) * 0.285
-			_add_box_mesh(door_pivot, "Grandfather door vertical plank " + str(plank_index), Vector3(plank_x, 1.25, 0.067), Vector3(0.255, 2.34, 0.025), wood_mid)
-		_add_box_mesh(door_pivot, "Grandfather door lower iron strap", Vector3(0.72, 0.55, 0.085), Vector3(1.30, 0.075, 0.035), wood_mid)
-		_add_box_mesh(door_pivot, "Grandfather door upper iron strap", Vector3(0.72, 1.95, 0.085), Vector3(1.30, 0.075, 0.035), wood_mid)
+		for plank_index in range(7):
+			var plank_x := 0.135 + float(plank_index) * 0.27
+			_add_box_mesh(door_pivot, "Grandfather door vertical plank " + str(plank_index), Vector3(plank_x, 1.25, 0.073), Vector3(0.255, 2.34, 0.025), wood_mid)
+		var door_iron := _material(Color(0.13, 0.105, 0.075), 0.62, 0.68)
+		_add_box_mesh(door_pivot, "Grandfather door lower iron strap", Vector3(0.95, 0.48, 0.099), Vector3(1.78, 0.075, 0.035), door_iron)
+		_add_box_mesh(door_pivot, "Grandfather door upper iron strap", Vector3(0.95, 2.02, 0.099), Vector3(1.78, 0.075, 0.035), door_iron)
 
 	# Sparse lit window in the empty cottage, a disturbing sign that someone is home.
 	_add_box_mesh(self, "Cottage distant window", Vector3(14, 2.7, -20.83), Vector3(1.15, 1.0, 0.06), window_glow)
@@ -1496,19 +1500,24 @@ func _add_weathered_house_details() -> void:
 
 
 func _add_grandpa_front_door(wood_dark: Material, wood_mid: Material) -> void:
+	# The leaf now fills the actual 2 m doorway instead of leaving large side gaps.
 	var door := AnimatableBody3D.new()
 	door.name = "GrandpaFrontDoorPivot"
-	door.position = Vector3(-8.72, 0, -8.05)
+	door.position = Vector3(-8.97, 0.0, -8.05)
+	door.sync_to_physics = true
+	door.collision_layer = 1
+	door.collision_mask = 1
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(1.45, 2.5, 0.12)
+	shape.size = Vector3(1.90, 2.50, 0.12)
 	collision.shape = shape
-	collision.position = Vector3(0.72, 1.25, 0)
+	collision.position = Vector3(0.95, 1.25, 0.0)
 	door.add_child(collision)
 	add_child(door)
-	_add_box_mesh(door, "Grandfather door panel", Vector3(0.72, 1.25, 0), Vector3(1.45, 2.5, 0.12), wood_dark)
-	_add_box_mesh(door, "Door diagonal brace", Vector3(0.72, 1.25, -0.07), Vector3(1.55, 0.12, 0.045), wood_mid)
-	_add_ellipsoid_to(door, "Rusty door knob", Vector3(1.28, 1.2, 0.1), Vector3(0.07, 0.07, 0.06), _material(Color(0.31, 0.13, 0.045), 0.55, 0.65))
+	_add_box_mesh(door, "Grandfather door panel", Vector3(0.95, 1.25, 0.0), Vector3(1.90, 2.50, 0.12), wood_dark)
+	var diagonal_brace := _add_box_mesh(door, "Door diagonal brace", Vector3(0.95, 1.27, 0.088), Vector3(1.72, 0.105, 0.035), wood_mid)
+	diagonal_brace.rotation_degrees.z = -8.0
+	_add_ellipsoid_to(door, "Rusty door knob", Vector3(1.72, 1.22, 0.13), Vector3(0.075, 0.075, 0.065), _material(Color(0.31, 0.13, 0.045), 0.55, 0.65))
 
 	var sensor := Area3D.new()
 	sensor.name = "GrandpaDoorApproachSensor"
@@ -1535,14 +1544,25 @@ func _on_grandpa_door_sensor_entered(body: Node3D, door: AnimatableBody3D) -> vo
 	GameState.show_message("Старая дверь медленно отходит от косяка.")
 
 func _add_weathered_window(side: float, wood_dark: Material, wood_mid: Material, glass: Material) -> void:
-	var window_x: float = -8.0 + side * 3.1
-	_add_box_mesh(self, "Grandpa window dark glass", Vector3(window_x, 2.85, -7.82), Vector3(1.05, 1.0, 0.06), glass)
-	_add_box_mesh(self, "Grandpa window frame top", Vector3(window_x, 3.4, -7.75), Vector3(1.28, 0.09, 0.1), wood_dark)
-	_add_box_mesh(self, "Grandpa window frame bottom", Vector3(window_x, 2.3, -7.75), Vector3(1.28, 0.09, 0.1), wood_dark)
-	_add_box_mesh(self, "Grandpa window frame left", Vector3(window_x - 0.59, 2.85, -7.75), Vector3(0.09, 1.18, 0.1), wood_dark)
-	_add_box_mesh(self, "Grandpa window frame right", Vector3(window_x + 0.59, 2.85, -7.75), Vector3(0.09, 1.18, 0.1), wood_dark)
-	_add_box_mesh(self, "Window cross", Vector3(window_x, 2.85, -7.68), Vector3(0.045, 1.0, 0.045), wood_mid)
-	_add_box_mesh(self, "Window shutter", Vector3(window_x - side * 0.78, 2.85, -7.73), Vector3(0.32, 1.12, 0.13), wood_mid)
+	# Match the real wall opening exactly; all trim touches the facade instead of floating in front of it.
+	var window_x: float = -8.0 + side * 2.9
+	_add_box_mesh(self, "Grandpa window dark glass", Vector3(window_x, 2.70, -7.99), Vector3(1.32, 1.60, 0.045), wood_dark)
+	_add_box_mesh(self, "Grandpa window glass", Vector3(window_x, 2.70, -7.94), Vector3(1.12, 1.42, 0.025), glass)
+	_add_box_mesh(self, "Grandpa window frame top", Vector3(window_x, 3.58, -7.90), Vector3(1.50, 0.13, 0.17), wood_dark)
+	_add_box_mesh(self, "Grandpa window frame bottom", Vector3(window_x, 1.82, -7.90), Vector3(1.50, 0.13, 0.17), wood_dark)
+	_add_box_mesh(self, "Grandpa window frame left", Vector3(window_x - 0.68, 2.70, -7.90), Vector3(0.13, 1.82, 0.17), wood_dark)
+	_add_box_mesh(self, "Grandpa window frame right", Vector3(window_x + 0.68, 2.70, -7.90), Vector3(0.13, 1.82, 0.17), wood_dark)
+	_add_box_mesh(self, "Grandpa window vertical mullion", Vector3(window_x, 2.70, -7.865), Vector3(0.055, 1.58, 0.06), wood_mid)
+	_add_box_mesh(self, "Grandpa window horizontal mullion", Vector3(window_x, 2.70, -7.86), Vector3(1.20, 0.055, 0.06), wood_mid)
+
+	# Two separate louvered shutters give each window depth and a believable silhouette.
+	for shutter_side in [-1.0, 1.0]:
+		var shutter_x := window_x + shutter_side * 0.88
+		var shutter := _add_box_mesh(self, "Grandpa window shutter " + str(side) + "_" + str(shutter_side), Vector3(shutter_x, 2.70, -7.875), Vector3(0.30, 1.48, 0.11), wood_dark)
+		shutter.rotation_degrees.z = 4.0 * shutter_side
+		for slat_index in range(5):
+			var slat_y := 2.13 + float(slat_index) * 0.285
+			_add_box_mesh(self, "Grandpa shutter slat " + str(side) + "_" + str(shutter_side) + "_" + str(slat_index), Vector3(shutter_x, slat_y, -7.79), Vector3(0.33, 0.055, 0.045), wood_mid)
 
 func _add_weathered_plank(plank_index: int, wood_mid: Material) -> void:
 	# Timber battens are distributed across the solid facade sections, never over the door or glass.
