@@ -1,5 +1,9 @@
 name: Godot headless validation
 
+concurrency:
+  group: godot-check-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
@@ -10,6 +14,7 @@ on:
 jobs:
   smoke-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,5 +28,5 @@ jobs:
       - name: Import project and parse scripts
         run: ./Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit
 
-      - name: Run chapter one smoke test
+      - name: Run full project smoke test
         run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . -- --smoke-test
