@@ -63,8 +63,9 @@ func _add_path_segment(path_name: String, start: Vector3, finish: Vector3, width
 	path.rotation.y = atan2(direction.x, direction.z)
 	path.add_to_group("chapter_one_map_route")
 
-	var left_edge := _box(path_name + "_left_worn_edge", Vector3(midpoint.x - width * 0.5, 0.008, midpoint.z), Vector3(0.10, 0.018, path_length), _path_edge_material)
-	var right_edge := _box(path_name + "_right_worn_edge", Vector3(midpoint.x + width * 0.5, 0.008, midpoint.z), Vector3(0.10, 0.018, path_length), _path_edge_material)
+	var side_direction := Vector3(direction.z, 0.0, -direction.x).normalized() * width * 0.5
+	var left_edge := _box(path_name + "_left_worn_edge", Vector3(midpoint.x, 0.008, midpoint.z) - side_direction, Vector3(0.10, 0.018, path_length), _path_edge_material)
+	var right_edge := _box(path_name + "_right_worn_edge", Vector3(midpoint.x, 0.008, midpoint.z) + side_direction, Vector3(0.10, 0.018, path_length), _path_edge_material)
 	left_edge.rotation.y = path.rotation.y
 	right_edge.rotation.y = path.rotation.y
 
@@ -72,7 +73,7 @@ func _add_path_segment(path_name: String, start: Vector3, finish: Vector3, width
 	for stone_index in range(stone_count):
 		var along := (float(stone_index) + 0.5) / maxf(float(stone_count), 1.0)
 		var side := -1.0 if stone_index % 2 == 0 else 1.0
-		var stone_position := start.lerp(finish, along) + Vector3(side * width * 0.22, 0.035, 0.0)
+		var stone_position := start.lerp(finish, along) + Vector3(direction.z, 0.0, -direction.x).normalized() * (side * width * 0.22) + Vector3(0.0, 0.035, 0.0)
 		var stone := _ellipsoid(path_name + "_gravel_" + str(stone_index), stone_position, Vector3(0.13, 0.035, 0.19), _stone_material)
 		stone.rotation.y = float(stone_index) * 0.73
 
@@ -169,7 +170,7 @@ func _build_distant_house(house_name: String, origin: Vector3, wall_material: Ma
 func _build_farm_yard() -> void:
 	var yard := Node3D.new()
 	yard.name = "OldFarmYard"
-	yard.position = Vector3(24.5, 0.0, 8.0)
+	yard.position = Vector3(25.5, 0.0, 14.5)
 	yard.add_to_group("chapter_one_map_landmark")
 	add_child(yard)
 
