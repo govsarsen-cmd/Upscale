@@ -174,12 +174,12 @@ func _create_vehicle_collision() -> void:
 
 	# A second, smaller collider keeps Fiona interactable through the windshield.
 	var driver_collision := CollisionShape3D.new()
-	driver_collision.name = "FionaDriverInteractionCollision"
+	driver_collision.name = "CollisionShape3D"
 	var driver_shape := CapsuleShape3D.new()
-	driver_shape.radius = 0.28
-	driver_shape.height = 0.88
+	driver_shape.radius = 0.30
+	driver_shape.height = 2.0
 	driver_collision.shape = driver_shape
-	driver_collision.position = Vector3(0.0, 1.48, 0.12)
+	driver_collision.position = Vector3(0.0, 1.0, 0.12)
 	add_child(driver_collision)
 
 
@@ -220,8 +220,10 @@ func _build_bmw_and_driver() -> void:
 	_add_box_to(_vehicle_body_pivot, "BMW roof", Vector3(0.0, 1.88, 0.12), Vector3(1.48, 0.14, 2.05), paint)
 	_add_box_to(_vehicle_body_pivot, "BMW left door skin", Vector3(-0.88, 0.96, 0.10), Vector3(0.12, 0.56, 1.92), paint)
 	_add_box_to(_vehicle_body_pivot, "BMW right door skin", Vector3(0.88, 0.96, 0.10), Vector3(0.12, 0.56, 1.92), paint)
-	_add_box_to(_vehicle_body_pivot, "BMW windshield", Vector3(0.0, 1.40, -0.83), Vector3(1.39, 0.76, 0.055), window_glass).rotation_degrees.x = -12.0
-	_add_box_to(_vehicle_body_pivot, "BMW rear windshield", Vector3(0.0, 1.40, 1.08), Vector3(1.34, 0.70, 0.05), window_glass).rotation_degrees.x = 12.0
+	var front_windshield := _add_box_to(_vehicle_body_pivot, "BMW windshield", Vector3(0.0, 1.40, -0.83), Vector3(1.39, 0.76, 0.055), window_glass)
+	front_windshield.rotation_degrees.x = -12.0
+	var rear_windshield := _add_box_to(_vehicle_body_pivot, "BMW rear windshield", Vector3(0.0, 1.40, 1.08), Vector3(1.34, 0.70, 0.05), window_glass)
+	rear_windshield.rotation_degrees.x = 12.0
 	for side in [-1.0, 1.0]:
 		_add_box_to(_vehicle_body_pivot, "BMW side window " + str(side), Vector3(side * 0.765, 1.43, 0.12), Vector3(0.045, 0.70, 1.64), window_glass)
 		_add_box_to(_vehicle_body_pivot, "BMW A pillar " + str(side), Vector3(side * 0.72, 1.42, -0.82), Vector3(0.10, 0.84, 0.13), paint)
