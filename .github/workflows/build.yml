@@ -30,6 +30,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SIGNAL-LOST-v1.1.0-MC1.16.5-Fabric
-          path: dist/SIGNAL-LOST-1.0.0-MC1.16.5-Fabric.jar
+          path: dist/SIGNAL-LOST-1.1.0-MC1.16.5-Fabric.jar
           if-no-files-found: error
           retention-days: 14
