@@ -494,6 +494,15 @@ func _run_headless_smoke_test() -> void:
 		push_error("The player flashlight is missing its high-power Forward+ beam settings.")
 		get_tree().quit(1)
 		return
+	if player.viewmodel_root == null or player.flashlight.get_parent() != player.viewmodel_root:
+		push_error("The first-person flashlight viewmodel or attached beam is missing.")
+		get_tree().quit(1)
+		return
+	for part_name in ["ArmSleeve", "HandPalm", "FlashlightBody", "FlashlightLens"]:
+		if player.viewmodel_root.get_node_or_null(part_name) == null:
+			push_error("The first-person flashlight viewmodel part is missing: " + part_name)
+			get_tree().quit(1)
+			return
 	var graphics_environment := graphics_environment_node.environment
 	if graphics_environment.background_mode != Environment.BG_SKY or not graphics_environment.ssao_enabled or graphics_environment.ssil_enabled or not graphics_environment.glow_enabled or not graphics_environment.volumetric_fog_enabled or graphics_environment.ssr_enabled:
 		push_error("The village Forward+ environment does not match the optimized sky, SSAO, Glow and fog profile.")
@@ -528,6 +537,16 @@ func _run_headless_smoke_test() -> void:
 		push_error("Player did not settle on the village ground before the movement test.")
 		get_tree().quit(1)
 		return
+
+	var viewmodel_rest_position: Vector3 = player.viewmodel_root.position
+	player.velocity = Vector3(0.0, 0.0, -6.6)
+	player.call("_update_viewmodel_animation", 0.1)
+	if player.viewmodel_root.position.distance_to(viewmodel_rest_position) < 0.001:
+		push_error("The first-person flashlight arm did not animate while sprinting.")
+		get_tree().quit(1)
+		return
+	player.velocity = Vector3.ZERO
+	player.call("_update_viewmodel_animation", 0.1)
 
 	if noise_bar == null or noise_label == null:
 		push_error("The top noise indicator is missing from the HUD.")
