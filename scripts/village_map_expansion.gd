@@ -172,16 +172,22 @@ func _build_distant_house(house_name: String, origin: Vector3, wall_material: Ma
 	_box_on(house, "House_BackWall", Vector3(0.0, wall_y, -3.22), Vector3(7.4, wall_height, 0.22), wall_material)
 	_box_on(house, "House_LeftWall", Vector3(-3.62, wall_y, 0.0), Vector3(0.22, wall_height, 6.5), wall_material)
 	_box_on(house, "House_RightWall", Vector3(3.62, wall_y, 0.0), Vector3(0.22, wall_height, 6.5), wall_material)
-	_box_on(house, "House_FrontWall_Left", Vector3(-2.475, wall_y, front_z), Vector3(2.45, wall_height, 0.22), wall_material)
-	_box_on(house, "House_FrontWall_Right", Vector3(2.475, wall_y, front_z), Vector3(2.45, wall_height, 0.22), wall_material)
+	# Split facade into solid wall strips, leaving genuine holes for the door and two windows.
+	for side in [-1.0, 1.0]:
+		_box_on(house, "House_FrontOuter_" + str(side), Vector3(side * 3.30, wall_y, front_z), Vector3(0.80, wall_height, 0.22), wall_material)
+		_box_on(house, "House_FrontInner_" + str(side), Vector3(side * 1.25, wall_y, front_z), Vector3(0.90, wall_height, 0.22), wall_material)
+		_box_on(house, "House_FrontWindowLower_" + str(side), Vector3(side * 2.25, 0.94, front_z), Vector3(1.50, 1.12, 0.22), wall_material)
+		_box_on(house, "House_FrontWindowUpper_" + str(side), Vector3(side * 2.25, 3.30, front_z), Vector3(1.50, 0.78, 0.22), wall_material)
+		_add_box_collision(house, "House_FrontOuterCollision_" + str(side), Vector3(side * 3.30, wall_y, front_z), Vector3(0.80, wall_height, 0.22))
+		_add_box_collision(house, "House_FrontInnerCollision_" + str(side), Vector3(side * 1.25, wall_y, front_z), Vector3(0.90, wall_height, 0.22))
+		_add_box_collision(house, "House_FrontWindowLowerCollision_" + str(side), Vector3(side * 2.25, 0.94, front_z), Vector3(1.50, 1.12, 0.22))
+		_add_box_collision(house, "House_FrontWindowUpperCollision_" + str(side), Vector3(side * 2.25, 3.30, front_z), Vector3(1.50, 0.78, 0.22))
 	_box_on(house, "House_FrontLintel", Vector3(0.0, 3.12, front_z), Vector3(2.5, 0.52, 0.22), wall_material)
 
-	# Physical wall sections match the visible openings; the doorway stays traversable.
+	# Physical wall sections match the visible openings; the doorway remains traversable.
 	_add_box_collision(house, "House_BackCollision", Vector3(0.0, wall_y, -3.22), Vector3(7.4, wall_height, 0.22))
 	_add_box_collision(house, "House_LeftCollision", Vector3(-3.62, wall_y, 0.0), Vector3(0.22, wall_height, 6.5))
 	_add_box_collision(house, "House_RightCollision", Vector3(3.62, wall_y, 0.0), Vector3(0.22, wall_height, 6.5))
-	_add_box_collision(house, "House_FrontLeftCollision", Vector3(-2.475, wall_y, front_z), Vector3(2.45, wall_height, 0.22))
-	_add_box_collision(house, "House_FrontRightCollision", Vector3(2.475, wall_y, front_z), Vector3(2.45, wall_height, 0.22))
 	_add_box_collision(house, "House_FrontLintelCollision", Vector3(0.0, 3.12, front_z), Vector3(2.5, 0.52, 0.22))
 
 	# Recessed entrance, frame, threshold and a visibly warped plank door.
