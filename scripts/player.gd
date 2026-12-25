@@ -16,6 +16,11 @@ var _viewmodel_base_position: Vector3 = Vector3(0.34, -0.31, -0.44)
 var _viewmodel_base_rotation: Vector3 = Vector3.ZERO
 var _viewmodel_bob_time: float = 0.0
 var _flashlight_lens_material: StandardMaterial3D
+var _flashlight_flicker_timer := 0.0
+var _flashlight_flicker_off := false
+var _flashlight_visual_time := 0.0
+var _flashlight_last_enabled := true
+var _viewmodel_sway := Vector2.ZERO
 var interaction_ray: RayCast3D
 var noise_level := 0.0
 var movement_state := "ТИХО"
@@ -116,6 +121,28 @@ func _create_flashlight_viewmodel() -> void:
 	flashlight_body_material.roughness = 0.34
 	_add_viewmodel_part("FlashlightBody", flashlight_body_mesh, flashlight_body_material, Vector3(-0.13, 0.14, -0.37), Vector3(90, 0, 0))
 
+	var grip_band_mesh := CylinderMesh.new()
+	grip_band_mesh.top_radius = 0.049
+	grip_band_mesh.bottom_radius = 0.049
+	grip_band_mesh.height = 0.018
+	grip_band_mesh.radial_segments = 16
+	var grip_material := StandardMaterial3D.new()
+	grip_material.albedo_color = Color(0.018, 0.022, 0.025)
+	grip_material.roughness = 0.96
+	for band_index in range(4):
+		_add_viewmodel_part("GripBand" + str(band_index), grip_band_mesh, grip_material, Vector3(-0.13, 0.14, -0.27 - float(band_index) * 0.045), Vector3(90, 0, 0))
+
+	var switch_mesh := SphereMesh.new()
+	switch_mesh.radius = 0.018
+	switch_mesh.height = 0.036
+	switch_mesh.radial_segments = 10
+	switch_mesh.rings = 4
+	var switch_material := StandardMaterial3D.new()
+	switch_material.albedo_color = Color(0.22, 0.035, 0.025)
+	switch_material.metallic = 0.25
+	switch_material.roughness = 0.42
+	_add_viewmodel_part("FlashlightPowerSwitch", switch_mesh, switch_material, Vector3(-0.13, 0.187, -0.31), Vector3.ZERO, Vector3(1.0, 0.65, 1.0))
+
 	var bezel_mesh := CylinderMesh.new()
 	bezel_mesh.top_radius = 0.067
 	bezel_mesh.bottom_radius = 0.067
@@ -126,6 +153,17 @@ func _create_flashlight_viewmodel() -> void:
 	bezel_material.metallic = 0.86
 	bezel_material.roughness = 0.25
 	_add_viewmodel_part("FlashlightBezel", bezel_mesh, bezel_material, Vector3(-0.13, 0.14, -0.555), Vector3(90, 0, 0))
+
+	var inner_ring_mesh := CylinderMesh.new()
+	inner_ring_mesh.top_radius = 0.056
+	inner_ring_mesh.bottom_radius = 0.056
+	inner_ring_mesh.height = 0.018
+	inner_ring_mesh.radial_segments = 20
+	var inner_ring_material := StandardMaterial3D.new()
+	inner_ring_material.albedo_color = Color(0.025, 0.03, 0.035)
+	inner_ring_material.metallic = 0.78
+	inner_ring_material.roughness = 0.3
+	_add_viewmodel_part("FlashlightInnerRing", inner_ring_mesh, inner_ring_material, Vector3(-0.13, 0.14, -0.584), Vector3(90, 0, 0))
 
 	var lens_mesh := CylinderMesh.new()
 	lens_mesh.top_radius = 0.051
@@ -156,6 +194,8 @@ func _create_flashlight_viewmodel() -> void:
 	flashlight.shadow_normal_bias = 1.25
 	flashlight.shadow_blur = 1.2
 	viewmodel_root.add_child(flashlight)
+	_flashlight_last_enabled = GameState.flashlight_on and GameState.battery > 0.0
+	flashlight.visible = _flashlight_last_enabled
 
 
 func _add_viewmodel_part(node_name: String, mesh: Mesh, material: Material, local_position: Vector3, local_rotation_degrees: Vector3 = Vector3.ZERO, part_scale: Vector3 = Vector3.ONE) -> MeshInstance3D:
@@ -198,6 +238,9 @@ func _update_viewmodel_animation(delta: float) -> void:
 	elif not is_on_floor():
 		target_position.y += clampf(velocity.y * 0.003, -0.018, 0.018)
 
+	_viewmodel_sway = _viewmodel_sway.lerp(Vector2.ZERO, 1.0 - exp(-delta * 7.0))
+	target_position += Vector3(_viewmodel_sway.x, -_viewmodel_sway.y, 0.0)
+	target_rotation += Vector3(_viewmodel_sway.y * 0.7, _viewmodel_sway.x * 0.7, -_viewmodel_sway.x * 0.55)
 	var blend := 1.0 - exp(-delta * (18.0 if moving else 12.0))
 	viewmodel_root.position = viewmodel_root.position.lerp(target_position, blend)
 	viewmodel_root.rotation = viewmodel_root.rotation.lerp(target_rotation, blend)
@@ -212,6 +255,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
 		camera.rotate_x(-event.relative.y * MOUSE_SENSITIVITY)
+		_viewmodel_sway.x = clampf(_viewmodel_sway.x - event.relative.x * 0.0007, -0.035, 0.035)
+		_viewmodel_sway.y = clampf(_viewmodel_sway.y - event.relative.y * 0.00055, -0.03, 0.03)
 		camera.rotation.x = clampf(camera.rotation.x, deg_to_rad(-83), deg_to_rad(83))
 
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -237,11 +282,7 @@ func _process(delta: float) -> void:
 		viewmodel_root.visible = not is_hidden
 
 	GameState.drain_battery(delta)
-	flashlight.visible = GameState.flashlight_on and GameState.battery > 0.0
-	if flashlight.visible and GameState.battery < 12.0:
-		flashlight.visible = randf() > (0.22 + 0.5 * (1.0 - GameState.battery / 12.0))
-	if _flashlight_lens_material != null:
-		_flashlight_lens_material.emission_enabled = flashlight.visible
+	_update_flashlight(delta)
 
 	if is_hidden:
 		GameState.set_hint("E — Выйти из укрытия")
@@ -260,6 +301,34 @@ func _process(delta: float) -> void:
 			GameState.set_hint("E — " + prompt)
 			return
 	GameState.set_hint("")
+
+func _update_flashlight(delta: float) -> void:
+	if flashlight == null:
+		return
+	_flashlight_visual_time += delta
+	var powered := GameState.flashlight_on and GameState.battery > 0.0
+	if powered != _flashlight_last_enabled:
+		_flashlight_last_enabled = powered
+		_flashlight_flicker_off = false
+		_flashlight_flicker_timer = 0.0
+	if powered and GameState.battery < 18.0:
+		_flashlight_flicker_timer -= delta
+		if _flashlight_flicker_timer <= 0.0:
+			var low_charge := 1.0 - GameState.battery / 18.0
+			_flashlight_flicker_off = randf() < (0.08 + low_charge * 0.28)
+			_flashlight_flicker_timer = randf_range(0.045, 0.12) if _flashlight_flicker_off else randf_range(0.18, 0.62)
+	else:
+		_flashlight_flicker_off = false
+		_flashlight_flicker_timer = 0.0
+	flashlight.visible = powered and not _flashlight_flicker_off
+	var charge_ratio := clampf(GameState.battery / 100.0, 0.0, 1.0)
+	var gentle_pulse := 1.0 + sin(_flashlight_visual_time * 2.1) * 0.012
+	var low_charge_factor := lerpf(0.78, 1.0, charge_ratio)
+	flashlight.light_energy = 9.5 * gentle_pulse * low_charge_factor
+	if _flashlight_lens_material != null:
+		_flashlight_lens_material.emission_enabled = flashlight.visible
+		_flashlight_lens_material.emission_energy_multiplier = 1.8 if flashlight.visible else 0.0
+
 
 func _physics_process(delta: float) -> void:
 	if controls_locked or is_hidden:
