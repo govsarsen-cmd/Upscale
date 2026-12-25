@@ -349,6 +349,7 @@ func _build_village() -> void:
 
 	_add_open_house("Дом деда", Vector3(-8, 2.5, -12), Vector3(10, 5, 8), Color(0.24, 0.22, 0.19))
 	_add_gabled_roof("Grandpa house", Vector3(-8, 0, -12), Vector2(10.0, 8.0), 5.0, Color(0.105, 0.075, 0.07))
+	_add_grandpa_house_exterior()
 	_add_static_box("Grandpa table", Vector3(-6.3, 0.58, -12.4), Vector3(1.7, 0.16, 1.0), Color(0.24, 0.16, 0.105), false)
 	_add_static_box("Grandpa chair", Vector3(-9.2, 0.48, -12.2), Vector3(0.7, 0.9, 0.7), Color(0.18, 0.13, 0.09))
 	_add_static_box("Old wardrobe", Vector3(-11.0, 1.2, -11.9), Vector3(1.0, 2.4, 1.1), Color(0.12, 0.09, 0.07))
@@ -402,6 +403,122 @@ func _build_village() -> void:
 	stepan.position = Vector3(18, 0, -1)
 	stepan.active = GameState.objective_index >= 3
 	add_child(stepan)
+
+func _add_gable_panel(parent: Node3D, node_name: String, center: Vector3, width: float, height: float, depth: float, material: Material) -> MeshInstance3D:
+	var front_left := Vector3(-width * 0.5, 0.0, depth * 0.5)
+	var front_right := Vector3(width * 0.5, 0.0, depth * 0.5)
+	var front_peak := Vector3(0.0, height, depth * 0.5)
+	var back_left := Vector3(-width * 0.5, 0.0, -depth * 0.5)
+	var back_right := Vector3(width * 0.5, 0.0, -depth * 0.5)
+	var back_peak := Vector3(0.0, height, -depth * 0.5)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Front and back triangular faces.
+	surface.add_vertex(front_left)
+	surface.add_vertex(front_right)
+	surface.add_vertex(front_peak)
+	surface.add_vertex(back_right)
+	surface.add_vertex(back_left)
+	surface.add_vertex(back_peak)
+	# Thin side faces close the gable without adding collision geometry.
+	surface.add_vertex(back_left)
+	surface.add_vertex(front_left)
+	surface.add_vertex(front_peak)
+	surface.add_vertex(back_left)
+	surface.add_vertex(front_peak)
+	surface.add_vertex(back_peak)
+	surface.add_vertex(front_right)
+	surface.add_vertex(back_right)
+	surface.add_vertex(back_peak)
+	surface.add_vertex(front_right)
+	surface.add_vertex(back_peak)
+	surface.add_vertex(front_peak)
+	surface.add_vertex(front_left)
+	surface.add_vertex(back_left)
+	surface.add_vertex(back_right)
+	surface.add_vertex(front_left)
+	surface.add_vertex(back_right)
+	surface.add_vertex(front_right)
+	surface.generate_normals()
+	var gable := MeshInstance3D.new()
+	gable.name = node_name
+	gable.mesh = surface.commit()
+	gable.material_override = material
+	gable.position = center
+	parent.add_child(gable)
+	return gable
+
+
+func _add_roof_surface_details(parent: Node3D, node_name: String, center: Vector3, roof_width: float, roof_length: float, slope_degrees: float, material: Material) -> void:
+	var roof_detail_root := Node3D.new()
+	roof_detail_root.name = node_name
+	roof_detail_root.position = center
+	roof_detail_root.rotation.z = deg_to_rad(slope_degrees)
+	parent.add_child(roof_detail_root)
+	for row_index in range(7):
+		var row_z := -roof_length * 0.5 + 0.28 + float(row_index) * ((roof_length - 0.56) / 6.0)
+		_add_building_piece(roof_detail_root, "Roof_RaisedSeam_" + str(row_index), Vector3(0.0, 0.17, row_z), Vector3(roof_width - 0.12, 0.045, 0.065), material, false)
+	for batten_index in range(4):
+		var batten_x := -roof_width * 0.5 + 0.42 + float(batten_index) * ((roof_width - 0.84) / 3.0)
+		_add_building_piece(roof_detail_root, "Roof_LongBatten_" + str(batten_index), Vector3(batten_x, 0.17, 0.0), Vector3(0.055, 0.04, roof_length - 0.10), material, false)
+
+
+func _add_grandpa_house_exterior() -> void:
+	var wall_material := _material(Color(0.25, 0.235, 0.205), 0.98)
+	var timber_dark := _material(Color(0.075, 0.052, 0.038), 0.98)
+	var timber_worn := _material(Color(0.19, 0.125, 0.075), 0.98)
+	var stone := _material(Color(0.17, 0.18, 0.16), 0.99)
+	var roof_detail := _material(Color(0.16, 0.115, 0.09), 0.97)
+	var metal := _material(Color(0.12, 0.13, 0.13), 0.62, 0.58)
+
+	# Real triangular gable ends connect the plaster walls to the pitched roof.
+	_add_gable_panel(self, "GrandpaHouse_FrontGable", Vector3(-8.0, 5.0, -8.16), 10.0, 3.05, 0.30, wall_material)
+	_add_gable_panel(self, "GrandpaHouse_BackGable", Vector3(-8.0, 5.0, -15.84), 10.0, 3.05, 0.30, wall_material)
+
+	# Raised roof battens and cross seams make the roof read as layered, weathered roofing.
+	_add_roof_surface_details(self, "GrandpaRoof_LeftDetails", Vector3(-10.7, 6.55, -12.0), 6.2, 8.8, 29.0, roof_detail)
+	_add_roof_surface_details(self, "GrandpaRoof_RightDetails", Vector3(-5.3, 6.55, -12.0), 6.2, 8.8, -29.0, roof_detail)
+	_add_static_box("GrandpaRoof_FrontEave", Vector3(-8.0, 5.02, -7.73), Vector3(10.25, 0.16, 0.22), timber_dark, false)
+	_add_static_box("GrandpaRoof_BackEave", Vector3(-8.0, 5.02, -16.27), Vector3(10.25, 0.16, 0.22), timber_dark, false)
+
+	# Corner timbers and horizontal siding break up the large, bare plaster surfaces.
+	for corner_x in [-12.68, -3.32]:
+		for corner_z in [-15.70, -8.30]:
+			_add_static_box("GrandpaFacade_CornerPost_" + str(corner_x) + "_" + str(corner_z), Vector3(corner_x, 2.48, corner_z), Vector3(0.22, 4.96, 0.22), timber_dark, false)
+	for row_index in range(7):
+		var plank_y := 0.52 + float(row_index) * 0.64
+		_add_static_box("GrandpaFacade_LeftSiding_" + str(row_index), Vector3(-12.66, plank_y, -12.0), Vector3(0.07, 0.075, 7.30), timber_worn, false)
+		_add_static_box("GrandpaFacade_RightSiding_" + str(row_index), Vector3(-3.34, plank_y, -12.0), Vector3(0.07, 0.075, 7.30), timber_worn, false)
+		_add_static_box("GrandpaFacade_BackSiding_" + str(row_index), Vector3(-8.0, plank_y, -15.83), Vector3(9.25, 0.075, 0.07), timber_worn, false)
+
+	# Broken stone plinth stones are separated so the base is not one featureless slab.
+	for stone_index in range(6):
+		var left_x := -12.25 + float(stone_index) * 0.92
+		var right_x := -5.75 + float(stone_index) * 0.92
+		_add_static_box("GrandpaFoundation_FrontLeft_" + str(stone_index), Vector3(left_x, 0.19, -8.18), Vector3(0.82, 0.34, 0.38), stone, false)
+		_add_static_box("GrandpaFoundation_FrontRight_" + str(stone_index), Vector3(right_x, 0.19, -8.18), Vector3(0.82, 0.34, 0.38), stone, false)
+
+	# A proper transom closes the oversized gap above the front door while keeping the doorway clear.
+	_add_static_box("GrandpaDoor_TransomFill", Vector3(-8.0, 3.47, -8.16), Vector3(1.96, 1.62, 0.30), wall_material, true)
+	_add_static_box("GrandpaDoor_FrameLeft", Vector3(-9.04, 1.32, -7.86), Vector3(0.15, 2.66, 0.18), timber_dark, false)
+	_add_static_box("GrandpaDoor_FrameRight", Vector3(-6.96, 1.32, -7.86), Vector3(0.15, 2.66, 0.18), timber_dark, false)
+	_add_static_box("GrandpaDoor_FrameHeader", Vector3(-8.0, 2.68, -7.86), Vector3(2.22, 0.16, 0.18), timber_worn, false)
+	_add_static_box("GrandpaDoor_TransomMoulding", Vector3(-8.0, 4.26, -7.91), Vector3(2.12, 0.10, 0.16), timber_dark, false)
+
+	# Porch canopy, supports, drain pipe and a small warm entrance lantern.
+	_add_static_box("GrandpaPorch_Canopy", Vector3(-8.0, 3.12, -7.12), Vector3(3.55, 0.16, 1.52), roof_detail, false)
+	_add_static_box("GrandpaPorch_Fascia", Vector3(-8.0, 3.03, -6.40), Vector3(3.65, 0.18, 0.12), timber_dark, false)
+	_add_static_box("GrandpaPorch_PostLeft", Vector3(-9.48, 1.55, -6.47), Vector3(0.14, 2.92, 0.14), timber_dark, false)
+	_add_static_box("GrandpaPorch_PostRight", Vector3(-6.52, 1.55, -6.47), Vector3(0.14, 2.92, 0.14), timber_dark, false)
+	_add_static_box("GrandpaPorch_LanternBody", Vector3(-9.55, 2.72, -7.78), Vector3(0.20, 0.30, 0.16), metal, false)
+	_add_static_box("GrandpaPorch_LanternGlass", Vector3(-9.55, 2.72, -7.88), Vector3(0.11, 0.19, 0.035), _material(Color(0.82, 0.43, 0.17, 0.85), 0.3), false)
+	_add_point_light(Vector3(-9.55, 2.82, -7.48), Color(1.0, 0.58, 0.30), 0.78, 4.5)
+
+	_add_static_box("GrandpaHouse_RainDownpipe", Vector3(-3.30, 2.42, -8.02), Vector3(0.09, 4.45, 0.09), metal, false)
+	_add_static_box("GrandpaHouse_DownpipeElbow", Vector3(-3.42, 0.18, -7.92), Vector3(0.30, 0.09, 0.09), metal, false)
+	_add_static_box("GrandpaHouse_Chimney", Vector3(-11.15, 6.36, -13.6), Vector3(0.78, 2.10, 0.78), stone, false)
+	_add_static_box("GrandpaHouse_ChimneyCap", Vector3(-11.15, 7.48, -13.6), Vector3(0.96, 0.16, 0.96), timber_dark, false)
+
 
 func _add_open_house(label: String, position: Vector3, size: Vector3, color: Color) -> void:
 	var wall := color
@@ -546,6 +663,7 @@ func _add_building(label: String, position: Vector3, size: Vector3, color: Color
 		_add_building_piece(house, "WindowMullion_" + str(window_x), Vector3(window_x, 2.35, front_z - 0.18), Vector3(0.06, 0.84, 0.04), timber_material, false)
 
 	_add_gabled_roof(label, house.position, Vector2(size.x, size.z), wall_height + 0.45, Color(0.085, 0.065, 0.06), house)
+	_add_secondary_house_exterior(house, label, size, wall_height, half_x, half_z, front_z, timber_material, wall_material, stone_material)
 	_add_building_piece(house, "PorchCanopy", Vector3(0.0, 3.05, half_z + 0.82), Vector3(3.0, 0.16, 1.65), timber_material, false)
 	_add_building_piece(house, "PorchPostLeft", Vector3(-1.28, 1.72, half_z + 1.42), Vector3(0.12, 2.8, 0.12), timber_material, false)
 	_add_building_piece(house, "PorchPostRight", Vector3(1.28, 1.72, half_z + 1.42), Vector3(0.12, 2.8, 0.12), timber_material, false)
@@ -582,20 +700,63 @@ func _add_building(label: String, position: Vector3, size: Vector3, color: Color
 			_add_building_piece(house, "Barn_HangingTool_" + str(tool_index), Vector3(tool_x, 1.05, -4.1), Vector3(0.09, 1.1, 0.08), stone_material, false)
 
 
+func _add_secondary_house_exterior(house: Node3D, label: String, size: Vector3, wall_height: float, half_x: float, half_z: float, front_z: float, timber: Material, wall: Material, stone: Material) -> void:
+	var gable_y := 0.4 + wall_height
+	var gable_height := 3.10
+	_add_gable_panel(house, label + "_FrontGable", Vector3(0.0, gable_y, front_z), size.x, gable_height, 0.24, wall)
+	_add_gable_panel(house, label + "_BackGable", Vector3(0.0, gable_y, -half_z), size.x, gable_height, 0.24, wall)
+	var roof_center_y := wall_height + 2.0
+	var roof_half_width := size.x * 0.27
+	var roof_detail := _material(Color(0.15, 0.105, 0.085), 0.97)
+	_add_roof_surface_details(house, label + "_RoofLeftDetails", Vector3(-roof_half_width, roof_center_y, 0.0), size.x * 0.62, size.z + 0.8, 29.0, roof_detail)
+	_add_roof_surface_details(house, label + "_RoofRightDetails", Vector3(roof_half_width, roof_center_y, 0.0), size.x * 0.62, size.z + 0.8, -29.0, roof_detail)
+
+	# Timber corner posts, foundation bands and uneven side-wall boards.
+	for x_sign in [-1.0, 1.0]:
+		for z_sign in [-1.0, 1.0]:
+			_add_building_piece(house, label + "_CornerTimber_" + str(x_sign) + "_" + str(z_sign), Vector3(x_sign * (half_x - 0.07), 0.4 + wall_height * 0.5, z_sign * (half_z - 0.07)), Vector3(0.17, wall_height, 0.17), timber, false)
+	for row_index in range(6):
+		var plank_y := 0.58 + float(row_index) * ((wall_height - 0.90) / 5.0)
+		_add_building_piece(house, label + "_LeftWallBoard_" + str(row_index), Vector3(-half_x - 0.13, plank_y, 0.0), Vector3(0.055, 0.075, size.z - 0.55), timber, false)
+		_add_building_piece(house, label + "_RightWallBoard_" + str(row_index), Vector3(half_x + 0.13, plank_y, 0.0), Vector3(0.055, 0.075, size.z - 0.55), timber, false)
+		_add_building_piece(house, label + "_BackWallBoard_" + str(row_index), Vector3(0.0, plank_y, -half_z - 0.13), Vector3(size.x - 0.55, 0.075, 0.055), timber, false)
+
+	var side_width := (size.x - 1.8) * 0.5
+	_add_building_piece(house, label + "_FoundationFrontLeft", Vector3(-(half_x + 0.9) * 0.5, 0.40, front_z + 0.15), Vector3(side_width, 0.30, 0.28), stone, false)
+	_add_building_piece(house, label + "_FoundationFrontRight", Vector3((half_x + 0.9) * 0.5, 0.40, front_z + 0.15), Vector3(side_width, 0.30, 0.28), stone, false)
+	_add_building_piece(house, label + "_FrontEaveBeam", Vector3(0.0, wall_height + 0.39, front_z + 0.14), Vector3(size.x - 0.2, 0.16, 0.16), timber, false)
+	_add_building_piece(house, label + "_BackEaveBeam", Vector3(0.0, wall_height + 0.39, -half_z - 0.14), Vector3(size.x - 0.2, 0.16, 0.16), timber, false)
+
+	# Thick outer window jambs and old iron hinges add readable depth.
+	for window_x in [-half_x * 0.53, half_x * 0.53]:
+		_add_building_piece(house, label + "_WindowFrameLeft_" + str(window_x), Vector3(window_x - 0.68, 2.35, front_z + 0.07), Vector3(0.11, 1.28, 0.16), timber, false)
+		_add_building_piece(house, label + "_WindowFrameRight_" + str(window_x), Vector3(window_x + 0.68, 2.35, front_z + 0.07), Vector3(0.11, 1.28, 0.16), timber, false)
+		_add_building_piece(house, label + "_WindowLatch_" + str(window_x), Vector3(window_x + 0.06, 2.35, front_z + 0.16), Vector3(0.045, 0.18, 0.035), _material(Color(0.13, 0.14, 0.13), 0.58, 0.62), false)
+
+	# A visible drain pipe and a crooked repair board distinguish the two secondary buildings.
+	_add_building_piece(house, label + "_RainDownpipe", Vector3(half_x + 0.14, 2.20, half_z - 0.55), Vector3(0.075, 4.15, 0.075), _material(Color(0.11, 0.12, 0.12), 0.62, 0.58), false)
+	if label == "Пустой дом":
+		_add_building_piece(house, "Cottage_BrokenShutter", Vector3(-half_x * 0.53 - 0.92, 2.25, front_z + 0.12), Vector3(0.35, 1.05, 0.12), timber, false, Vector3(0.0, 0.0, 13.0))
+	else:
+		for board_index in range(3):
+			_add_building_piece(house, "Barn_BoardedWindow_" + str(board_index), Vector3(half_x * 0.53 - 0.32 + float(board_index) * 0.30, 2.30, front_z + 0.12), Vector3(0.07, 1.02, 0.075), timber, false, Vector3(0.0, 0.0, -4.0))
+
+
 func _add_gabled_roof(label: String, origin: Vector3, footprint: Vector2, wall_top: float, roof_color: Color, parent: Node3D = null) -> void:
 	var roof_parent: Node3D = parent if parent != null else self
 	var roof_origin: Vector3 = Vector3.ZERO if parent != null else origin
 	var roof_material := _material(roof_color, 0.92)
 	var half_width: float = footprint.x * 0.27
 	var roof_length: float = footprint.y + 0.8
-	var roof_y: float = wall_top + 0.55
-	var left := _add_building_piece(roof_parent, label + " Roof Left", roof_origin + Vector3(0.0, roof_y, 0.0), Vector3(footprint.x * 0.62, 0.28, roof_length), roof_material, false)
+	# The eaves now meet the top of the walls; the ridge matches the two roof planes.
+	var roof_y: float = wall_top + 1.55
+	var left := _add_building_piece(roof_parent, label + " Roof Left", roof_origin + Vector3(0.0, roof_y, 0.0), Vector3(footprint.x * 0.62, 0.22, roof_length), roof_material, false)
 	left.position.x -= half_width
 	left.rotation.z = deg_to_rad(29.0)
-	var right := _add_building_piece(roof_parent, label + " Roof Right", roof_origin + Vector3(0.0, roof_y, 0.0), Vector3(footprint.x * 0.62, 0.28, roof_length), roof_material, false)
+	var right := _add_building_piece(roof_parent, label + " Roof Right", roof_origin + Vector3(0.0, roof_y, 0.0), Vector3(footprint.x * 0.62, 0.22, roof_length), roof_material, false)
 	right.position.x += half_width
 	right.rotation.z = deg_to_rad(-29.0)
-	_add_building_piece(roof_parent, label + " Roof Ridge", roof_origin + Vector3(0.0, wall_top + 1.62, 0.0), Vector3(0.22, 0.22, roof_length + 0.12), _material(Color(0.055, 0.043, 0.038), 0.98), false)
+	_add_building_piece(roof_parent, label + " Roof Ridge", roof_origin + Vector3(0.0, wall_top + 3.05, 0.0), Vector3(0.26, 0.24, roof_length + 0.18), _material(Color(0.055, 0.043, 0.038), 0.98), false)
 
 
 func _add_building_piece(parent: Node3D, label: String, local_position: Vector3, size: Vector3, material: Material, solid: bool) -> MeshInstance3D:
@@ -1269,6 +1430,13 @@ func _add_weathered_house_details() -> void:
 
 	# The front door opens as the player approaches; the quest zone sits inside.
 	_add_grandpa_front_door(wood_dark, wood_mid)
+	var door_pivot := get_node_or_null("GrandpaFrontDoorPivot") as Node3D
+	if door_pivot != null:
+		for plank_index in range(5):
+			var plank_x := 0.15 + float(plank_index) * 0.285
+			_add_box_mesh(door_pivot, "Grandfather door vertical plank " + str(plank_index), Vector3(plank_x, 1.25, 0.067), Vector3(0.255, 2.34, 0.025), wood_mid)
+		_add_box_mesh(door_pivot, "Grandfather door lower iron strap", Vector3(0.72, 0.55, 0.085), Vector3(1.30, 0.075, 0.035), wood_mid)
+		_add_box_mesh(door_pivot, "Grandfather door upper iron strap", Vector3(0.72, 1.95, 0.085), Vector3(1.30, 0.075, 0.035), wood_mid)
 
 	# Sparse lit window in the empty cottage, a disturbing sign that someone is home.
 	_add_box_mesh(self, "Cottage distant window", Vector3(14, 2.7, -20.83), Vector3(1.15, 1.0, 0.06), window_glow)
