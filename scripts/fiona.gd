@@ -4,12 +4,15 @@ class_name Fiona
 var target: Node3D
 var speed := 4.0
 var _patrol_angle := 0.0
+var _helped_player := false
 var prompt_text := "Поговорить с Фионой"
 
 func interact(_actor: Node = null) -> void:
 	if GameState.chapter != 2 or GameState.current_objective_id() != "meet_fiona":
 		GameState.show_message("Фиона не сводит с тебя глаз. Сейчас лучше не приближаться.")
 		return
+	_helped_player = true
+	velocity = Vector3.ZERO
 	GameState.collect_note("Фиона", "Девочка говорит, что игрушечная BMW привезла её сюда сама. На руле выгравирован номер палаты из больницы.")
 	var game := get_tree().get_first_node_in_group("game")
 	if game != null:
@@ -32,6 +35,9 @@ func _ready() -> void:
 	_build_toy_bmw_and_figure()
 
 func _physics_process(delta: float) -> void:
+	if _helped_player:
+		velocity = Vector3.ZERO
+		return
 	if GameState.chapter != 2 or GameState.objective_index < 2:
 		return
 	if target == null:
