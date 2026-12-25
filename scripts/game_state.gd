@@ -61,14 +61,14 @@ func reset_progress() -> void:
 	collected_items.clear()
 	journal.clear()
 	saved_player_position = Vector3.ZERO
-	save_game()
+	save_game(false)
 	_emit_state()
 
 func begin_chapter(chapter_number: int) -> void:
 	chapter = clampi(chapter_number, 1, 3)
 	objective_index = 0
 	saved_player_position = Vector3.ZERO
-	save_game()
+	save_game(false)
 	objective_updated.emit(current_objective_text())
 	show_message(chapter_title())
 
@@ -86,6 +86,9 @@ func current_objective_id() -> String:
 	if objective_index >= objectives.size():
 		return ""
 	return str(objectives[objective_index].get("id", ""))
+
+func is_chapter_complete() -> bool:
+	return objective_index >= CHAPTERS.get(chapter, {}).get("objectives", []).size()
 
 func complete_action(action_id: String) -> bool:
 	if action_id != current_objective_id():
@@ -140,10 +143,11 @@ func drain_battery(delta: float) -> void:
 		battery_updated.emit(battery, false)
 		save_game()
 
-func save_game() -> void:
-	var player := get_tree().get_first_node_in_group("player")
-	if player != null:
-		saved_player_position = player.global_position
+func save_game(capture_position: bool = true) -> void:
+	if capture_position:
+		var player = get_tree().get_first_node_in_group("player")
+		if player != null:
+			saved_player_position = player.global_position
 
 	var data := {
 		"chapter": chapter,
