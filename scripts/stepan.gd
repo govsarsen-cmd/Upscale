@@ -1,6 +1,8 @@
 extends CharacterBody3D
 class_name Stepan
 
+const AnimationPackScript = preload("res://scripts/components/animation_pack.gd")
+
 var active := true
 var hear_radius := 40.0
 var move_speed := 4.7
@@ -16,7 +18,7 @@ var _right_arm: Node3D
 var _left_leg: Node3D
 var _right_leg: Node3D
 var _head_rest_rotation := Vector3.ZERO
-var _walk_phase := 0.0
+var _animation_pack: TeshevleAnimationPack
 var _scaring := false
 var _footstep_timer := 0.0
 
@@ -37,48 +39,21 @@ func _ready() -> void:
 	body_shape.position.y = 1.26
 	add_child(body_shape)
 	_build_model()
+	_animation_pack = AnimationPackScript.new() as TeshevleAnimationPack
+	_animation_pack.name = "AnimationPack"
+	add_child(_animation_pack)
+	_animation_pack.configure_character(_torso, _head, _left_arm, _right_arm, _left_leg, _right_leg)
 
 func _process(delta: float) -> void:
 	_model_time += delta
-	if _scaring:
+	if _animation_pack == null or _scaring:
 		return
-
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
-	var moving := active and horizontal_speed > 0.22
-	if moving:
-		var running := _search_timer > 0.0
-		var animation_rate := 9.2 if running else 5.4
-		var intensity := clampf(horizontal_speed / move_speed, 0.18, 1.0)
-		_walk_phase += delta * animation_rate
-		var stride := sin(_walk_phase)
-		var bounce := absf(cos(_walk_phase * 2.0)) * 0.075 * intensity
-
-		_torso.position.y = 1.32 + bounce
-		_torso.rotation.x = lerpf(_torso.rotation.x, 0.075 + absf(stride) * 0.06, delta * 9.0)
-		_torso.rotation.z = sin(_walk_phase * 0.5) * 0.045
-		_head.rotation.x = _head_rest_rotation.x + 0.035 + sin(_walk_phase * 0.5) * 0.045
-		_head.rotation.y = sin(_walk_phase * 0.32) * 0.055
-		_head.rotation.z = _head_rest_rotation.z + sin(_walk_phase * 0.5) * 0.045
-		_left_arm.rotation.x = stride * 0.34 * intensity
-		_right_arm.rotation.x = -stride * 0.34 * intensity
-		_left_arm.rotation.z = -0.12 - absf(stride) * 0.08
-		_right_arm.rotation.z = 0.16 + absf(stride) * 0.08
-		_left_leg.rotation.x = -stride * (0.43 if running else 0.29) * intensity
-		_right_leg.rotation.x = stride * (0.43 if running else 0.29) * intensity
+	if active and horizontal_speed > 0.22:
+		var motion: StringName = &"run" if _search_timer > 0.0 else &"walk"
+		_animation_pack.set_motion(motion, clampf(horizontal_speed / move_speed, 0.18, 1.0))
 	else:
-		var breath := sin(_model_time * 1.7)
-		_torso.position.y = lerpf(_torso.position.y, 1.32 + breath * 0.018, delta * 3.5)
-		_torso.rotation.x = lerpf(_torso.rotation.x, sin(_model_time * 0.63) * 0.018, delta * 3.0)
-		_torso.rotation.z = lerpf(_torso.rotation.z, sin(_model_time * 0.42) * 0.025, delta * 2.5)
-		_head.rotation.x = lerpf(_head.rotation.x, _head_rest_rotation.x + sin(_model_time * 0.39) * 0.035, delta * 2.2)
-		_head.rotation.y = lerpf(_head.rotation.y, sin(_model_time * 0.27) * 0.045, delta * 1.8)
-		_head.rotation.z = lerpf(_head.rotation.z, _head_rest_rotation.z + sin(_model_time * 0.72) * 0.045, delta * 2.0)
-		_left_arm.rotation.x = lerpf(_left_arm.rotation.x, sin(_model_time * 0.8) * 0.045, delta * 2.5)
-		_right_arm.rotation.x = lerpf(_right_arm.rotation.x, sin(_model_time * 0.8 + 1.4) * 0.045, delta * 2.5)
-		_left_arm.rotation.z = lerpf(_left_arm.rotation.z, -0.12 + sin(_model_time * 0.8) * 0.045, delta * 2.5)
-		_right_arm.rotation.z = lerpf(_right_arm.rotation.z, 0.16 + sin(_model_time * 0.8 + 1.4) * 0.055, delta * 2.5)
-		_left_leg.rotation.x = lerpf(_left_leg.rotation.x, 0.0, delta * 4.0)
-		_right_leg.rotation.x = lerpf(_right_leg.rotation.x, 0.0, delta * 4.0)
+		_animation_pack.set_motion(&"idle", 1.0)
 
 func _physics_process(delta: float) -> void:
 	if GameState.chapter == 1 and GameState.objective_index >= 3:
@@ -161,13 +136,10 @@ func _start_grab_scare() -> void:
 
 	victim.set("controls_locked", true)
 	var lunge_position := victim.global_position - toward_victim * 0.72
+	if _animation_pack != null:
+		_animation_pack.play_action(&"attack", 0.58)
 	var attack := create_tween()
-	attack.set_parallel(true)
 	attack.tween_property(self, "global_position", lunge_position, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	attack.tween_property(_head, "rotation", _head_rest_rotation + Vector3(-0.48, 0.0, 0.0), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	attack.tween_property(_torso, "rotation", Vector3(-0.22, 0.0, 0.0), 0.16)
-	attack.tween_property(_left_arm, "rotation", Vector3(-0.3, 0.0, -0.82), 0.16)
-	attack.tween_property(_right_arm, "rotation", Vector3(-0.3, 0.0, 0.82), 0.16)
 	await attack.finished
 
 	if is_instance_valid(victim):
