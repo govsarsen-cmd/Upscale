@@ -131,7 +131,7 @@ func _build_village() -> void:
 
 
 	_add_interactable("inspect_sign", "Прочитать указатель «Тешевле»", Vector3(0, 0, 20), Color(0.55, 0.42, 0.2))
-	_add_quest_trigger("enter_grandpa_house", Vector3(-8, 0, -8.25), Vector3(2.4, 2.4, 1.8), "Ты вошёл в дом деда. Внутри пахнет сыростью и старой бумагой.")
+	_add_quest_trigger("enter_grandpa_house", Vector3(-8, 0, -9.2), Vector3(2.4, 2.4, 1.6), "Ты вошёл в дом деда. Внутри пахнет сыростью и старой бумагой.")
 	_add_interactable("read_grandpa_note", "Прочитать записку на столе", Vector3(-6.3, 0, -12.4), Color(0.75, 0.68, 0.45))
 	_add_interactable("hide_wardrobe_village", "Спрятаться в шкафу", Vector3(-11.0, 0, -10.35), Color(0.25, 0.38, 0.34))
 	_add_old_yard_clues()
@@ -753,10 +753,8 @@ func _add_weathered_house_details() -> void:
 	_add_weathered_plank(7, wood_mid)
 	_add_weathered_plank(8, wood_mid)
 
-	# Broken boards, loose tiles and a door that looks swollen from rain.
-	_add_box_mesh(self, "Grandfather door panel", Vector3(-8, 1.35, -7.68), Vector3(1.45, 2.5, 0.09), wood_dark)
-	_add_box_mesh(self, "Door diagonal brace", Vector3(-8, 1.35, -7.59), Vector3(1.55, 0.12, 0.06), wood_mid)
-	_add_ellipsoid_to(self, "Rusty door knob", Vector3(-7.42, 1.3, -7.54), Vector3(0.07, 0.07, 0.06), _material(Color(0.31, 0.13, 0.045), 0.55, 0.65))
+	# The front door opens as the player approaches; the quest zone sits inside.
+	_add_grandpa_front_door(wood_dark, wood_mid)
 
 	# Sparse lit window in the empty cottage, a disturbing sign that someone is home.
 	_add_box_mesh(self, "Cottage distant window", Vector3(14, 2.7, -20.83), Vector3(1.15, 1.0, 0.06), window_glow)
@@ -767,6 +765,45 @@ func _add_weathered_house_details() -> void:
 	_add_rod(self, Vector3(2.5, 3.2, 9.0), Vector3(2.5, 2.4, 9.0), 0.045, wood_dark)
 	_add_box_mesh(self, "Crooked warning plank", Vector3(2.55, 2.65, 8.95), Vector3(1.4, 0.42, 0.11), wood_mid)
 
+
+func _add_grandpa_front_door(wood_dark: Material, wood_mid: Material) -> void:
+	var door := AnimatableBody3D.new()
+	door.name = "GrandpaFrontDoorPivot"
+	door.position = Vector3(-8.72, 0, -8.05)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.45, 2.5, 0.12)
+	collision.shape = shape
+	collision.position = Vector3(0.72, 1.25, 0)
+	door.add_child(collision)
+	add_child(door)
+	_add_box_mesh(door, "Grandfather door panel", Vector3(0.72, 1.25, 0), Vector3(1.45, 2.5, 0.12), wood_dark)
+	_add_box_mesh(door, "Door diagonal brace", Vector3(0.72, 1.25, -0.07), Vector3(1.55, 0.12, 0.045), wood_mid)
+	_add_ellipsoid_to(door, "Rusty door knob", Vector3(1.28, 1.2, 0.1), Vector3(0.07, 0.07, 0.06), _material(Color(0.31, 0.13, 0.045), 0.55, 0.65))
+
+	var sensor := Area3D.new()
+	sensor.name = "GrandpaDoorApproachSensor"
+	sensor.position = Vector3(-8.0, 0, -5.7)
+	sensor.collision_layer = 0
+	sensor.collision_mask = 1
+	sensor.monitoring = true
+	sensor.monitorable = false
+	var sensor_collision := CollisionShape3D.new()
+	var sensor_shape := BoxShape3D.new()
+	sensor_shape.size = Vector3(2.4, 2.8, 2.2)
+	sensor_collision.shape = sensor_shape
+	sensor.add_child(sensor_collision)
+	sensor.body_entered.connect(_on_grandpa_door_sensor_entered.bind(door))
+	add_child(sensor)
+
+func _on_grandpa_door_sensor_entered(body: Node3D, door: AnimatableBody3D) -> void:
+	if not body.is_in_group("player") or bool(door.get_meta("opening", false)):
+		return
+	door.set_meta("opening", true)
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(door, "rotation:y", PI * 0.5, 0.55)
+	GameState.show_message("Старая дверь медленно отходит от косяка.")
 
 func _add_weathered_window(side: float, wood_dark: Material, wood_mid: Material, glass: Material) -> void:
 	var window_x: float = -8.0 + side * 3.1
