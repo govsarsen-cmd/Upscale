@@ -2,7 +2,7 @@ extends CharacterBody3D
 class_name Stepan
 
 var active := true
-var hear_radius := 27.0
+var hear_radius := 40.0
 var move_speed := 4.7
 var target: Node3D
 var _search_timer := 0.0
