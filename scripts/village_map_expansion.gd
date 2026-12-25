@@ -1,6 +1,8 @@
 extends Node3D
 class_name TeshevleVillageMapExpansion
 
+const InteractableScript = preload("res://scripts/interactable.gd")
+
 var _path_material: StandardMaterial3D
 var _path_edge_material: StandardMaterial3D
 var _stone_material: StandardMaterial3D
@@ -270,6 +272,36 @@ func _build_distant_house(house_name: String, origin: Vector3, wall_material: Ma
 		var log_x := -2.15 + float(log_index) * 0.48
 		_cylinder_on(house, "Porch_Firewood_" + str(log_index), Vector3(log_x, 0.32, 4.95), 0.11, 0.11, 0.72, _wood_dark_material)
 	_box_on(house, "Porch_TippedBucket", Vector3(2.0, 0.30, 4.85), Vector3(0.42, 0.48, 0.42), _stone_material, Vector3(0.0, 0.0, 68.0))
+
+	# Optional lore pickups: these enrich exploration without advancing or blocking the main quest.
+	match house_name:
+		"West_AbandonedHouse":
+			_add_house_note(house, "read_house_diary_west", "Дневник жильца", "В дневнике несколько страниц вырваны. На последней осталось: «По ночам кто-то ходит вокруг колодца. Следы всегда заканчиваются у нашей двери».", Vector3(-2.2, 1.12, -1.65))
+		"East_AbandonedHouse":
+			_add_house_note(house, "read_house_warning_east", "Записка на двери", "«Если услышишь стук изнутри стены — не открывай шкаф. Мы заложили проход досками, но оно всё равно стучит».", Vector3(2.1, 1.02, -1.45))
+		"South_AbandonedHouse":
+			_add_house_note(house, "read_house_letter_south", "Письмо без адреса", "«Автобус больше не приходит. Дорога есть на карте, но никто не помнит, куда она ведёт. Я оставил ключ там, где сушат дрова».", Vector3(-1.7, 1.08, 1.4))
+
+
+func _add_house_note(house: StaticBody3D, action_id: String, title: String, body_text: String, local_position: Vector3) -> void:
+	var item := InteractableScript.new() as Area3D
+	item.name = action_id
+	item.action_id = "read_house_note"
+	item.prompt_text = title
+	item.note_text = body_text
+	item.position = local_position
+	item.collision_layer = 1
+	item.collision_mask = 0
+	house.add_child(item)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 0.62
+	collision.shape = shape
+	item.add_child(collision)
+	_box_on(item, "FoldedNote", Vector3.ZERO, Vector3(0.34, 0.035, 0.25), _material(Color(0.64, 0.59, 0.46), 1.0))
+	_box_on(item, "InkLine_One", Vector3(0.0, 0.021, -0.065), Vector3(0.23, 0.008, 0.012), _material(Color(0.13, 0.11, 0.09), 1.0))
+	_box_on(item, "InkLine_Two", Vector3(0.0, 0.022, -0.015), Vector3(0.19, 0.008, 0.012), _material(Color(0.13, 0.11, 0.09), 1.0))
+	_box_on(item, "InkLine_Three", Vector3(0.0, 0.023, 0.035), Vector3(0.21, 0.008, 0.012), _material(Color(0.13, 0.11, 0.09), 1.0))
 
 
 
