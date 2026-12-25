@@ -950,14 +950,21 @@ func _run_headless_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 	var front_left_wheel := fiona_character.find_child("BMW_FrontLeftWheelPivot", true, false) as Node3D
-	fiona_character.rotation.y = PI
+	fiona_character.rotation.y = 0.0
 	fiona_character.velocity = Vector3(0.0, 0.0, -4.0)
+	fiona_character.set("_target_steering", 0.35)
 	fiona_character.call("_process", 0.1)
+	var steering_root := fiona_character.find_child("BMW_SteeringWheel", true, false) as Node3D
 	if absf(front_left_wheel.rotation.x) < 0.1:
 		push_error("The BMW wheels did not rotate when Fiona drove forward.")
 		get_tree().quit(1)
 		return
+	if absf(front_left_wheel.rotation.y) < 0.05 or steering_root == null or absf(steering_root.rotation.z) < 0.05:
+		push_error("The BMW steering wheel or front wheels did not respond to steering input.")
+		get_tree().quit(1)
+		return
 	fiona_character.velocity = Vector3.ZERO
+	fiona_character.set("_target_steering", 0.0)
 	if fiona_animator == null:
 		push_error("Fiona is missing the shared procedural animation pack.")
 		get_tree().quit(1)
