@@ -482,14 +482,14 @@ func _add_grandpa_house_exterior() -> void:
 	_add_static_box("GrandpaRoof_BackEave", Vector3(-8.0, 5.02, -16.27), Vector3(10.25, 0.16, 0.22), timber_dark, false)
 
 	# Corner timbers and horizontal siding break up the large, bare plaster surfaces.
-	for corner_x in [-12.68, -3.32]:
-		for corner_z in [-15.70, -8.30]:
+	for corner_x in [-12.98, -3.02]:
+		for corner_z in [-16.02, -7.98]:
 			_add_static_box("GrandpaFacade_CornerPost_" + str(corner_x) + "_" + str(corner_z), Vector3(corner_x, 2.48, corner_z), Vector3(0.22, 4.96, 0.22), timber_dark, false)
 	for row_index in range(7):
 		var plank_y := 0.52 + float(row_index) * 0.64
-		_add_static_box("GrandpaFacade_LeftSiding_" + str(row_index), Vector3(-12.66, plank_y, -12.0), Vector3(0.07, 0.075, 7.30), timber_worn, false)
-		_add_static_box("GrandpaFacade_RightSiding_" + str(row_index), Vector3(-3.34, plank_y, -12.0), Vector3(0.07, 0.075, 7.30), timber_worn, false)
-		_add_static_box("GrandpaFacade_BackSiding_" + str(row_index), Vector3(-8.0, plank_y, -15.83), Vector3(9.25, 0.075, 0.07), timber_worn, false)
+		_add_static_box("GrandpaFacade_LeftSiding_" + str(row_index), Vector3(-12.98, plank_y, -12.0), Vector3(0.07, 0.075, 7.30), timber_worn, false)
+		_add_static_box("GrandpaFacade_RightSiding_" + str(row_index), Vector3(-3.02, plank_y, -12.0), Vector3(0.07, 0.075, 7.30), timber_worn, false)
+		_add_static_box("GrandpaFacade_BackSiding_" + str(row_index), Vector3(-8.0, plank_y, -16.02), Vector3(9.25, 0.075, 0.07), timber_worn, false)
 
 	# Broken stone plinth stones are separated so the base is not one featureless slab.
 	for stone_index in range(6):
@@ -714,7 +714,8 @@ func _add_secondary_house_exterior(house: Node3D, label: String, size: Vector3, 
 	# Timber corner posts, foundation bands and uneven side-wall boards.
 	for x_sign in [-1.0, 1.0]:
 		for z_sign in [-1.0, 1.0]:
-			_add_building_piece(house, label + "_CornerTimber_" + str(x_sign) + "_" + str(z_sign), Vector3(x_sign * (half_x - 0.07), 0.4 + wall_height * 0.5, z_sign * (half_z - 0.07)), Vector3(0.17, wall_height, 0.17), timber, false)
+			var corner_z := front_z + 0.13 if z_sign > 0.0 else -half_z - 0.13
+			_add_building_piece(house, label + "_CornerTimber_" + str(x_sign) + "_" + str(z_sign), Vector3(x_sign * (half_x + 0.05), 0.4 + wall_height * 0.5, corner_z), Vector3(0.17, wall_height, 0.17), timber, false)
 	for row_index in range(6):
 		var plank_y := 0.58 + float(row_index) * ((wall_height - 0.90) / 5.0)
 		_add_building_piece(house, label + "_LeftWallBoard_" + str(row_index), Vector3(-half_x - 0.13, plank_y, 0.0), Vector3(0.055, 0.075, size.z - 0.55), timber, false)
@@ -729,17 +730,19 @@ func _add_secondary_house_exterior(house: Node3D, label: String, size: Vector3, 
 
 	# Thick outer window jambs and old iron hinges add readable depth.
 	for window_x in [-half_x * 0.53, half_x * 0.53]:
-		_add_building_piece(house, label + "_WindowFrameLeft_" + str(window_x), Vector3(window_x - 0.68, 2.35, front_z + 0.07), Vector3(0.11, 1.28, 0.16), timber, false)
-		_add_building_piece(house, label + "_WindowFrameRight_" + str(window_x), Vector3(window_x + 0.68, 2.35, front_z + 0.07), Vector3(0.11, 1.28, 0.16), timber, false)
-		_add_building_piece(house, label + "_WindowLatch_" + str(window_x), Vector3(window_x + 0.06, 2.35, front_z + 0.16), Vector3(0.045, 0.18, 0.035), _material(Color(0.13, 0.14, 0.13), 0.58, 0.62), false)
+		_add_building_piece(house, label + "_WindowFrameLeft_" + str(window_x), Vector3(window_x - 0.68, 2.35, front_z + 0.18), Vector3(0.11, 1.28, 0.16), timber, false)
+		_add_building_piece(house, label + "_WindowFrameRight_" + str(window_x), Vector3(window_x + 0.68, 2.35, front_z + 0.18), Vector3(0.11, 1.28, 0.16), timber, false)
+		_add_building_piece(house, label + "_WindowLatch_" + str(window_x), Vector3(window_x + 0.06, 2.35, front_z + 0.24), Vector3(0.045, 0.18, 0.035), _material(Color(0.13, 0.14, 0.13), 0.58, 0.62), false)
 
 	# A visible drain pipe and a crooked repair board distinguish the two secondary buildings.
 	_add_building_piece(house, label + "_RainDownpipe", Vector3(half_x + 0.14, 2.20, half_z - 0.55), Vector3(0.075, 4.15, 0.075), _material(Color(0.11, 0.12, 0.12), 0.62, 0.58), false)
 	if label == "Пустой дом":
-		_add_building_piece(house, "Cottage_BrokenShutter", Vector3(-half_x * 0.53 - 0.92, 2.25, front_z + 0.12), Vector3(0.35, 1.05, 0.12), timber, false, Vector3(0.0, 0.0, 13.0))
+		var broken_shutter := _add_building_piece(house, "Cottage_BrokenShutter", Vector3(-half_x * 0.53 - 0.92, 2.25, front_z + 0.12), Vector3(0.35, 1.05, 0.12), timber, false)
+		broken_shutter.rotation_degrees.z = 13.0
 	else:
 		for board_index in range(3):
-			_add_building_piece(house, "Barn_BoardedWindow_" + str(board_index), Vector3(half_x * 0.53 - 0.32 + float(board_index) * 0.30, 2.30, front_z + 0.12), Vector3(0.07, 1.02, 0.075), timber, false, Vector3(0.0, 0.0, -4.0))
+			var boarded_window := _add_building_piece(house, "Barn_BoardedWindow_" + str(board_index), Vector3(half_x * 0.53 - 0.32 + float(board_index) * 0.30, 2.30, front_z + 0.12), Vector3(0.07, 1.02, 0.075), timber, false)
+			boarded_window.rotation_degrees.z = -4.0
 
 
 func _add_gabled_roof(label: String, origin: Vector3, footprint: Vector2, wall_top: float, roof_color: Color, parent: Node3D = null) -> void:
