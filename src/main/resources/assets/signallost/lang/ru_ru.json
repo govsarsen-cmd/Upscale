@@ -1,3 +1,4 @@
 {
-  "entity.signallost.watcher": "Наблюдатель"
+  "entity.signallost.watcher": "Наблюдатель",
+  "item.signallost.watcher_spawn_egg": "Яйцо призыва Наблюдателя"
 }
