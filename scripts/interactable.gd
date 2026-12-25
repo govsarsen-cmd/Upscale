@@ -1,14 +1,17 @@
 extends Area3D
-class_name TeshevleInteractable
 
-var action_id := ""
-var prompt_text := "Осмотреть"
-var note_text := ""
+var action_id: String = ""
+var prompt_text: String = "Осмотреть"
+var note_text: String = ""
+var _consumed: bool = false
 
 func interact(actor: Node = null) -> void:
+	if _consumed:
+		return
+
 	if action_id.begins_with("battery_"):
 		GameState.collect_battery(action_id, 30.0)
-		queue_free()
+		_consume()
 		return
 
 	if action_id.begins_with("noise_"):
@@ -19,7 +22,7 @@ func interact(actor: Node = null) -> void:
 		GameState.emit_noise(global_position, 1.0, prompt_text)
 		GameState.show_message("Грохот разнёсся по улице. Кажется, Степан услышал.")
 		GameState.save_game()
-		queue_free()
+		_consume()
 		return
 
 	if action_id.begins_with("hide_"):
@@ -35,22 +38,37 @@ func interact(actor: Node = null) -> void:
 		"find_school_key":
 			GameState.collect_note("Ключ от школы", "На старом ключе нацарапано: «Не выходи через главный вход».")
 			GameState.complete_action(action_id)
-			queue_free()
+			_consume()
 			return
 		"find_pig_record":
 			GameState.collect_note("Медицинская запись", "В журнале повторяется одно слово: ТЕШЕВЛЕ.")
-			queue_free()
+			GameState.complete_action(action_id)
+			_consume()
+			return
 		"open_archive":
-			await _open_archive_door()
-			GameState.collect_note("Архив Тешевле", "В папке указано, что Влад числился пациентом этой больницы задолго до приезда в деревню.")
-			GameState.show_message("Тяжёлая дверь архива медленно открывается.")
-		GameState.complete_action(action_id)
+			_begin_archive_open()
+			return
 
-func _open_archive_door() -> void:
-	var pivot := get_node_or_null("PropVisuals/ArchiveDoorPivot") as Node3D
+	GameState.complete_action(action_id)
+
+func _consume() -> void:
+	_consumed = true
+	queue_free()
+
+func _begin_archive_open() -> void:
+	var pivot: Node3D = get_node_or_null("PropVisuals/ArchiveDoorPivot") as Node3D
 	if pivot == null:
+		GameState.show_message("Дверь архива заперта и не поддаётся.")
 		return
-	var door_tween := create_tween()
+
+	var door_tween: Tween = create_tween()
 	door_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	door_tween.tween_property(pivot, "rotation", Vector3(0, -PI * 0.48, 0), 1.1)
-	await door_tween.finished
+	door_tween.finished.connect(_finish_archive_open)
+
+func _finish_archive_open() -> void:
+	if not is_inside_tree():
+		return
+	GameState.collect_note("Архив Тешевле", "В папке указано, что Влад числился пациентом этой больницы задолго до приезда в деревню.")
+	GameState.show_message("Тяжёлая дверь архива медленно открывается.")
+	GameState.complete_action("open_archive")
