@@ -207,7 +207,7 @@ func _build_hospital() -> void:
 	_add_quest_trigger("follow_grandpa_phantom", Vector3(0, 0, -2), Vector3(4.2, 2.8, 4.2), "Фантом деда растворяется, оставляя после себя холодный след.")
 	_add_interactable("find_pig_record", "Прочитать медицинскую запись", Vector3(3.6, 0, -25.0), Color(0.72, 0.68, 0.52))
 	_add_quest_trigger("reach_yuzi_phantom", Vector3(3.2, 0, -16), Vector3(4.0, 2.8, 4.0), "Юзя шепчет: «Посмотри в архиве. Там всё началось».")
-	_add_interactable("open_archive", "Открыть архив", Vector3(2.2, 0, -27.5), Color(0.32, 0.42, 0.36))
+	_add_interactable("open_archive", "Открыть архив", Vector3(0, 0, -27.5), Color(0.32, 0.42, 0.36))
 	_add_interactable("battery_hospital_1", "Поднять батарейку", Vector3(-4.5, 0, -7), Color(0.25, 0.65, 0.35))
 	_add_interactable("battery_hospital_2", "Поднять батарейку", Vector3(4.5, 0, 1), Color(0.25, 0.65, 0.35))
 	_add_hospital_photo()
@@ -405,7 +405,7 @@ func _build_interactable_prop(item: Node3D, action_id: String, color: Color) -> 
 		"open_archive":
 			var archive_pivot := StaticBody3D.new()
 			archive_pivot.name = "ArchiveDoorPivot"
-			archive_pivot.position = Vector3(-3.2, 0, -1.45)
+			archive_pivot.position = Vector3(-1.0, 0, -1.45)
 			var archive_collision := CollisionShape3D.new()
 			var archive_shape := BoxShape3D.new()
 			archive_shape.size = Vector3(2.0, 2.7, 0.16)
