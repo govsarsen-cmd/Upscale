@@ -15,7 +15,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "17"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -25,11 +25,11 @@ jobs:
       - name: Stage mod jar
         run: |
           mkdir -p dist
-          cp build/libs/signal-lost-1.1.0.jar dist/SIGNAL-LOST-1.1.0-MC1.16.5-Fabric.jar
+          cp build/libs/signal-lost-1.2.0.jar dist/SIGNAL-LOST-1.2.0-MC1.16.5-Fabric.jar
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:
-          name: SIGNAL-LOST-v1.1.0-MC1.16.5-Fabric
-          path: dist/SIGNAL-LOST-1.1.0-MC1.16.5-Fabric.jar
+          name: SIGNAL-LOST-v1.2.0-MC1.16.5-Fabric
+          path: dist/SIGNAL-LOST-1.2.0-MC1.16.5-Fabric.jar
           if-no-files-found: error
           retention-days: 14
