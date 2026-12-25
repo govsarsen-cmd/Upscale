@@ -3,10 +3,18 @@ extends Area3D
 var action_id: String = ""
 var prompt_text: String = "Осмотреть"
 var note_text: String = ""
+var target_path: NodePath
+var open_angle_degrees: float = 100.0
 var _consumed: bool = false
+var _is_animating: bool = false
+var _is_open: bool = false
 
 func interact(actor: Node = null) -> void:
 	if _consumed:
+		return
+
+	if action_id == "toggle_hinged_door":
+		_toggle_hinged_door()
 		return
 
 	if action_id == "read_house_note":
@@ -55,6 +63,25 @@ func interact(actor: Node = null) -> void:
 			return
 
 	GameState.complete_action(action_id)
+
+func _toggle_hinged_door() -> void:
+	if _is_animating:
+		return
+	var pivot := get_node_or_null(target_path) as AnimatableBody3D
+	if pivot == null:
+		GameState.show_message("Механизм двери заклинило.")
+		return
+	_is_animating = true
+	var target_angle: float = deg_to_rad(open_angle_degrees) if not _is_open else 0.0
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(pivot, "rotation:y", target_angle, 0.72)
+	tween.finished.connect(func() -> void:
+		_is_open = not _is_open
+		_is_animating = false
+		GameState.show_message("Дверь открыта." if _is_open else "Дверь закрыта.")
+	)
+
 
 func _consume() -> void:
 	_consumed = true
