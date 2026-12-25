@@ -444,7 +444,7 @@ func _run_headless_smoke_test() -> void:
 	await get_tree().process_frame
 
 	var grounded := false
-	for frame_index in range(30):
+	for _frame_index in range(30):
 		await get_tree().physics_frame
 		if player != null and player.is_on_floor():
 			grounded = true
