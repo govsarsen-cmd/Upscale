@@ -48,7 +48,7 @@ func _build_village() -> void:
 
 	_add_open_house("Дом деда", Vector3(-8, 2.5, -12), Vector3(10, 5, 8), Color(0.24, 0.22, 0.19))
 	_add_static_box("Grandpa house roof", Vector3(-8, 5.25, -12), Vector3(11, 0.5, 9), Color(0.105, 0.075, 0.07), false)
-	_add_static_box("Grandpa table", Vector3(-6.3, 0.58, -12.4), Vector3(1.7, 0.16, 1.0), Color(0.24, 0.16, 0.105))
+	_add_static_box("Grandpa table", Vector3(-6.3, 0.58, -12.4), Vector3(1.7, 0.16, 1.0), Color(0.24, 0.16, 0.105), false)
 	_add_static_box("Grandpa chair", Vector3(-9.2, 0.48, -12.2), Vector3(0.7, 0.9, 0.7), Color(0.18, 0.13, 0.09))
 	_add_static_box("Old wardrobe", Vector3(-11.0, 1.2, -11.9), Vector3(1.0, 2.4, 1.1), Color(0.12, 0.09, 0.07))
 	_add_static_box("Old bed", Vector3(-5.4, 0.45, -14.3), Vector3(2.4, 0.8, 1.1), Color(0.2, 0.17, 0.14))
@@ -70,7 +70,7 @@ func _build_village() -> void:
 	_add_interactable("inspect_sign", "Прочитать указатель «Тешевле»", Vector3(0, 0, 20), Color(0.55, 0.42, 0.2))
 	_add_interactable("enter_grandpa_house", "Войти в дом деда", Vector3(-8, 0, -7.0), Color(0.55, 0.42, 0.2))
 	_add_interactable("read_grandpa_note", "Прочитать записку на столе", Vector3(-6.3, 0, -12.4), Color(0.75, 0.68, 0.45))
-	_add_interactable("hide_wardrobe_village", "Спрятаться в шкафу", Vector3(-11.0, 0, -10.9), Color(0.25, 0.38, 0.34))
+	_add_interactable("hide_wardrobe_village", "Спрятаться в шкафу", Vector3(-11.0, 0, -10.35), Color(0.25, 0.38, 0.34))
 	_add_interactable("search_old_yard", "Осмотреть следы во дворе", Vector3(11, 0, 10), Color(0.42, 0.38, 0.27))
 	_add_interactable("noise_metal_can", "Пнуть жестяную банку", Vector3(4, 0, -4), Color(0.48, 0.5, 0.46))
 	_add_interactable("noise_broken_glass", "Задеть разбитое стекло", Vector3(16, 0, 5), Color(0.42, 0.6, 0.64))
