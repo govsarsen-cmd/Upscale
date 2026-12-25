@@ -228,7 +228,7 @@ func _show_main_menu() -> void:
 	_add_menu_button(column, "НАЧАТЬ С ЧАСТИ III", _start_chapter_three)
 
 	var controls := Label.new()
-	controls.text = "WASD — движение   Shift — бег   C — присесть\nE — взаимодействие   F — фонарик   F5 — сохранить\nJ — журнал   Esc — меню/пауза"
+	controls.text = "WASD — движение   Shift — бег   Space — прыжок   C — присесть\nE — взаимодействие   F — фонарик   F5 — сохранить\nJ — журнал   Esc — меню/пауза"
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	controls.add_theme_font_size_override("font_size", 14)
 	column.add_child(controls)
