@@ -779,7 +779,8 @@ func _run_headless_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 	await _smoke_enter_trigger("reach_yuzi_phantom")
-	await world.get_node("open_archive").interact(player)
+	world.get_node("open_archive").interact(player)
+	await get_tree().create_timer(1.25).timeout
 	if archive_door.rotation.y > -1.4:
 		push_error("The archive door did not swing open after interaction.")
 		get_tree().quit(1)
