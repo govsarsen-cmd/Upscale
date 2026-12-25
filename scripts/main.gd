@@ -22,6 +22,7 @@ var transition_overlay: ColorRect
 var running := false
 var transition_in_progress := false
 var caught_lock := false
+var _running_smoke_test := false
 
 func _process(delta: float) -> void:
 	if noise_bar == null or noise_label == null:
@@ -70,7 +71,8 @@ func _ready() -> void:
 	ambient_music.name = "OriginalAmbientDrone"
 	add_child(ambient_music)
 	_show_main_menu()
-	if OS.get_cmdline_user_args().has("--smoke-test"):
+	_running_smoke_test = OS.get_cmdline_user_args().has("--smoke-test")
+	if _running_smoke_test:
 		call_deferred("_run_headless_smoke_test")
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -769,7 +771,8 @@ func _show_journal() -> void:
 func _show_ending() -> void:
 	running = false
 	hud_layer.visible = false
-	get_tree().paused = true
+	if not _running_smoke_test:
+		get_tree().paused = true
 	_remove_overlay()
 	overlay_layer = CanvasLayer.new()
 	overlay_layer.process_mode = Node.PROCESS_MODE_ALWAYS
