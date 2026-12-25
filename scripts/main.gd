@@ -761,15 +761,29 @@ func _run_headless_smoke_test() -> void:
 		push_error("Hospital record or animated archive door model is missing.")
 		get_tree().quit(1)
 		return
+	var archive_door := world.get_node("open_archive/PropVisuals/ArchiveDoorPivot") as Node3D
+	if archive_door == null or absf(archive_door.rotation.y) > 0.01:
+		push_error("The archive door should begin closed.")
+		get_tree().quit(1)
+		return
 	if get_tree().get_nodes_in_group("hospital_phantoms").size() != 4:
 		push_error("Chapter three must create all four hospital phantoms.")
 		get_tree().quit(1)
 		return
 	await _smoke_enter_trigger("leave_ward")
 	await _smoke_enter_trigger("follow_grandpa_phantom")
-	world.get_node("find_pig_record").interact(player)
+	var record_folder = world.get_node("find_pig_record")
+	record_folder.interact(player)
+	if not record_folder.is_queued_for_deletion():
+		push_error("The medical record did not disappear after being collected.")
+		get_tree().quit(1)
+		return
 	await _smoke_enter_trigger("reach_yuzi_phantom")
 	await world.get_node("open_archive").interact(player)
+	if archive_door.rotation.y > -1.4:
+		push_error("The archive door did not swing open after interaction.")
+		get_tree().quit(1)
+		return
 	if not GameState.is_chapter_complete():
 		push_error("Chapter three objective chain did not complete.")
 		get_tree().quit(1)
