@@ -526,6 +526,18 @@ func _run_headless_smoke_test() -> void:
 			push_error("A village landmark is missing its collision body: " + body_name)
 			get_tree().quit(1)
 			return
+	for interior_check in [
+		{"house": "West_AbandonedHouse", "prop": "Interior_BedFrame"},
+		{"house": "East_AbandonedHouse", "prop": "Interior_Cabinet"},
+		{"house": "South_AbandonedHouse", "prop": "Interior_Crate"},
+		{"house": "Пустой дом", "prop": "Interior_BedFrame"},
+		{"house": "Сарай", "prop": "Barn_Workbench"}
+	]:
+		var house_root: Node3D = world.get_node_or_null(str(interior_check["house"])) as Node3D
+		if house_root == null or house_root.get_node_or_null(str(interior_check["prop"])) == null:
+			push_error("An explorable village house is missing interior props: " + str(interior_check["house"]))
+			get_tree().quit(1)
+			return
 	for route_name in ["Path_To_GrandpaHouse", "Path_To_OldYard", "Path_To_BatteryCache", "Path_To_AbandonedWell", "Path_To_EmptyCottage", "Path_To_CottagePorch", "Path_To_Barn", "Path_To_BarnFront", "Path_BarnLane", "Path_To_YuziBicycle", "Path_To_BusStop", "Path_To_WestHouse", "Path_To_EastHouse", "Path_To_SouthHouse", "Path_To_FarmYard"]:
 		if village_expansion.get_node_or_null(route_name) == null:
 			push_error("The first-chapter footpath is missing: " + route_name)
