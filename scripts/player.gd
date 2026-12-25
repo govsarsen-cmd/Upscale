@@ -91,24 +91,32 @@ func _create_flashlight_viewmodel() -> void:
 	cuff_material.roughness = 0.88
 	_add_viewmodel_part("SleeveCuff", cuff_mesh, cuff_material, Vector3(-0.065, 0.085, -0.035), Vector3(-22, 0, 30))
 
-	var hand_mesh := SphereMesh.new()
-	hand_mesh.radius = 0.09
-	hand_mesh.height = 0.18
+	# Hand is built from a tapered palm and separate curled fingers instead of one oversized sphere.
+	var hand_mesh := CapsuleMesh.new()
+	hand_mesh.radius = 0.057
+	hand_mesh.height = 0.17
 	hand_mesh.radial_segments = 12
-	hand_mesh.rings = 6
+	hand_mesh.rings = 4
 	var hand_material := StandardMaterial3D.new()
-	hand_material.albedo_color = Color(0.43, 0.30, 0.24)
-	hand_material.roughness = 0.82
-	_add_viewmodel_part("HandPalm", hand_mesh, hand_material, Vector3(-0.13, 0.13, -0.16), Vector3(-12, 0, -8), Vector3(1.0, 0.82, 1.2))
+	hand_material.albedo_color = Color(0.35, 0.235, 0.19)
+	hand_material.roughness = 0.9
+	_add_viewmodel_part("HandPalm", hand_mesh, hand_material, Vector3(-0.13, 0.135, -0.205), Vector3(90, 0, -8), Vector3(1.0, 0.94, 0.9))
 
 	var finger_mesh := CapsuleMesh.new()
-	finger_mesh.radius = 0.024
-	finger_mesh.height = 0.13
+	finger_mesh.radius = 0.016
+	finger_mesh.height = 0.095
 	finger_mesh.radial_segments = 8
 	finger_mesh.rings = 3
-	for finger_index in range(3):
-		var finger_x := -0.075 - float(finger_index) * 0.045
-		_add_viewmodel_part("GripFinger" + str(finger_index + 1), finger_mesh, hand_material, Vector3(finger_x, 0.085, -0.255), Vector3(78, 0, -8))
+	for finger_index in range(4):
+		var finger_depth := -0.285 - float(finger_index) * 0.047
+		_add_viewmodel_part("GripFinger" + str(finger_index + 1), finger_mesh, hand_material, Vector3(-0.13, 0.094, finger_depth), Vector3(0, 0, 90))
+
+	var thumb_mesh := CapsuleMesh.new()
+	thumb_mesh.radius = 0.019
+	thumb_mesh.height = 0.105
+	thumb_mesh.radial_segments = 8
+	thumb_mesh.rings = 3
+	_add_viewmodel_part("GripThumb", thumb_mesh, hand_material, Vector3(-0.055, 0.163, -0.325), Vector3(18, 0, -28), Vector3(0.82, 1.0, 1.0))
 
 	var flashlight_body_mesh := CylinderMesh.new()
 	flashlight_body_mesh.top_radius = 0.043
