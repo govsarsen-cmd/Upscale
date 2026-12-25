@@ -14,6 +14,8 @@ var battery_bar: ProgressBar
 var noise_bar: ProgressBar
 var noise_label: Label
 var noise_fill_style: StyleBoxFlat
+var _external_noise_level := 0.0
+var _external_noise_timer := 0.0
 var hint_label: Label
 var message_label: Label
 var transition_overlay: ColorRect
@@ -21,7 +23,7 @@ var running := false
 var transition_in_progress := false
 var caught_lock := false
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if noise_bar == null or noise_label == null:
 		return
 	if not running or player == null or not is_instance_valid(player):
@@ -30,8 +32,17 @@ func _process(_delta: float) -> void:
 		noise_fill_style.bg_color = Color(0.18, 0.48, 0.3)
 		return
 
-	var level := clampf(float(player.get("noise_level")), 0.0, 1.0)
+	if _external_noise_timer > 0.0:
+		_external_noise_timer = maxf(0.0, _external_noise_timer - delta)
+		_external_noise_level = move_toward(_external_noise_level, 0.0, delta * 0.9)
+	else:
+		_external_noise_level = 0.0
+
+	var player_level := clampf(float(player.get("noise_level")), 0.0, 1.0)
+	var level := maxf(player_level, _external_noise_level)
 	var state := str(player.get("movement_state"))
+	if _external_noise_level > player_level + 0.05:
+		state = "ГРОХОТ" if _external_noise_level >= 0.68 else "ШУМ"
 	noise_bar.value = level
 	noise_label.text = "УРОВЕНЬ ШУМА  ·  " + state
 	if level >= 0.68:
@@ -41,6 +52,10 @@ func _process(_delta: float) -> void:
 	else:
 		noise_fill_style.bg_color = Color(0.18, 0.48, 0.3)
 
+func _on_noise_emitted(_noise_position: Vector3, strength: float, _source: String) -> void:
+	_external_noise_level = maxf(_external_noise_level, clampf(strength, 0.0, 1.0))
+	_external_noise_timer = maxf(_external_noise_timer, 1.1 if strength >= 0.68 else 0.7)
+
 func _ready() -> void:
 	add_to_group("game")
 	GameState.objective_updated.connect(_on_objective_updated)
@@ -48,6 +63,7 @@ func _ready() -> void:
 	GameState.message_updated.connect(_on_message_updated)
 	GameState.hint_updated.connect(_on_hint_updated)
 	GameState.chapter_finished.connect(_on_chapter_finished)
+	GameState.noise_emitted.connect(_on_noise_emitted)
 	_create_hud()
 	_create_transition_overlay()
 	var ambient_music = AmbientMusicScript.new()
@@ -440,6 +456,12 @@ func _run_headless_smoke_test() -> void:
 
 	if noise_bar == null or noise_label == null:
 		push_error("The top noise indicator is missing from the HUD.")
+		get_tree().quit(1)
+		return
+	GameState.emit_noise(player.global_position, 1.0, "smoke-test loud noise")
+	_process(0.016)
+	if noise_bar.value < 0.9 or noise_label.text.find("ГРОХОТ") == -1:
+		push_error("The HUD noise meter does not reflect world noise events.")
 		get_tree().quit(1)
 		return
 	if not player.has_method("_try_jump") or not player.has_method("_toggle_crouch"):
