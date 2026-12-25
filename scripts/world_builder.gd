@@ -9,6 +9,28 @@ const InteractableScript = preload("res://scripts/interactable.gd")
 var player_spawn := Vector3(0, 0, 18)
 var _grunge_texture: NoiseTexture2D
 var _chapter_one_visuals := false
+var _village_bike: Node3D
+var _yuzi_rider_pivot: Node3D
+var _bike_wheels: Array[Node3D] = []
+var _bike_clock := 0.0
+var _bike_departing := false
+
+func _process(delta: float) -> void:
+	if _village_bike == null:
+		return
+	_bike_clock += delta
+	var spin_rate := 15.0 if _bike_departing else 0.0
+	for wheel in _bike_wheels:
+		if is_instance_valid(wheel):
+			wheel.rotate_x(delta * spin_rate)
+	if _yuzi_rider_pivot != null:
+		var lean := -0.095 if _bike_departing else 0.0
+		_yuzi_rider_pivot.rotation.z = lean + sin(_bike_clock * 2.7) * (0.018 if _bike_departing else 0.009)
+		_yuzi_rider_pivot.rotation.x = sin(_bike_clock * 2.1) * 0.012
+
+func begin_yuzi_departure() -> void:
+	_bike_departing = true
+	GameState.show_message("Юзя наклоняется к рулю. «Держись крепче!»")
 
 func build(chapter_number: int) -> void:
 	_add_environment(chapter_number)
@@ -312,17 +334,23 @@ func _add_yuzi_bicycle(position: Vector3) -> void:
 	lamp_glow.emission = Color(0.75, 0.22, 0.045)
 	lamp_glow.emission_energy_multiplier = 1.4
 
-	# Two large wire wheels with visible spokes and rusty hubs.
+	# Independently rotating spoked wheels.
+	_bike_wheels.clear()
 	for wheel_z in [-1.12, 1.12]:
+		var wheel_pivot := Node3D.new()
+		wheel_pivot.name = "WheelSpinPivot"
+		wheel_pivot.position = Vector3(0, 0.62, wheel_z)
+		display.add_child(wheel_pivot)
+		_bike_wheels.append(wheel_pivot)
+
 		var tire := MeshInstance3D.new()
 		var tire_mesh := TorusMesh.new()
 		tire_mesh.inner_radius = 0.39
 		tire_mesh.outer_radius = 0.47
 		tire.mesh = tire_mesh
 		tire.material_override = rubber
-		tire.position = Vector3(0, 0.62, wheel_z)
-		tire.rotation.x = PI / 2.0
-		display.add_child(tire)
+		tire.rotation.y = PI / 2.0
+		wheel_pivot.add_child(tire)
 
 		var rim := MeshInstance3D.new()
 		var rim_mesh := TorusMesh.new()
@@ -330,15 +358,14 @@ func _add_yuzi_bicycle(position: Vector3) -> void:
 		rim_mesh.outer_radius = 0.365
 		rim.mesh = rim_mesh
 		rim.material_override = metal
-		rim.position = tire.position
-		rim.rotation.x = PI / 2.0
-		display.add_child(rim)
+		rim.rotation.y = PI / 2.0
+		wheel_pivot.add_child(rim)
 
 		for spoke_index in range(12):
 			var angle := TAU * float(spoke_index) / 12.0
-			var rim_point := Vector3(sin(angle) * 0.35, 0.62 + cos(angle) * 0.35, wheel_z)
-			_add_rod(display, Vector3(0, 0.62, wheel_z), rim_point, 0.009, metal)
-		_add_ellipsoid_to(display, "Rusty wheel hub", Vector3(0, 0.62, wheel_z), Vector3(0.075, 0.075, 0.075), rust)
+			var rim_point := Vector3(0, sin(angle) * 0.35, cos(angle) * 0.35)
+			_add_rod(wheel_pivot, Vector3.ZERO, rim_point, 0.009, metal)
+		_add_ellipsoid_to(wheel_pivot, "Rusty wheel hub", Vector3.ZERO, Vector3(0.075, 0.075, 0.075), rust)
 
 	# Frame triangle, fork, seat post and handlebars.
 	var rear_hub := Vector3(0, 0.62, 1.12)
@@ -376,32 +403,44 @@ func _add_yuzi_bicycle(position: Vector3) -> void:
 	plate_label.modulate = Color(0.79, 0.64, 0.39)
 	display.add_child(plate_label)
 
+	var rider_pivot := Node3D.new()
+	rider_pivot.name = "YuziRiderPivot"
+	rider_pivot.position = Vector3(0, 1.8, 0.25)
+	display.add_child(rider_pivot)
+	var rider := Node3D.new()
+	rider.name = "YuziRiderGeometry"
+	rider.position = -rider_pivot.position
+	rider_pivot.add_child(rider)
+	_yuzi_rider_pivot = rider_pivot
+
 	# Yuzi is hunched forward over the handlebars, bundled in an old coat.
-	_add_ellipsoid_to(display, "Yuzi skirt", Vector3(0, 1.38, 0.38), Vector3(0.39, 0.31, 0.42), coat)
-	_add_capsule_to(display, "Yuzi hunched coat", Vector3(0, 1.78, 0.28), 0.29, 0.83, coat)
-	_add_ellipsoid_to(display, "Old shawl", Vector3(0, 2.05, 0.3), Vector3(0.36, 0.16, 0.31), scarf)
-	_add_capsule_to(display, "Yuzi neck", Vector3(0, 2.17, 0.05), 0.105, 0.3, skin)
-	_add_ellipsoid_to(display, "Yuzi face", Vector3(0, 2.43, -0.015), Vector3(0.21, 0.3, 0.2), skin_light)
-	_add_ellipsoid_to(display, "Deep left cheek", Vector3(-0.15, 2.37, -0.12), Vector3(0.08, 0.13, 0.08), skin)
-	_add_ellipsoid_to(display, "Deep right cheek", Vector3(0.15, 2.37, -0.12), Vector3(0.08, 0.13, 0.08), skin)
-	_add_ellipsoid_to(display, "Grey hair cap", Vector3(0, 2.68, 0.02), Vector3(0.23, 0.14, 0.22), hair)
-	_add_ellipsoid_to(display, "Grey hair bun", Vector3(0, 2.55, 0.2), Vector3(0.16, 0.17, 0.14), hair)
-	_add_ellipsoid_to(display, "Left tired eye", Vector3(-0.085, 2.47, -0.192), Vector3(0.04, 0.025, 0.018), eye)
-	_add_ellipsoid_to(display, "Right tired eye", Vector3(0.085, 2.47, -0.192), Vector3(0.04, 0.025, 0.018), eye)
-	_add_box_mesh(display, "Left heavy brow", Vector3(-0.085, 2.52, -0.19), Vector3(0.12, 0.027, 0.025), hair)
-	_add_box_mesh(display, "Right heavy brow", Vector3(0.085, 2.52, -0.19), Vector3(0.12, 0.027, 0.025), hair)
-	_add_rod(display, Vector3(-0.06, 2.35, -0.19), Vector3(-0.045, 2.29, -0.2), 0.008, skin)
-	_add_rod(display, Vector3(0.07, 2.35, -0.19), Vector3(0.055, 2.29, -0.2), 0.008, skin)
-	_add_box_mesh(display, "Yuzi closed mouth", Vector3(0, 2.29, -0.205), Vector3(0.07, 0.018, 0.018), skin_shadow_material())
+	_add_ellipsoid_to(rider, "Yuzi skirt", Vector3(0, 1.38, 0.38), Vector3(0.39, 0.31, 0.42), coat)
+	_add_capsule_to(rider, "Yuzi hunched coat", Vector3(0, 1.78, 0.28), 0.29, 0.83, coat)
+	_add_ellipsoid_to(rider, "Old shawl", Vector3(0, 2.05, 0.3), Vector3(0.36, 0.16, 0.31), scarf)
+	_add_capsule_to(rider, "Yuzi neck", Vector3(0, 2.17, 0.05), 0.105, 0.3, skin)
+	_add_ellipsoid_to(rider, "Yuzi face", Vector3(0, 2.43, -0.015), Vector3(0.21, 0.3, 0.2), skin_light)
+	_add_ellipsoid_to(rider, "Deep left cheek", Vector3(-0.15, 2.37, -0.12), Vector3(0.08, 0.13, 0.08), skin)
+	_add_ellipsoid_to(rider, "Deep right cheek", Vector3(0.15, 2.37, -0.12), Vector3(0.08, 0.13, 0.08), skin)
+	_add_ellipsoid_to(rider, "Grey hair cap", Vector3(0, 2.68, 0.02), Vector3(0.23, 0.14, 0.22), hair)
+	_add_ellipsoid_to(rider, "Grey hair bun", Vector3(0, 2.55, 0.2), Vector3(0.16, 0.17, 0.14), hair)
+	_add_ellipsoid_to(rider, "Left tired eye", Vector3(-0.085, 2.47, -0.192), Vector3(0.04, 0.025, 0.018), eye)
+	_add_ellipsoid_to(rider, "Right tired eye", Vector3(0.085, 2.47, -0.192), Vector3(0.04, 0.025, 0.018), eye)
+	_add_box_mesh(rider, "Left heavy brow", Vector3(-0.085, 2.52, -0.19), Vector3(0.12, 0.027, 0.025), hair)
+	_add_box_mesh(rider, "Right heavy brow", Vector3(0.085, 2.52, -0.19), Vector3(0.12, 0.027, 0.025), hair)
+	_add_rod(rider, Vector3(-0.06, 2.35, -0.19), Vector3(-0.045, 2.29, -0.2), 0.008, skin)
+	_add_rod(rider, Vector3(0.07, 2.35, -0.19), Vector3(0.055, 2.29, -0.2), 0.008, skin)
+	_add_box_mesh(rider, "Yuzi closed mouth", Vector3(0, 2.29, -0.205), Vector3(0.07, 0.018, 0.018), skin_shadow_material())
 
 	# Arms angle forward to grasp the grips, old gloves cover the hands.
 	for side in [-1.0, 1.0]:
 		var shoulder := Vector3(side * 0.24, 1.98, 0.05)
 		var elbow := Vector3(side * 0.38, 1.72, -0.45)
 		var hand := Vector3(side * 0.45, 1.66, -1.0)
-		_add_rod(display, shoulder, elbow, 0.105, coat_light)
-		_add_rod(display, elbow, hand, 0.075, coat)
-		_add_ellipsoid_to(display, "Yuzi gloved hand", hand, Vector3(0.1, 0.085, 0.09), leather)
+		_add_rod(rider, shoulder, elbow, 0.105, coat_light)
+		_add_rod(rider, elbow, hand, 0.075, coat)
+		_add_ellipsoid_to(rider, "Yuzi gloved hand", hand, Vector3(0.1, 0.085, 0.09), leather)
+
+	_village_bike = display
 
 func _add_rod(parent: Node3D, start: Vector3, finish: Vector3, radius: float, material: Material) -> void:
 	var direction := finish - start
