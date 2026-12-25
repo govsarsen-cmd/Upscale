@@ -504,9 +504,17 @@ func _run_headless_smoke_test() -> void:
 	]
 	for node_name in required_nodes:
 		if world.get_node_or_null(node_name) == null:
-			push_error("Missing chapter one interactable: " + node_name)
+			push_error("Missing chapter one object or quest trigger: " + node_name)
 			get_tree().quit(1)
 			return
+	if world.get_node("noise_metal_can/PropVisuals/Metal can body") == null or world.get_node("read_grandpa_note/PropVisuals/Grandpa note paper") == null:
+		push_error("Chapter one physical object meshes were not created.")
+		get_tree().quit(1)
+		return
+	if not (world.get_node("enter_grandpa_house") is Area3D) or not (world.get_node("search_old_yard") is Area3D):
+		push_error("Chapter one walk-through quest triggers were not created as Area3D zones.")
+		get_tree().quit(1)
+		return
 
 	world.get_node("hide_wardrobe_village").interact(player)
 	if not player.is_hidden:
@@ -515,8 +523,22 @@ func _run_headless_smoke_test() -> void:
 		return
 	player.leave_hiding()
 
-	for action_id in ["inspect_sign", "enter_grandpa_house", "read_grandpa_note"]:
-		world.get_node(action_id).interact(player)
+	world.get_node("inspect_sign").interact(player)
+	if GameState.current_objective_id() != "enter_grandpa_house":
+		push_error("The village sign did not unlock the house-entry objective.")
+		get_tree().quit(1)
+		return
+	world.activate_quest_trigger("enter_grandpa_house", player, world.get_node("enter_grandpa_house"), "smoke-test house entry")
+	if GameState.current_objective_id() != "read_grandpa_note":
+		push_error("Walking through the grandfather house doorway did not advance the quest.")
+		get_tree().quit(1)
+		return
+	world.get_node("read_grandpa_note").interact(player)
+	world.activate_quest_trigger("search_old_yard", player, world.get_node("search_old_yard"), "smoke-test yard search")
+	if GameState.current_objective_id() != "meet_yuzi":
+		push_error("Entering the old yard quest zone did not unlock the rescue objective.")
+		get_tree().quit(1)
+		return
 
 	await get_tree().physics_frame
 	var stepan = world.get_node_or_null("Stepan")
@@ -592,9 +614,8 @@ func _run_headless_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 
-	world.get_node("search_old_yard").interact(player)
-	if GameState.current_objective_id() != "meet_yuzi":
-		push_error("Chapter one objective chain did not reach the rescue.")
+	if GameState.current_objective_id() != "meet_yuzi" or world.get_node_or_null("meet_yuzi") == null:
+		push_error("Chapter one objective chain did not reach the bicycle rescue trigger.")
 		get_tree().quit(1)
 		return
 
@@ -602,11 +623,19 @@ func _run_headless_smoke_test() -> void:
 	GameState.begin_chapter(2)
 	_build_chapter()
 	await get_tree().process_frame
-	for action_id in ["find_school_key", "hide_from_stepan", "meet_fiona", "escape_school"]:
+	for action_id in ["find_school_key", "hide_from_stepan", "escape_school"]:
 		if world.get_node_or_null(action_id) == null:
-			push_error("Missing chapter two interactable: " + action_id)
+			push_error("Missing chapter two object or exit trigger: " + action_id)
 			get_tree().quit(1)
 			return
+	if world.get_node("find_school_key/PropVisuals/Old school key ring") == null:
+		push_error("The school key is missing its physical mesh.")
+		get_tree().quit(1)
+		return
+	if not (world.get_node("escape_school") is Area3D):
+		push_error("The rear exit does not have a walk-through quest trigger.")
+		get_tree().quit(1)
+		return
 	if world.get_node_or_null("Stepan") == null or world.get_node_or_null("Fiona") == null:
 		push_error("Chapter two enemies were not created.")
 		get_tree().quit(1)
@@ -627,12 +656,17 @@ func _run_headless_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 	player.leave_hiding()
-	world.get_node("meet_fiona").interact(player)
+	var fiona_character = world.get_node("Fiona")
+	if not fiona_character.has_method("interact"):
+		push_error("Fiona is not directly interactable as a character.")
+		get_tree().quit(1)
+		return
+	fiona_character.interact(player)
 	if GameState.current_objective_id() != "escape_school":
 		push_error("Chapter two did not advance to the escape objective after meeting Fiona.")
 		get_tree().quit(1)
 		return
-	world.get_node("escape_school").interact(player)
+	world.activate_quest_trigger("escape_school", player, world.get_node("escape_school"), "smoke-test school exit")
 	await get_tree().create_timer(3.4).timeout
 	if GameState.chapter != 3 or world == null or player == null:
 		push_error("The chapter two exit did not transition into chapter three.")
@@ -643,15 +677,22 @@ func _run_headless_smoke_test() -> void:
 	await get_tree().process_frame
 	for action_id in ["leave_ward", "follow_grandpa_phantom", "find_pig_record", "reach_yuzi_phantom", "open_archive"]:
 		if world.get_node_or_null(action_id) == null:
-			push_error("Missing chapter three interactable: " + action_id)
+			push_error("Missing chapter three object or quest trigger: " + action_id)
 			get_tree().quit(1)
 			return
+	if world.get_node("find_pig_record/PropVisuals/Pig record folder") == null or world.get_node("open_archive/PropVisuals/ArchiveDoorPivot") == null:
+		push_error("Hospital record or animated archive door model is missing.")
+		get_tree().quit(1)
+		return
 	if get_tree().get_nodes_in_group("hospital_phantoms").size() != 4:
 		push_error("Chapter three must create all four hospital phantoms.")
 		get_tree().quit(1)
 		return
-	for action_id in ["leave_ward", "follow_grandpa_phantom", "find_pig_record", "reach_yuzi_phantom", "open_archive"]:
-		world.get_node(action_id).interact(player)
+	world.activate_quest_trigger("leave_ward", player, world.get_node("leave_ward"), "smoke-test ward exit")
+	world.activate_quest_trigger("follow_grandpa_phantom", player, world.get_node("follow_grandpa_phantom"), "smoke-test grandpa phantom")
+	world.get_node("find_pig_record").interact(player)
+	world.activate_quest_trigger("reach_yuzi_phantom", player, world.get_node("reach_yuzi_phantom"), "smoke-test Yuzi phantom")
+	world.get_node("open_archive").interact(player)
 	if not GameState.is_chapter_complete():
 		push_error("Chapter three objective chain did not complete.")
 		get_tree().quit(1)
