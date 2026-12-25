@@ -18,6 +18,7 @@ var _right_leg: Node3D
 var _head_rest_rotation := Vector3.ZERO
 var _walk_phase := 0.0
 var _scaring := false
+var _footstep_timer := 0.0
 
 func _ready() -> void:
 	add_to_group("stepan")
@@ -124,6 +125,17 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	move_and_slide()
 
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	if horizontal_speed > 0.9:
+		_footstep_timer -= delta
+		if _footstep_timer <= 0.0:
+			_footstep_timer = 0.46 if _search_timer > 0.0 else 0.78
+			var sound_director := get_tree().get_first_node_in_group("sound_director")
+			if sound_director != null:
+				sound_director.call("play_footstep", global_position, true)
+	else:
+		_footstep_timer = 0.0
+
 	if not bool(target.get("is_hidden")) and global_position.distance_to(target.global_position) < 1.4 and _search_timer > 0.0:
 		_search_timer = 0.0
 		_start_grab_scare()
@@ -140,6 +152,12 @@ func _start_grab_scare() -> void:
 		toward_victim = toward_victim.normalized()
 		rotation.y = atan2(toward_victim.x, toward_victim.z) + PI
 		GameState.show_message("СТЕПАН БРОСАЕТСЯ НА ТЕБЯ!")
+		var sound_director := get_tree().get_first_node_in_group("sound_director")
+		if sound_director != null:
+			sound_director.call("play_stepan_screamer", global_position)
+		var game := get_tree().get_first_node_in_group("game")
+		if game != null and game.has_method("trigger_scare_flash"):
+			game.call("trigger_scare_flash", Color(0.42, 0.008, 0.018))
 
 	victim.set("controls_locked", true)
 	var lunge_position := victim.global_position - toward_victim * 0.72
