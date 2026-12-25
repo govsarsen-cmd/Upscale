@@ -1,6 +1,8 @@
 extends CharacterBody3D
 class_name TeshevlePlayer
 
+const AnimationPackScript = preload("res://scripts/components/animation_pack.gd")
+
 const WALK_SPEED := 4.0
 const SPRINT_SPEED := 6.6
 const CROUCH_SPEED := 1.85
@@ -12,6 +14,7 @@ const MOUSE_SENSITIVITY := 0.0022
 var camera: Camera3D
 var flashlight: SpotLight3D
 var viewmodel_root: Node3D
+var _viewmodel_animator: TeshevleAnimationPack
 var _viewmodel_base_position: Vector3 = Vector3(0.34, -0.31, -0.44)
 var _viewmodel_base_rotation: Vector3 = Vector3.ZERO
 var _viewmodel_bob_time: float = 0.0
@@ -70,6 +73,10 @@ func _create_flashlight_viewmodel() -> void:
 	viewmodel_root.position = _viewmodel_base_position
 	viewmodel_root.rotation = _viewmodel_base_rotation
 	camera.add_child(viewmodel_root)
+	_viewmodel_animator = AnimationPackScript.new() as TeshevleAnimationPack
+	_viewmodel_animator.name = "FirstPersonAnimationPack"
+	viewmodel_root.add_child(_viewmodel_animator)
+	_viewmodel_animator.configure_viewmodel(viewmodel_root, _viewmodel_base_position, _viewmodel_base_rotation)
 
 	var sleeve_mesh := CapsuleMesh.new()
 	sleeve_mesh.radius = 0.105
@@ -218,40 +225,22 @@ func _add_viewmodel_part(node_name: String, mesh: Mesh, material: Material, loca
 	return part
 
 
-func _update_viewmodel_animation(delta: float) -> void:
-	if viewmodel_root == null:
+func _update_viewmodel_animation(_delta: float) -> void:
+	if _viewmodel_animator == null or is_hidden or controls_locked:
+		if _viewmodel_animator != null:
+			_viewmodel_animator.set_motion(&"idle", 0.0)
 		return
 
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
-	var moving := is_on_floor() and horizontal_speed > 0.2 and not is_hidden and not controls_locked
-	var target_position := _viewmodel_base_position
-	var target_rotation := _viewmodel_base_rotation
-
-	if moving:
-		var sprinting := horizontal_speed > WALK_SPEED + 0.8
-		var bob_speed := 12.0 if sprinting else (5.5 if crouching else 8.0)
-		var bob_amount := 0.024 if sprinting else (0.005 if crouching else 0.010)
-		_viewmodel_bob_time += delta * bob_speed
-		var vertical_bob := absf(sin(_viewmodel_bob_time)) * bob_amount
-		target_position += Vector3(
-			sin(_viewmodel_bob_time * 0.5) * bob_amount * 0.65,
-			vertical_bob,
-			sin(_viewmodel_bob_time) * bob_amount * 0.12
-		)
-		target_rotation += Vector3(
-			sin(_viewmodel_bob_time) * (0.035 if sprinting else 0.014),
-			sin(_viewmodel_bob_time * 0.5) * 0.012,
-			sin(_viewmodel_bob_time * 0.5) * (0.045 if sprinting else 0.018)
-		)
-	elif not is_on_floor():
-		target_position.y += clampf(velocity.y * 0.003, -0.018, 0.018)
-
-	_viewmodel_sway = _viewmodel_sway.lerp(Vector2.ZERO, 1.0 - exp(-delta * 7.0))
-	target_position += Vector3(_viewmodel_sway.x, -_viewmodel_sway.y, 0.0)
-	target_rotation += Vector3(_viewmodel_sway.y * 0.7, _viewmodel_sway.x * 0.7, -_viewmodel_sway.x * 0.55)
-	var blend := 1.0 - exp(-delta * (18.0 if moving else 12.0))
-	viewmodel_root.position = viewmodel_root.position.lerp(target_position, blend)
-	viewmodel_root.rotation = viewmodel_root.rotation.lerp(target_rotation, blend)
+	var moving := is_on_floor() and horizontal_speed > 0.2
+	var state: StringName = &"idle"
+	if not is_on_floor():
+		state = &"jump" if velocity.y > 0.0 else &"fall"
+	elif crouching:
+		state = &"crouch"
+	elif moving:
+		state = &"run" if horizontal_speed > WALK_SPEED + 0.8 else &"walk"
+	_viewmodel_animator.set_motion(state, clampf(horizontal_speed / SPRINT_SPEED, 0.2, 1.0))
 
 
 func _input(event: InputEvent) -> void:
@@ -263,8 +252,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
 		camera.rotate_x(-event.relative.y * MOUSE_SENSITIVITY)
-		_viewmodel_sway.x = clampf(_viewmodel_sway.x - event.relative.x * 0.0007, -0.035, 0.035)
-		_viewmodel_sway.y = clampf(_viewmodel_sway.y - event.relative.y * 0.00055, -0.03, 0.03)
+		if _viewmodel_animator != null:
+			_viewmodel_animator.add_viewmodel_sway(event.relative)
 		camera.rotation.x = clampf(camera.rotation.x, deg_to_rad(-83), deg_to_rad(83))
 
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -276,6 +265,8 @@ func _input(event: InputEvent) -> void:
 					_interact()
 			KEY_F:
 				GameState.toggle_flashlight()
+				if _viewmodel_animator != null:
+					_viewmodel_animator.play_action(&"toggle", 0.22)
 			KEY_C:
 				_toggle_crouch()
 			KEY_F5:
@@ -382,6 +373,8 @@ func _physics_process(delta: float) -> void:
 
 	if not was_on_floor and is_on_floor():
 		_emit_noise_burst(0.68, 0.34, "приземление")
+		if _viewmodel_animator != null:
+			_viewmodel_animator.play_action(&"land", 0.28)
 
 	var base_noise := 0.0
 	if crouching:
@@ -430,6 +423,8 @@ func _try_jump() -> bool:
 	if crouching or controls_locked or is_hidden or not is_on_floor():
 		return false
 	velocity.y = JUMP_SPEED
+	if _viewmodel_animator != null:
+		_viewmodel_animator.play_action(&"jump", 0.30)
 	_emit_noise_burst(0.78, 0.42, "прыжок")
 	return true
 
@@ -500,6 +495,8 @@ func leave_hiding() -> void:
 	GameState.set_hint("")
 
 func _interact() -> void:
+	if _viewmodel_animator != null:
+		_viewmodel_animator.play_action(&"interact", 0.20)
 	interaction_ray.force_raycast_update()
 	if interaction_ray.is_colliding():
 		var target := interaction_ray.get_collider()
