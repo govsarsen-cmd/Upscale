@@ -724,6 +724,17 @@ func _run_headless_smoke_test() -> void:
 		push_error("The grandfather house needs a closed physical door and an approach sensor.")
 		get_tree().quit(1)
 		return
+	var grandpa_door_collision := grandpa_door.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	var grandpa_door_shape := grandpa_door_collision.shape as BoxShape3D if grandpa_door_collision != null else null
+	if grandpa_door_shape == null or grandpa_door_shape.size.x < 1.85 or grandpa_door_shape.size.y < 2.45:
+		push_error("The grandfather house door must fit its full entrance opening.")
+		get_tree().quit(1)
+		return
+	for visual_name in ["Grandpa window glass", "Grandpa window frame top", "Grandpa window vertical mullion", "Grandpa window shutter 1.0_1.0", "Grandpa window shutter -1.0_-1.0", "Grandfather door panel", "Grandfather door lower iron strap", "GrandpaPorch_Deck"]:
+		if world.find_child(visual_name, true, false) == null:
+			push_error("The grandfather house entrance or window detail is missing: " + visual_name)
+			get_tree().quit(1)
+			return
 
 	world.get_node("hide_wardrobe_village").interact(player)
 	if not player.is_hidden:
