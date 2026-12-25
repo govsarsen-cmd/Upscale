@@ -118,17 +118,18 @@ func _build_village() -> void:
 
 
 	_add_interactable("inspect_sign", "Прочитать указатель «Тешевле»", Vector3(0, 0, 20), Color(0.55, 0.42, 0.2))
-	_add_interactable("enter_grandpa_house", "Войти в дом деда", Vector3(-8, 0, -7.0), Color(0.55, 0.42, 0.2))
+	_add_quest_trigger("enter_grandpa_house", Vector3(-8, 0, -8.25), Vector3(2.4, 2.4, 1.8), "Ты вошёл в дом деда. Внутри пахнет сыростью и старой бумагой.")
 	_add_interactable("read_grandpa_note", "Прочитать записку на столе", Vector3(-6.3, 0, -12.4), Color(0.75, 0.68, 0.45))
 	_add_interactable("hide_wardrobe_village", "Спрятаться в шкафу", Vector3(-11.0, 0, -10.35), Color(0.25, 0.38, 0.34))
-	_add_interactable("search_old_yard", "Осмотреть следы во дворе", Vector3(11, 0, 10), Color(0.42, 0.38, 0.27))
+	_add_old_yard_clues()
+	_add_quest_trigger("search_old_yard", Vector3(11, 0, 10), Vector3(5.5, 2.6, 5.5), "Следы босых ног заканчиваются у забора. Кто-то недавно стоял здесь и слушал.")
 	_add_interactable("noise_metal_can", "Пнуть жестяную банку", Vector3(4, 0, -4), Color(0.48, 0.5, 0.46))
 	_add_interactable("noise_broken_glass", "Задеть разбитое стекло", Vector3(16, 0, 5), Color(0.42, 0.6, 0.64))
 	_add_interactable("battery_village_1", "Поднять батарейку", Vector3(-17, 0, 9), Color(0.25, 0.65, 0.35))
 	_add_interactable("battery_village_2", "Поднять батарейку", Vector3(21, 0, -29), Color(0.25, 0.65, 0.35))
 
 	_add_yuzi_bicycle(Vector3(0, 0, -33))
-	_add_interactable("meet_yuzi", "Позвать бабушку Юзю у велосипеда «Ящер»", Vector3(0, 0, -30.8), Color(0.65, 0.44, 0.23))
+	_add_quest_trigger("meet_yuzi", Vector3(0, 0, -30.8), Vector3(5.0, 2.8, 4.2), "Юзя замечает тебя у велосипеда «Ящер»: «Влад, живее! Нам нельзя здесь оставаться!»")
 
 	var stepan := StepanScript.new()
 	stepan.name = "Stepan"
@@ -152,7 +153,11 @@ func _build_school() -> void:
 	player_spawn = Vector3(0, 0, 17)
 	_add_static_box("School courtyard", Vector3(0, -0.55, 0), Vector3(70, 1, 70), Color(0.12, 0.13, 0.14))
 	_add_static_box("School floor", Vector3(0, -0.04, -15), Vector3(24, 0.25, 24), Color(0.17, 0.16, 0.14))
-	_add_static_box("School back wall", Vector3(0, 3.2, -27), Vector3(24, 6.5, 0.6), Color(0.25, 0.24, 0.22))
+	# Leave a real passage in the rear wall; the exit trigger is beyond it.
+	_add_static_box("School back wall left", Vector3(-6.875, 3.2, -27), Vector3(10.25, 6.5, 0.6), Color(0.25, 0.24, 0.22))
+	_add_static_box("School back wall right", Vector3(6.875, 3.2, -27), Vector3(10.25, 6.5, 0.6), Color(0.25, 0.24, 0.22))
+	_add_static_box("School rear doorway lintel", Vector3(0, 5.85, -27), Vector3(3.5, 1.2, 0.6), Color(0.19, 0.18, 0.17))
+	_add_school_exit_frame()
 	_add_static_box("School left wall", Vector3(-12, 3.2, -15), Vector3(0.6, 6.5, 24), Color(0.25, 0.24, 0.22))
 	_add_static_box("School right wall", Vector3(12, 3.2, -15), Vector3(0.6, 6.5, 24), Color(0.25, 0.24, 0.22))
 	_add_static_box("School front left", Vector3(-8, 3.2, -3), Vector3(8, 6.5, 0.6), Color(0.25, 0.24, 0.22))
@@ -168,8 +173,7 @@ func _build_school() -> void:
 
 	_add_interactable("find_school_key", "Поднять ключ со стола", Vector3(5, 0, -10), Color(0.72, 0.62, 0.3))
 	_add_interactable("hide_from_stepan", "Спрятаться в шкафу", Vector3(-6.5, 0, -18), Color(0.25, 0.48, 0.45))
-	_add_interactable("meet_fiona", "Осмотреть игрушечную BMW", Vector3(7.2, 0, -16), Color(0.55, 0.035, 0.055))
-	_add_interactable("escape_school", "Открыть задний выход", Vector3(0, 0, -25.5), Color(0.3, 0.5, 0.35))
+	_add_quest_trigger("escape_school", Vector3(0, 0, -30.5), Vector3(4.4, 2.8, 2.5), "Ты выбрался из школы. Позади раздаётся скрежет закрывающейся двери.")
 	_add_interactable("battery_school_1", "Поднять батарейку", Vector3(-8, 0, -23), Color(0.25, 0.65, 0.35))
 	_add_interactable("battery_school_2", "Поднять батарейку", Vector3(9, 0, -23), Color(0.25, 0.65, 0.35))
 
@@ -197,13 +201,14 @@ func _build_hospital() -> void:
 	for z in [8.0, -2.0, -12.0, -22.0]:
 		_add_point_light(Vector3(0, 4.3, z), Color(0.65, 0.72, 0.67), 0.65, 8.0)
 
-	_add_interactable("leave_ward", "Выйти из палаты", Vector3(3.2, 0, 10), Color(0.4, 0.46, 0.4))
-	_add_interactable("follow_grandpa_phantom", "Осмотреть старую фотографию", Vector3(2.4, 0, -3), Color(0.5, 0.55, 0.65))
+	_add_quest_trigger("leave_ward", Vector3(3.2, 0, 10), Vector3(3.0, 2.8, 3.0), "Ты вышел из палаты. В коридоре мигает аварийная лампа.")
+	_add_quest_trigger("follow_grandpa_phantom", Vector3(0, 0, -2), Vector3(4.2, 2.8, 4.2), "Фантом деда растворяется, оставляя после себя холодный след.")
 	_add_interactable("find_pig_record", "Прочитать медицинскую запись", Vector3(3.6, 0, -23), Color(0.72, 0.68, 0.52))
-	_add_interactable("reach_yuzi_phantom", "Подойти к силуэту у двери", Vector3(2.4, 0, -16), Color(0.55, 0.48, 0.42))
+	_add_quest_trigger("reach_yuzi_phantom", Vector3(3.2, 0, -16), Vector3(4.0, 2.8, 4.0), "Юзя шепчет: «Посмотри в архиве. Там всё началось».")
 	_add_interactable("open_archive", "Открыть архив", Vector3(2.2, 0, -27.5), Color(0.32, 0.42, 0.36))
 	_add_interactable("battery_hospital_1", "Поднять батарейку", Vector3(-4.5, 0, -7), Color(0.25, 0.65, 0.35))
 	_add_interactable("battery_hospital_2", "Поднять батарейку", Vector3(4.5, 0, 1), Color(0.25, 0.65, 0.35))
+	_add_hospital_photo()
 
 	_add_phantom("Дед", "Влад, ты приехал не за историей. Ты приехал вспомнить.", Vector3(0, 0, -2))
 	_add_phantom("Свинья", "Под полом есть записи. Не верь тому, что написано в карте.", Vector3(-3.8, 0, -11))
@@ -238,31 +243,201 @@ func _add_static_box(label: String, position: Vector3, size: Vector3, color: Col
 func _add_interactable(action_id: String, prompt: String, position: Vector3, color: Color) -> void:
 	if (action_id.begins_with("battery_") or action_id.begins_with("noise_")) and GameState.collected_items.has(action_id):
 		return
-	var item = InteractableScript.new()
+	var item: Area3D = InteractableScript.new()
 	item.name = action_id
 	item.action_id = action_id
 	item.prompt_text = prompt
 	item.position = position
+	item.collision_layer = 1
+	item.collision_mask = 0
 	add_child(item)
 
+	# The box is an invisible raycast target. The visible object is built separately.
 	var collision := CollisionShape3D.new()
-	var shape := SphereShape3D.new()
-	shape.radius = 0.85
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.25, 1.25, 1.25)
 	collision.shape = shape
-	collision.position.y = 0.9
+	collision.position.y = 0.82
 	item.add_child(collision)
+	_build_interactable_prop(item, action_id, color)
 
-	var marker := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.23
-	sphere.height = 0.46
-	marker.mesh = sphere
-	marker.position.y = 0.9
-	var marker_material := _material(color)
-	marker_material.emission_enabled = true
-	marker_material.emission = color * 0.35
-	marker.material_override = marker_material
-	item.add_child(marker)
+func _add_quest_trigger(action_id: String, position: Vector3, size: Vector3, message: String) -> void:
+	var trigger := Area3D.new()
+	trigger.name = action_id
+	trigger.position = position
+	trigger.collision_layer = 0
+	trigger.collision_mask = 1
+	trigger.monitoring = true
+	trigger.monitorable = false
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	trigger.add_child(collision)
+	trigger.body_entered.connect(_on_quest_trigger_body_entered.bind(trigger, action_id, message))
+	add_child(trigger)
+
+func _on_quest_trigger_body_entered(body: Node3D, trigger: Area3D, action_id: String, message: String) -> void:
+	activate_quest_trigger(action_id, body, trigger, message)
+
+func activate_quest_trigger(action_id: String, actor: Node, trigger: Area3D, message: String) -> bool:
+	if actor == null or not actor.is_in_group("player"):
+		return false
+	if trigger != null and bool(trigger.get_meta("used", false)):
+		return false
+	if GameState.current_objective_id() != action_id:
+		return false
+	if trigger != null:
+		trigger.set_meta("used", true)
+		trigger.set_deferred("monitoring", false)
+	GameState.complete_action(action_id)
+	if not message.is_empty():
+		GameState.show_message(message)
+	return true
+
+func _build_interactable_prop(item: Node3D, action_id: String, color: Color) -> void:
+	var prop := Node3D.new()
+	prop.name = "PropVisuals"
+	item.add_child(prop)
+	var wood := _material(Color(0.16, 0.105, 0.068), 0.96)
+	var dark := _material(Color(0.045, 0.038, 0.035), 0.9)
+	var metal := _material(Color(0.32, 0.34, 0.34), 0.58, 0.68)
+	var paper := _material(Color(0.72, 0.68, 0.55), 0.98)
+	var ink := _material(Color(0.12, 0.1, 0.085), 0.98)
+	var accent := _material(color, 0.75, 0.15)
+
+	match action_id:
+		"inspect_sign":
+			_add_box_mesh(prop, "Sign face", Vector3(0, 2.25, 1.5), Vector3(2.5, 1.0, 0.18), wood)
+			var sign_text := Label3D.new()
+			sign_text.name = "Village sign lettering"
+			sign_text.text = "ТЕШЕВЛЕ"
+			sign_text.position = Vector3(0, 2.25, 1.395)
+			sign_text.font_size = 54
+			sign_text.pixel_size = 0.009
+			sign_text.modulate = Color(0.78, 0.68, 0.48)
+			prop.add_child(sign_text)
+		"read_grandpa_note":
+			_add_box_mesh(prop, "Grandpa note paper", Vector3(0, 0.72, 0), Vector3(0.54, 0.025, 0.68), paper)
+			_add_box_mesh(prop, "Note folded corner", Vector3(0.2, 0.735, -0.27), Vector3(0.12, 0.018, 0.12), wood)
+			for line_index in range(5):
+				_add_box_mesh(prop, "Handwritten note line " + str(line_index), Vector3(-0.02, 0.744, -0.2 + float(line_index) * 0.09), Vector3(0.34 - float(line_index % 2) * 0.06, 0.008, 0.012), ink)
+		"hide_wardrobe_village":
+			_add_box_mesh(prop, "Wardrobe left door", Vector3(-0.25, 1.2, -0.98), Vector3(0.47, 2.22, 0.075), wood)
+			_add_box_mesh(prop, "Wardrobe right door", Vector3(0.25, 1.2, -0.98), Vector3(0.47, 2.22, 0.075), wood)
+			_add_box_mesh(prop, "Wardrobe left handle", Vector3(-0.06, 1.2, -1.045), Vector3(0.035, 0.24, 0.045), metal)
+			_add_box_mesh(prop, "Wardrobe right handle", Vector3(0.06, 1.2, -1.045), Vector3(0.035, 0.24, 0.045), metal)
+			for vent_index in range(3):
+				_add_box_mesh(prop, "Wardrobe vent " + str(vent_index), Vector3(0, 2.0 + float(vent_index) * 0.07, -1.035), Vector3(0.26, 0.018, 0.018), dark)
+		"hide_from_stepan":
+			_add_box_mesh(prop, "School locker body", Vector3(0, 1.12, -0.12), Vector3(0.9, 2.25, 0.24), dark)
+			_add_box_mesh(prop, "School locker door", Vector3(0, 1.12, -0.26), Vector3(0.82, 2.15, 0.045), _material(Color(0.13, 0.22, 0.21), 0.78, 0.4))
+			_add_box_mesh(prop, "Locker handle", Vector3(0.28, 1.12, -0.31), Vector3(0.045, 0.24, 0.035), metal)
+			for vent_index in range(4):
+				_add_box_mesh(prop, "Locker vent " + str(vent_index), Vector3(0, 1.78 + float(vent_index) * 0.075, -0.296), Vector3(0.34, 0.018, 0.02), metal)
+		"noise_metal_can":
+			var can_material := _material(Color(0.23, 0.18, 0.12), 0.62, 0.55)
+			var can := MeshInstance3D.new()
+			can.name = "Metal can body"
+			var can_mesh := CylinderMesh.new()
+			can_mesh.top_radius = 0.12
+			can_mesh.bottom_radius = 0.12
+			can_mesh.height = 0.34
+			can.mesh = can_mesh
+			can.material_override = can_material
+			can.position = Vector3(0, 0.17, 0)
+			can.rotation_degrees = Vector3(78, 0, 24)
+			prop.add_child(can)
+			_add_rod(prop, Vector3(-0.07, 0.29, -0.03), Vector3(0.07, 0.29, 0.03), 0.012, metal)
+		"noise_broken_glass":
+			var glass := _material(Color(0.28, 0.42, 0.46, 0.7), 0.18, 0.22)
+			glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			_add_box_mesh(prop, "Glass shard one", Vector3(-0.25, 0.055, 0), Vector3(0.42, 0.025, 0.12), glass).rotation.y = -0.35
+			_add_box_mesh(prop, "Glass shard two", Vector3(0.12, 0.045, -0.12), Vector3(0.3, 0.025, 0.1), glass).rotation.y = 0.65
+			_add_box_mesh(prop, "Glass shard three", Vector3(0.3, 0.035, 0.16), Vector3(0.22, 0.02, 0.08), glass).rotation.y = -0.8
+			_add_box_mesh(prop, "Glass shard four", Vector3(-0.1, 0.035, 0.2), Vector3(0.18, 0.018, 0.07), glass).rotation.y = 0.25
+		"find_school_key":
+			var key_ring := MeshInstance3D.new()
+			key_ring.name = "Old school key ring"
+			var ring_mesh := TorusMesh.new()
+			ring_mesh.inner_radius = 0.07
+			ring_mesh.outer_radius = 0.095
+			key_ring.mesh = ring_mesh
+			key_ring.position = Vector3(-0.13, 0.92, 0)
+			key_ring.rotation_degrees = Vector3(90, 0, 0)
+			key_ring.material_override = metal
+			prop.add_child(key_ring)
+			_add_rod(prop, Vector3(-0.04, 0.92, 0), Vector3(0.28, 0.92, 0), 0.035, metal)
+			_add_box_mesh(prop, "Key tooth one", Vector3(0.19, 0.87, 0), Vector3(0.07, 0.08, 0.05), metal)
+			_add_box_mesh(prop, "Key tooth two", Vector3(0.27, 0.87, 0), Vector3(0.07, 0.08, 0.05), metal)
+		"battery_village_1", "battery_village_2", "battery_school_1", "battery_school_2", "battery_hospital_1", "battery_hospital_2":
+			var battery_body := MeshInstance3D.new()
+			battery_body.name = "Battery cell"
+			var battery_mesh := CylinderMesh.new()
+			battery_mesh.top_radius = 0.085
+			battery_mesh.bottom_radius = 0.085
+			battery_mesh.height = 0.38
+			battery_body.mesh = battery_mesh
+			battery_body.material_override = dark
+			battery_body.position = Vector3(0, 0.23, 0)
+			battery_body.rotation_degrees = Vector3(90, 0, 22)
+			prop.add_child(battery_body)
+			_add_rod(prop, Vector3(-0.2, 0.23, 0.08), Vector3(-0.15, 0.23, 0.1), 0.045, metal)
+			_add_rod(prop, Vector3(0.15, 0.23, -0.1), Vector3(0.2, 0.23, -0.08), 0.045, metal)
+			var battery_band := _material(Color(0.19, 0.42, 0.27), 0.72, 0.15)
+			_add_box_mesh(prop, "Battery green label", Vector3(0, 0.23, 0.09), Vector3(0.16, 0.08, 0.02), battery_band)
+		"find_pig_record":
+			_add_box_mesh(prop, "Pig record folder", Vector3(0, 0.73, 0), Vector3(0.72, 0.08, 0.88), _material(Color(0.42, 0.28, 0.16), 0.96))
+			_add_box_mesh(prop, "Pig record paper", Vector3(0, 0.785, -0.02), Vector3(0.62, 0.018, 0.76), paper)
+			_add_box_mesh(prop, "Red file tab", Vector3(0.22, 0.81, -0.34), Vector3(0.18, 0.025, 0.1), accent)
+			for line_index in range(6):
+				_add_box_mesh(prop, "Medical record line " + str(line_index), Vector3(-0.015, 0.8, -0.27 + float(line_index) * 0.1), Vector3(0.42, 0.006, 0.012), ink)
+		"open_archive":
+			var archive_pivot := Node3D.new()
+			archive_pivot.name = "ArchiveDoorPivot"
+			archive_pivot.position = Vector3(-1.2, 0, -1.45)
+			prop.add_child(archive_pivot)
+			_add_box_mesh(archive_pivot, "Archive heavy door", Vector3(1.0, 1.35, 0), Vector3(2.0, 2.7, 0.16), _material(Color(0.11, 0.13, 0.13), 0.72, 0.55))
+			_add_box_mesh(archive_pivot, "Archive door reinforcement", Vector3(1.0, 1.35, -0.095), Vector3(1.65, 2.38, 0.035), dark)
+			_add_rod(archive_pivot, Vector3(1.75, 1.3, -0.15), Vector3(1.82, 1.3, -0.15), 0.07, metal)
+		_:
+			_add_box_mesh(prop, "Interactable object", Vector3.ZERO, Vector3(0.4, 0.4, 0.4), accent)
+
+func _add_old_yard_clues() -> void:
+	var mud := _material(Color(0.18, 0.15, 0.12), 1.0)
+	var dark := _material(Color(0.045, 0.035, 0.03), 1.0)
+	var cloth := _material(Color(0.19, 0.22, 0.17), 0.98)
+	for index in range(5):
+		var x_offset: float = -0.32 + float(index) * 0.16
+		_add_box_mesh(self, "Bare footprint " + str(index), Vector3(10.1 + x_offset, 0.035, 9.2 - float(index) * 0.58), Vector3(0.1, 0.018, 0.23), dark)
+	_add_box_mesh(self, "Torn cloth in yard", Vector3(11.25, 0.09, 10.1), Vector3(0.48, 0.08, 0.34), cloth)
+	_add_box_mesh(self, "Mud scuff", Vector3(10.45, 0.025, 10.25), Vector3(0.7, 0.025, 0.16), mud)
+
+func _add_school_exit_frame() -> void:
+	var frame_material := _material(Color(0.13, 0.105, 0.08), 0.92)
+	_add_box_mesh(self, "Rear exit left frame", Vector3(-1.82, 2.0, -26.65), Vector3(0.18, 4.0, 0.28), frame_material)
+	_add_box_mesh(self, "Rear exit right frame", Vector3(1.82, 2.0, -26.65), Vector3(0.18, 4.0, 0.28), frame_material)
+	_add_box_mesh(self, "Rear exit header", Vector3(0, 3.95, -26.65), Vector3(3.8, 0.18, 0.28), frame_material)
+
+func _add_hospital_photo() -> void:
+	var frame := _material(Color(0.16, 0.12, 0.08), 0.85, 0.12)
+	var photograph := _material(Color(0.36, 0.38, 0.34), 0.98)
+	_add_box_mesh(self, "Grandpa hospital photograph frame", Vector3(2.35, 2.0, -3.2), Vector3(1.2, 0.95, 0.12), frame)
+	_add_box_mesh(self, "Grandpa hospital photograph", Vector3(2.35, 2.0, -3.12), Vector3(1.02, 0.77, 0.035), photograph)
+	_add_box_mesh(self, "Photograph silhouette", Vector3(2.35, 1.98, -3.09), Vector3(0.22, 0.56, 0.018), dark)
+
+func _add_box_mesh(parent: Node3D, label: String, position: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
+	var mesh := MeshInstance3D.new()
+	mesh.name = label
+	var box := BoxMesh.new()
+	box.size = size
+	mesh.mesh = box
+	mesh.position = position
+	mesh.material_override = material
+	parent.add_child(mesh)
+	return mesh
+
+
 
 func _add_tree(position: Vector3) -> void:
 	var bark := _material(Color(0.075, 0.055, 0.045), 0.99)
