@@ -403,7 +403,7 @@ func _build_interactable_prop(item: Node3D, action_id: String, color: Color) -> 
 			for line_index in range(6):
 				_add_box_mesh(prop, "Medical record line " + str(line_index), Vector3(-0.015, 1.39, -0.27 + float(line_index) * 0.1), Vector3(0.42, 0.006, 0.012), ink)
 		"open_archive":
-			var archive_pivot := StaticBody3D.new()
+			var archive_pivot := AnimatableBody3D.new()
 			archive_pivot.name = "ArchiveDoorPivot"
 			archive_pivot.position = Vector3(-1.0, 0, -1.45)
 			var archive_collision := CollisionShape3D.new()
@@ -434,6 +434,17 @@ func _add_school_exit_frame() -> void:
 	_add_box_mesh(self, "Rear exit left frame", Vector3(-1.82, 2.0, -26.65), Vector3(0.18, 4.0, 0.28), frame_material)
 	_add_box_mesh(self, "Rear exit right frame", Vector3(1.82, 2.0, -26.65), Vector3(0.18, 4.0, 0.28), frame_material)
 	_add_box_mesh(self, "Rear exit header", Vector3(0, 3.95, -26.65), Vector3(3.8, 0.18, 0.28), frame_material)
+	var open_door := _add_box_mesh(self, "Rear exit door hanging open", Vector3(-1.15, 1.8, -26.85), Vector3(2.0, 3.6, 0.12), _material(Color(0.12, 0.09, 0.07), 0.94))
+	open_door.rotation.y = PI / 2.0
+	_add_box_mesh(self, "Rear exit door handle", Vector3(-1.15, 1.8, -27.82), Vector3(0.08, 0.22, 0.05), _material(Color(0.32, 0.29, 0.22), 0.5, 0.6))
+	var exit_label := Label3D.new()
+	exit_label.name = "Rear exit sign"
+	exit_label.text = "ВЫХОД"
+	exit_label.position = Vector3(0, 4.35, -26.48)
+	exit_label.font_size = 34
+	exit_label.pixel_size = 0.008
+	exit_label.modulate = Color(0.7, 0.16, 0.12)
+	self.add_child(exit_label)
 
 func _add_hospital_photo() -> void:
 	var frame := _material(Color(0.16, 0.12, 0.08), 0.85, 0.12)
