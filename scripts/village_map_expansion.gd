@@ -44,16 +44,18 @@ func _build_path_network() -> void:
 	_add_path_segment("Path_To_GrandpaHouse", Vector3(-1.5, 0.0, -7.5), Vector3(-7.8, 0.0, -8.0), 2.25)
 	_add_path_segment("Path_To_OldYard", Vector3(1.0, 0.0, 12.5), Vector3(10.7, 0.0, 10.1), 2.55)
 	_add_path_segment("Path_To_BatteryCache", Vector3(-1.0, 0.0, 9.0), Vector3(-16.4, 0.0, 9.0), 1.75)
-	_add_path_segment("Path_To_AbandonedWell", Vector3(-16.4, 0.0, 9.0), Vector3(-20.0, 0.0, -2.0), 1.55)
-	_add_path_segment("Path_To_EmptyCottage", Vector3(0.7, 0.0, -22.5), Vector3(10.5, 0.0, -23.8), 1.9)
-	_add_path_segment("Path_To_CottagePorch", Vector3(10.5, 0.0, -23.8), Vector3(14.0, 0.0, -20.8), 1.65)
-	_add_path_segment("Path_To_Barn", Vector3(1.8, 0.0, 0.0), Vector3(14.5, 0.0, 2.8), 1.9)
+	_add_path_segment("Path_To_AbandonedWell", Vector3(-16.4, 0.0, 9.0), Vector3(-18.8, 0.0, -2.0), 1.55)
+	_add_path_segment("Path_To_EmptyCottage", Vector3(0.7, 0.0, -19.5), Vector3(13.0, 0.0, -19.5), 1.9)
+	_add_path_segment("Path_To_CottagePorch", Vector3(13.0, 0.0, -19.5), Vector3(14.0, 0.0, -18.0), 1.65)
+	_add_path_segment("Path_To_Barn", Vector3(1.8, 0.0, 0.0), Vector3(9.5, 0.0, 9.0), 1.9)
+	_add_path_segment("Path_To_BarnFront", Vector3(9.5, 0.0, 9.0), Vector3(17.0, 0.0, 9.0), 1.9)
+	_add_path_segment("Path_BarnLane", Vector3(17.0, 0.0, 9.0), Vector3(22.3, 0.0, 9.0), 1.6)
 	_add_path_segment("Path_To_YuziBicycle", Vector3(0.0, 0.0, -26.0), Vector3(0.0, 0.0, -33.0), 1.7)
-	_add_path_segment("Path_To_BusStop", Vector3(1.0, 0.0, 18.0), Vector3(7.7, 0.0, 18.0), 1.6)
-	_add_path_segment("Path_To_WestHouse", Vector3(-2.0, 0.0, -23.0), Vector3(-25.0, 0.0, -25.0), 1.55)
-	_add_path_segment("Path_To_EastHouse", Vector3(2.0, 0.0, -14.0), Vector3(25.0, 0.0, -13.5), 1.65)
-	_add_path_segment("Path_To_SouthHouse", Vector3(-1.0, 0.0, 18.0), Vector3(-24.0, 0.0, 22.0), 1.5)
-	_add_path_segment("Path_To_FarmYard", Vector3(17.0, 0.0, 7.0), Vector3(25.5, 0.0, 14.5), 1.5)
+	_add_path_segment("Path_To_BusStop", Vector3(1.0, 0.0, 18.0), Vector3(6.0, 0.0, 18.0), 1.6)
+	_add_path_segment("Path_To_WestHouse", Vector3(-2.0, 0.0, -19.2), Vector3(-27.0, 0.0, -20.0), 1.55)
+	_add_path_segment("Path_To_EastHouse", Vector3(2.0, 0.0, -9.2), Vector3(28.0, 0.0, -9.2), 1.65)
+	_add_path_segment("Path_To_SouthHouse", Vector3(-1.0, 0.0, 24.0), Vector3(-27.0, 0.0, 27.8), 1.5)
+	_add_path_segment("Path_To_FarmYard", Vector3(22.3, 0.0, 9.0), Vector3(25.5, 0.0, 14.5), 1.5)
 
 
 func _add_path_segment(path_name: String, start: Vector3, finish: Vector3, width: float) -> void:
@@ -98,30 +100,36 @@ func _build_road_details() -> void:
 
 
 func _build_bus_stop() -> void:
-	var stop := Node3D.new()
+	var stop := StaticBody3D.new()
 	stop.name = "AbandonedBusStop"
 	stop.position = Vector3(8.1, 0.0, 18.0)
 	stop.add_to_group("chapter_one_map_landmark")
 	add_child(stop)
 
+	var post_index: int = 0
 	for post_position in [Vector3(-1.55, 1.2, -0.7), Vector3(1.55, 1.2, -0.7), Vector3(-1.55, 1.2, 0.7), Vector3(1.55, 1.2, 0.7)]:
-		_cylinder_on(stop, "BusStop_RustedPost", post_position, 0.055, 0.07, 2.4, _metal_material)
+		_cylinder_on(stop, "BusStop_RustedPost_" + str(post_index), post_position, 0.055, 0.07, 2.4, _metal_material)
+		_add_cylinder_collision(stop, "BusStop_PostCollision_" + str(post_index), post_position, 0.07, 2.4)
+		post_index += 1
 	_box_on(stop, "BusStop_Roof", Vector3(0.0, 2.48, 0.0), Vector3(3.6, 0.18, 1.85), _roof_material)
 	_box_on(stop, "BusStop_BackBoard", Vector3(0.0, 1.42, -0.72), Vector3(3.15, 1.95, 0.10), _wood_dark_material)
 	_box_on(stop, "BusStop_BenchSeat", Vector3(0.0, 0.58, -0.15), Vector3(2.55, 0.12, 0.52), _wood_material)
 	_box_on(stop, "BusStop_BenchLegLeft", Vector3(-0.95, 0.28, -0.15), Vector3(0.10, 0.56, 0.10), _metal_material)
 	_box_on(stop, "BusStop_BenchLegRight", Vector3(0.95, 0.28, -0.15), Vector3(0.10, 0.56, 0.10), _metal_material)
 	_box_on(stop, "BusStop_RouteSign", Vector3(1.85, 1.65, 0.0), Vector3(0.10, 1.25, 0.72), _wood_material)
+	_add_box_collision(stop, "BusStop_BackBoardCollision", Vector3(0.0, 1.42, -0.72), Vector3(3.15, 1.95, 0.12))
+	_add_box_collision(stop, "BusStop_BenchCollision", Vector3(0.0, 0.58, -0.15), Vector3(2.55, 0.20, 0.52))
 	_label_on(stop, "BusStop_Label", "ОСТАНОВКА\nАВТОБУС НЕ ХОДИТ", Vector3(0.0, 1.62, -0.645), 25, Color(0.62, 0.56, 0.43))
 
 
 func _build_village_well() -> void:
-	var well := Node3D.new()
+	var well := StaticBody3D.new()
 	well.name = "OldVillageWell"
 	well.position = Vector3(-20.0, 0.0, -2.0)
 	well.add_to_group("chapter_one_map_landmark")
 	add_child(well)
 
+	_add_cylinder_collision(well, "WellBasinCollision", Vector3(0.0, 0.42, 0.0), 0.92, 0.95)
 	_cylinder_on(well, "Well_DarkWater", Vector3(0.0, 0.25, 0.0), 0.58, 0.68, 0.08, _ditch_material)
 	for stone_index in range(10):
 		var angle := TAU * float(stone_index) / 10.0
@@ -148,11 +156,18 @@ func _build_outskirts_houses() -> void:
 
 
 func _build_distant_house(house_name: String, origin: Vector3, wall_material: Material, roof_material: Material, sign_text: String) -> void:
-	var house := Node3D.new()
+	var house := StaticBody3D.new()
 	house.name = house_name
 	house.position = origin
 	house.add_to_group("chapter_one_map_landmark")
 	add_child(house)
+	var house_collision := CollisionShape3D.new()
+	house_collision.name = "SealedHouseCollision"
+	var house_shape := BoxShape3D.new()
+	house_shape.size = Vector3(7.4, 4.0, 6.4)
+	house_collision.shape = house_shape
+	house_collision.position = Vector3(0.0, 2.0, 0.0)
+	house.add_child(house_collision)
 
 	_box_on(house, "House_Walls", Vector3(0.0, 2.0, 0.0), Vector3(7.4, 4.0, 6.4), wall_material)
 	_box_on(house, "House_FrontDoor", Vector3(0.0, 1.05, 3.24), Vector3(1.0, 2.1, 0.12), _wood_dark_material)
@@ -178,6 +193,11 @@ func _build_farm_yard() -> void:
 	yard.position = Vector3(25.5, 0.0, 14.5)
 	yard.add_to_group("chapter_one_map_landmark")
 	add_child(yard)
+	var prop_collision := StaticBody3D.new()
+	prop_collision.name = "FarmPropsCollision"
+	yard.add_child(prop_collision)
+	_add_box_collision(prop_collision, "WoodpileCollision", Vector3(-1.2, 0.58, -0.55), Vector3(1.55, 1.15, 1.95))
+	_add_box_collision(prop_collision, "HandcartCollision", Vector3(0.0, 0.52, 1.2), Vector3(1.9, 0.85, 2.15))
 
 	# Leaning woodpile and a broken handcart give the barn a readable silhouette.
 	for log_index in range(5):
@@ -221,6 +241,27 @@ func _build_forest_boundary() -> void:
 		trunk.rotation.z = sin(float(tree_index) * 1.7) * 0.09
 		_ellipsoid("ForestBoundary_Canopy_" + str(tree_index), tree_position + Vector3(0.0, trunk_height + 0.35, 0.0), Vector3(1.25, 1.9, 1.3), canopy_material if tree_index % 3 != 0 else canopy_alt_material)
 		_ellipsoid("ForestBoundary_CanopySide_" + str(tree_index), tree_position + Vector3(0.72, trunk_height + 0.05, 0.10), Vector3(0.9, 1.2, 1.05), canopy_material)
+
+
+func _add_box_collision(parent: StaticBody3D, node_name: String, position: Vector3, size: Vector3) -> void:
+	var collision := CollisionShape3D.new()
+	collision.name = node_name
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	collision.position = position
+	parent.add_child(collision)
+
+
+func _add_cylinder_collision(parent: StaticBody3D, node_name: String, position: Vector3, radius: float, height: float) -> void:
+	var collision := CollisionShape3D.new()
+	collision.name = node_name
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	collision.shape = shape
+	collision.position = position
+	parent.add_child(collision)
 
 
 func _box(node_name: String, position: Vector3, size: Vector3, material: Material, rotation_degrees: Vector3 = Vector3.ZERO) -> MeshInstance3D:
