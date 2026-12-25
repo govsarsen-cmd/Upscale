@@ -4,7 +4,6 @@ const SAMPLE_RATE: int = 22050
 
 var _clips: Dictionary = {}
 var _rustle_timer: float = 6.0
-var _ambient_enabled := true
 
 func _ready() -> void:
 	add_to_group("sound_director")
@@ -71,24 +70,24 @@ func _make_clip(kind: String, duration: float) -> AudioStreamWAV:
 
 		match kind:
 			"stepan_scream":
-				var attack := clampf(time / 0.045, 0.0, 1.0)
-				var release := clampf((duration - time) / 0.32, 0.0, 1.0)
-				var envelope := attack * release * (0.82 + 0.18 * sin(progress * PI))
-				var frequency := 118.0 + 365.0 * sin(progress * PI * 0.82) + 32.0 * sin(time * 17.0)
-				phase += TAU * frequency / float(SAMPLE_RATE)
+				var stepan_attack := clampf(time / 0.045, 0.0, 1.0)
+				var stepan_release := clampf((duration - time) / 0.32, 0.0, 1.0)
+				var stepan_envelope := stepan_attack * stepan_release * (0.82 + 0.18 * sin(progress * PI))
+				var stepan_frequency := 118.0 + 365.0 * sin(progress * PI * 0.82) + 32.0 * sin(time * 17.0)
+				phase += TAU * stepan_frequency / float(SAMPLE_RATE)
 				var throat := sin(phase) + sin(phase * 2.03) * 0.42 + sin(phase * 3.91) * 0.18
 				var rasp := (noise - filtered_noise * 0.45) * 0.58 + filtered_noise * 0.48
-				sample = tanh((throat * 0.62 + rasp) * 2.0) * envelope * 0.78
+				sample = tanh((throat * 0.62 + rasp) * 2.0) * stepan_envelope * 0.78
 			"fiona_scream":
-				var attack := clampf(time / 0.025, 0.0, 1.0)
-				var release := clampf((duration - time) / 0.24, 0.0, 1.0)
-				var envelope := attack * release
+				var fiona_attack := clampf(time / 0.025, 0.0, 1.0)
+				var fiona_release := clampf((duration - time) / 0.24, 0.0, 1.0)
+				var fiona_envelope := fiona_attack * fiona_release
 				var sweep := sin(progress * PI * 1.15)
-				var frequency := 470.0 + 520.0 * sweep + 34.0 * sin(time * 48.0)
-				phase += TAU * frequency / float(SAMPLE_RATE)
+				var fiona_frequency := 470.0 + 520.0 * sweep + 34.0 * sin(time * 48.0)
+				phase += TAU * fiona_frequency / float(SAMPLE_RATE)
 				var metallic_tone := sin(phase) * 0.64 + sin(phase * 2.71) * 0.22 + sin(phase * 4.07) * 0.1
 				var air := (noise - filtered_noise) * 0.42
-				sample = tanh((metallic_tone + air) * 1.8) * envelope * 0.7
+				sample = tanh((metallic_tone + air) * 1.8) * fiona_envelope * 0.7
 			"rustle":
 				var tail := exp(-time * 2.6)
 				var swish := pow(maxf(0.0, sin(time * TAU * 2.7 + 0.4)), 2.0)
@@ -96,13 +95,13 @@ func _make_clip(kind: String, duration: float) -> AudioStreamWAV:
 				var leaf_noise := (noise - filtered_noise * 0.52) * 0.72 + filtered_noise * 0.28
 				sample = leaf_noise * tail * (0.1 + swish * 0.72 + crackle * 0.24) * 0.72
 			"heavy_step":
-				var envelope := exp(-time * 17.0) * (1.0 - progress * 0.35)
+				var heavy_envelope := exp(-time * 17.0) * (1.0 - progress * 0.35)
 				phase += TAU * (68.0 - 23.0 * progress) / float(SAMPLE_RATE)
-				sample = (sin(phase) * 0.7 + filtered_noise * 0.7 + noise * 0.12) * envelope * 0.68
+				sample = (sin(phase) * 0.7 + filtered_noise * 0.7 + noise * 0.12) * heavy_envelope * 0.68
 			"light_step":
-				var envelope := exp(-time * 23.0) * (1.0 - progress * 0.25)
+				var light_envelope := exp(-time * 23.0) * (1.0 - progress * 0.25)
 				phase += TAU * (112.0 - 34.0 * progress) / float(SAMPLE_RATE)
-				sample = (sin(phase) * 0.48 + filtered_noise * 0.55 + noise * 0.16) * envelope * 0.52
+				sample = (sin(phase) * 0.48 + filtered_noise * 0.55 + noise * 0.16) * light_envelope * 0.52
 			_:
 				sample = 0.0
 
