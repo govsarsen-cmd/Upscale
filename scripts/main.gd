@@ -31,6 +31,8 @@ func _ready() -> void:
 	ambient_music.name = "OriginalAmbientDrone"
 	add_child(ambient_music)
 	_show_main_menu()
+	if OS.get_cmdline_user_args().has("--smoke-test"):
+		call_deferred("_run_headless_smoke_test")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
@@ -353,6 +355,44 @@ func _fade_screen(alpha: float, duration: float) -> void:
 	var tween := create_tween()
 	tween.tween_property(transition_overlay, "color", Color(0, 0, 0, alpha), duration)
 	await tween.finished
+
+func _run_headless_smoke_test() -> void:
+	_start_chapter_one()
+	await get_tree().process_frame
+
+	var required_nodes := [
+		"inspect_sign",
+		"enter_grandpa_house",
+		"read_grandpa_note",
+		"hide_wardrobe_village",
+		"search_old_yard",
+		"noise_metal_can",
+		"noise_broken_glass",
+		"meet_yuzi"
+	]
+	for node_name in required_nodes:
+		if world.get_node_or_null(node_name) == null:
+			push_error("Missing chapter one interactable: " + node_name)
+			get_tree().quit(1)
+			return
+
+	world.get_node("hide_wardrobe_village").interact(player)
+	if not player.is_hidden:
+		push_error("The wardrobe does not hide the player.")
+		get_tree().quit(1)
+		return
+	player.leave_hiding()
+
+	for action_id in ["inspect_sign", "enter_grandpa_house", "read_grandpa_note", "search_old_yard"]:
+		world.get_node(action_id).interact(player)
+
+	if GameState.current_objective_id() != "meet_yuzi":
+		push_error("Chapter one objective chain did not reach the rescue.")
+		get_tree().quit(1)
+		return
+
+	print("TESHEVLE_SMOKE_TEST_OK")
+	get_tree().quit(0)
 
 func _show_journal() -> void:
 	_remove_overlay()
