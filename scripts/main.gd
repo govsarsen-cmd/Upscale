@@ -956,7 +956,6 @@ func _run_headless_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 	player.leave_hiding()
-	var fiona_character = world.get_node("Fiona")
 	fiona_animator.play_action(&"scream", 0.78)
 	fiona_animator.call("_process", 0.12)
 	sound_director.call("play_fiona_screamer", fiona_character.global_position)
