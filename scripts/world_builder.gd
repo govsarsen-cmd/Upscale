@@ -42,32 +42,60 @@ func _add_environment(chapter_number: int) -> void:
 
 func _build_village() -> void:
 	player_spawn = Vector3(0, 0, 25)
-	_add_static_box("Village ground", Vector3(0, -0.55, 0), Vector3(100, 1, 100), Color(0.12, 0.16, 0.13))
-	_add_static_box("Old road", Vector3(0, 0.02, 0), Vector3(5.5, 0.12, 78), Color(0.16, 0.16, 0.15))
-	_add_building("Grandfather house", Vector3(-8, 2.5, -12), Vector3(10, 5, 8), Color(0.24, 0.22, 0.19))
-	_add_static_box("House roof", Vector3(-8, 5.2, -12), Vector3(11, 0.5, 9), Color(0.12, 0.09, 0.085))
-	_add_building("Empty cottage", Vector3(14, 2.3, -25), Vector3(9, 4.6, 8), Color(0.19, 0.2, 0.18))
-	_add_static_box("Cottage roof", Vector3(14, 4.8, -25), Vector3(10, 0.45, 9), Color(0.1, 0.075, 0.07))
-	_add_building("Abandoned barn", Vector3(17, 2.5, 3), Vector3(9, 5, 10), Color(0.16, 0.13, 0.11))
-	_add_tree(Vector3(-20, 0, -15))
-	_add_tree(Vector3(-23, 0, 1))
-	_add_tree(Vector3(23, 0, -17))
-	_add_tree(Vector3(27, 0, 10))
-	_add_tree(Vector3(-16, 0, 23))
-	_add_static_box("Broken fence", Vector3(7, 0.8, -4), Vector3(0.25, 1.6, 12), Color(0.19, 0.12, 0.08))
-	_add_interactable("inspect_sign", "Осмотреть знак", Vector3(0, 0, 20), Color(0.55, 0.42, 0.2))
-	_add_interactable("enter_grandpa_house", "Осмотреть дом деда", Vector3(-8, 0, -6.5), Color(0.55, 0.42, 0.2))
-	_add_interactable("read_grandpa_note", "Прочитать записку", Vector3(-1.5, 0, -14), Color(0.75, 0.68, 0.45))
-	_add_interactable("search_old_yard", "Обыскать двор", Vector3(11, 0, 10), Color(0.42, 0.38, 0.27))
-	_add_yuzi_bicycle(Vector3(0, 0, -31))
-	_add_interactable("meet_yuzi", "Подойти к бабушке Юзе", Vector3(0, 0, -29), Color(0.65, 0.44, 0.23))
-	_add_interactable("battery_village_1", "Поднять батарейку", Vector3(-18, 0, 9), Color(0.25, 0.65, 0.35))
+	_add_static_box("Village ground", Vector3(0, -0.55, 0), Vector3(110, 1, 110), Color(0.10, 0.13, 0.105))
+	_add_static_box("Old road", Vector3(0, 0.02, -1), Vector3(5.5, 0.12, 88), Color(0.16, 0.16, 0.15))
+	_add_static_box("Roadside mud", Vector3(-4.3, -0.44, 0), Vector3(3.2, 0.12, 82), Color(0.095, 0.085, 0.075), false)
+
+	_add_open_house("Дом деда", Vector3(-8, 2.5, -12), Vector3(10, 5, 8), Color(0.24, 0.22, 0.19))
+	_add_static_box("Grandpa house roof", Vector3(-8, 5.25, -12), Vector3(11, 0.5, 9), Color(0.105, 0.075, 0.07), false)
+	_add_static_box("Grandpa table", Vector3(-6.3, 0.58, -12.4), Vector3(1.7, 0.16, 1.0), Color(0.24, 0.16, 0.105))
+	_add_static_box("Grandpa chair", Vector3(-9.2, 0.48, -12.2), Vector3(0.7, 0.9, 0.7), Color(0.18, 0.13, 0.09))
+	_add_static_box("Old wardrobe", Vector3(-11.0, 1.2, -11.9), Vector3(1.0, 2.4, 1.1), Color(0.12, 0.09, 0.07))
+	_add_static_box("Old bed", Vector3(-5.4, 0.45, -14.3), Vector3(2.4, 0.8, 1.1), Color(0.2, 0.17, 0.14))
+	_add_point_light(Vector3(-8, 3.8, -12), Color(0.82, 0.58, 0.34), 0.32, 7.0)
+
+	_add_building("Пустой дом", Vector3(14, 2.3, -25), Vector3(9, 4.6, 8), Color(0.19, 0.2, 0.18))
+	_add_static_box("Cottage roof", Vector3(14, 4.8, -25), Vector3(10, 0.45, 9), Color(0.1, 0.075, 0.07), false)
+	_add_building("Сарай", Vector3(17, 2.5, 3), Vector3(9, 5, 10), Color(0.16, 0.13, 0.11))
+
+	for tree_pos in [Vector3(-20, 0, -15), Vector3(-23, 0, 1), Vector3(23, 0, -17), Vector3(27, 0, 10), Vector3(-16, 0, 23), Vector3(18, 0, -39), Vector3(-19, 0, -38)]:
+		_add_tree(tree_pos)
+
+	_add_static_box("Broken fence left", Vector3(-15, 0.8, -2), Vector3(0.25, 1.6, 19), Color(0.19, 0.12, 0.08))
+	_add_static_box("Broken fence yard", Vector3(8, 0.8, -4), Vector3(0.25, 1.6, 12), Color(0.19, 0.12, 0.08))
+	_add_static_box("Crooked gate", Vector3(5.0, 0.7, 8), Vector3(3.5, 1.4, 0.18), Color(0.15, 0.10, 0.07))
+	_add_static_box("Village sign post", Vector3(0, 1.3, 21.5), Vector3(0.22, 2.6, 0.22), Color(0.19, 0.12, 0.07))
+	_add_static_box("Village sign board", Vector3(0, 2.25, 21.5), Vector3(2.5, 1.0, 0.18), Color(0.24, 0.16, 0.09))
+
+	_add_interactable("inspect_sign", "Прочитать указатель «Тешевле»", Vector3(0, 0, 20), Color(0.55, 0.42, 0.2))
+	_add_interactable("enter_grandpa_house", "Войти в дом деда", Vector3(-8, 0, -7.0), Color(0.55, 0.42, 0.2))
+	_add_interactable("read_grandpa_note", "Прочитать записку на столе", Vector3(-6.3, 0, -12.4), Color(0.75, 0.68, 0.45))
+	_add_interactable("hide_wardrobe_village", "Спрятаться в шкафу", Vector3(-11.0, 0, -10.9), Color(0.25, 0.38, 0.34))
+	_add_interactable("search_old_yard", "Осмотреть следы во дворе", Vector3(11, 0, 10), Color(0.42, 0.38, 0.27))
+	_add_interactable("noise_metal_can", "Пнуть жестяную банку", Vector3(4, 0, -4), Color(0.48, 0.5, 0.46))
+	_add_interactable("noise_broken_glass", "Задеть разбитое стекло", Vector3(16, 0, 5), Color(0.42, 0.6, 0.64))
+	_add_interactable("battery_village_1", "Поднять батарейку", Vector3(-17, 0, 9), Color(0.25, 0.65, 0.35))
 	_add_interactable("battery_village_2", "Поднять батарейку", Vector3(21, 0, -29), Color(0.25, 0.65, 0.35))
 
+	_add_yuzi_bicycle(Vector3(0, 0, -33))
+	_add_interactable("meet_yuzi", "Позвать бабушку Юзю у велосипеда «Ящер»", Vector3(0, 0, -30.8), Color(0.65, 0.44, 0.23))
+
 	var stepan := StepanScript.new()
-	stepan.position = Vector3(10, 0, -1)
-	stepan.active = GameState.objective_index >= 2
+	stepan.position = Vector3(18, 0, -1)
+	stepan.active = GameState.objective_index >= 3
 	add_child(stepan)
+
+func _add_open_house(label: String, position: Vector3, size: Vector3, color: Color) -> void:
+	var wall := color
+	var dark_wood := Color(0.12, 0.085, 0.065)
+	_add_static_box(label + " floor", position + Vector3(0, -2.35, 0), Vector3(size.x, 0.3, size.z), dark_wood)
+	_add_static_box(label + " back wall", position + Vector3(0, 0, -size.z * 0.48), Vector3(size.x, size.y, 0.3), wall)
+	_add_static_box(label + " left wall", position + Vector3(-size.x * 0.48, 0, 0), Vector3(0.3, size.y, size.z), wall)
+	_add_static_box(label + " right wall", position + Vector3(size.x * 0.48, 0, 0), Vector3(0.3, size.y, size.z), wall)
+	var door_width := 2.0
+	var segment_width := (size.x - door_width) * 0.5
+	_add_static_box(label + " front wall left", position + Vector3(-door_width * 0.5 - segment_width * 0.5, 0, size.z * 0.48), Vector3(segment_width, size.y, 0.3), wall)
+	_add_static_box(label + " front wall right", position + Vector3(door_width * 0.5 + segment_width * 0.5, 0, size.z * 0.48), Vector3(segment_width, size.y, 0.3), wall)
 
 func _build_school() -> void:
 	player_spawn = Vector3(0, 0, 17)
