@@ -701,6 +701,23 @@ func _run_headless_smoke_test() -> void:
 		push_error("Chapter one walk-through quest triggers were not created as Area3D zones.")
 		get_tree().quit(1)
 		return
+	# New house architecture must exist without replacing any quest or door nodes.
+	for visual_name in ["GrandpaHouse_FrontGable", "GrandpaHouse_BackGable", "GrandpaRoof_LeftDetails", "GrandpaRoof_RightDetails", "GrandpaDoor_TransomFill", "GrandpaPorch_Canopy", "GrandpaHouse_Chimney"]:
+		if world.find_child(visual_name, true, false) == null:
+			push_error("Grandfather house architectural detail is missing: " + visual_name)
+			get_tree().quit(1)
+			return
+	for visual_name in ["Пустой дом_FrontGable", "Пустой дом_RoofLeftDetails", "Сарай_FrontGable", "Сарай_RoofRightDetails"]:
+		if world.find_child(visual_name, true, false) == null:
+			push_error("A secondary village house is missing new roof or facade geometry: " + visual_name)
+			get_tree().quit(1)
+			return
+	for house_path in ["VillageMapExpansion/West_AbandonedHouse/House_FrontGable", "VillageMapExpansion/East_AbandonedHouse/House_FrontGable", "VillageMapExpansion/South_AbandonedHouse/House_FrontGable"]:
+		if world.get_node_or_null(house_path) == null:
+			push_error("An outskirts house is missing its triangular gable: " + house_path)
+			get_tree().quit(1)
+			return
+
 	var grandpa_door := world.get_node("GrandpaFrontDoorPivot") as AnimatableBody3D
 	var grandpa_door_sensor := world.get_node("GrandpaDoorApproachSensor") as Area3D
 	if grandpa_door == null or grandpa_door_sensor == null or absf(grandpa_door.rotation.y) > 0.01:
