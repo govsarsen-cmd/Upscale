@@ -5,7 +5,7 @@ const PlayerScript = preload("res://scripts/player.gd")
 const AmbientMusicScript = preload("res://scripts/ambient_music.gd")
 
 var world
-var player: CharacterBody3D
+var player
 var hud_layer: CanvasLayer
 var overlay_layer: CanvasLayer
 var objective_label: Label
