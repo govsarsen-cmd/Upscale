@@ -1,0 +1,368 @@
+extends Node3D
+
+const WorldScript = preload("res://scripts/world_builder.gd")
+const PlayerScript = preload("res://scripts/player.gd")
+
+var world: Node3D
+var player: CharacterBody3D
+var hud_layer: CanvasLayer
+var overlay_layer: CanvasLayer
+var objective_label: Label
+var battery_label: Label
+var battery_bar: ProgressBar
+var hint_label: Label
+var message_label: Label
+var running := false
+var transition_in_progress := false
+var caught_lock := false
+
+func _ready() -> void:
+	add_to_group("game")
+	GameState.objective_updated.connect(_on_objective_updated)
+	GameState.battery_updated.connect(_on_battery_updated)
+	GameState.message_updated.connect(_on_message_updated)
+	GameState.hint_updated.connect(_on_hint_updated)
+	GameState.chapter_finished.connect(_on_chapter_finished)
+	_create_hud()
+	_show_main_menu()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		if not running:
+			return
+		if get_tree().paused:
+			get_tree().paused = false
+			_remove_overlay()
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		else:
+			get_tree().paused = true
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			_show_pause_menu()
+
+func _create_hud() -> void:
+	hud_layer = CanvasLayer.new()
+	hud_layer.name = "HUD"
+	hud_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(hud_layer)
+
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud_layer.add_child(root)
+
+	objective_label = Label.new()
+	objective_label.position = Vector2(26, 22)
+	objective_label.size = Vector2(670, 68)
+	objective_label.add_theme_font_size_override("font_size", 20)
+	objective_label.add_theme_color_override("font_color", Color(0.88, 0.89, 0.84))
+	root.add_child(objective_label)
+
+	battery_label = Label.new()
+	battery_label.anchor_left = 1.0
+	battery_label.anchor_right = 1.0
+	battery_label.offset_left = -230
+	battery_label.offset_right = -24
+	battery_label.offset_top = 24
+	battery_label.offset_bottom = 54
+	battery_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	battery_label.add_theme_font_size_override("font_size", 17)
+	battery_label.add_theme_color_override("font_color", Color(0.86, 0.88, 0.82))
+	root.add_child(battery_label)
+
+	battery_bar = ProgressBar.new()
+	battery_bar.anchor_left = 1.0
+	battery_bar.anchor_right = 1.0
+	battery_bar.offset_left = -230
+	battery_bar.offset_right = -24
+	battery_bar.offset_top = 58
+	battery_bar.offset_bottom = 72
+	battery_bar.max_value = 100
+	battery_bar.show_percentage = false
+	root.add_child(battery_bar)
+
+	hint_label = Label.new()
+	hint_label.anchor_left = 0.0
+	hint_label.anchor_right = 1.0
+	hint_label.anchor_top = 1.0
+	hint_label.anchor_bottom = 1.0
+	hint_label.offset_top = -96
+	hint_label.offset_bottom = -63
+	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_label.add_theme_font_size_override("font_size", 19)
+	hint_label.add_theme_color_override("font_color", Color(0.95, 0.88, 0.68))
+	root.add_child(hint_label)
+
+	message_label = Label.new()
+	message_label.anchor_left = 0.12
+	message_label.anchor_right = 0.88
+	message_label.anchor_top = 1.0
+	message_label.anchor_bottom = 1.0
+	message_label.offset_top = -150
+	message_label.offset_bottom = -108
+	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message_label.add_theme_font_size_override("font_size", 19)
+	message_label.add_theme_color_override("font_color", Color(0.91, 0.9, 0.82))
+	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	root.add_child(message_label)
+
+	_on_objective_updated(GameState.current_objective_text())
+	_on_battery_updated(GameState.battery, GameState.flashlight_on)
+
+func _show_main_menu() -> void:
+	_remove_overlay()
+	overlay_layer = CanvasLayer.new()
+	overlay_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(overlay_layer)
+
+	var background := ColorRect.new()
+	background.color = Color(0.012, 0.016, 0.023, 0.97)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay_layer.add_child(background)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay_layer.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(500, 570)
+	center.add_child(panel)
+
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 13)
+	panel.add_child(column)
+
+	var title := Label.new()
+	title.text = "ДЕРЕВНЯ ТЕШЕВЛЕ"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 34)
+	column.add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.text = "Психологический хоррор от первого лица"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 15)
+	column.add_child(subtitle)
+
+	_add_menu_button(column, "НОВАЯ ИГРА", _start_new_game)
+	var continue_button := _make_button("ПРОДОЛЖИТЬ")
+	continue_button.disabled = not GameState.has_save()
+	continue_button.pressed.connect(_continue_game)
+	column.add_child(continue_button)
+	_add_menu_button(column, "НАЧАТЬ С ЧАСТИ I", _start_chapter_one)
+	_add_menu_button(column, "НАЧАТЬ С ЧАСТИ II", _start_chapter_two)
+	_add_menu_button(column, "НАЧАТЬ С ЧАСТИ III", _start_chapter_three)
+
+	var controls := Label.new()
+	controls.text = "WASD — движение   Shift — бег   C — присесть\nE — взаимодействие   F — фонарик   F5 — сохранить\nEsc — меню/пауза"
+	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	controls.add_theme_font_size_override("font_size", 14)
+	column.add_child(controls)
+
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	running = false
+	hud_layer.visible = false
+
+func _show_pause_menu() -> void:
+	_remove_overlay()
+	overlay_layer = CanvasLayer.new()
+	overlay_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(overlay_layer)
+
+	var background := ColorRect.new()
+	background.color = Color(0.01, 0.015, 0.02, 0.88)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay_layer.add_child(background)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay_layer.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(420, 310)
+	center.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	panel.add_child(column)
+
+	var title := Label.new()
+	title.text = "ПАУЗА"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 30)
+	column.add_child(title)
+	_add_menu_button(column, "ПРОДОЛЖИТЬ", _resume_game)
+	_add_menu_button(column, "СОХРАНИТЬ", _save_game)
+	_add_menu_button(column, "В ГЛАВНОЕ МЕНЮ", _quit_to_menu)
+
+func _make_button(label_text: String) -> Button:
+	var button := Button.new()
+	button.text = label_text
+	button.custom_minimum_size = Vector2(360, 43)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	return button
+
+func _add_menu_button(parent: VBoxContainer, label_text: String, callback: Callable) -> void:
+	var button := _make_button(label_text)
+	button.pressed.connect(callback)
+	parent.add_child(button)
+
+func _start_new_game() -> void:
+	GameState.reset_progress()
+	_start_play()
+
+func _continue_game() -> void:
+	if not GameState.load_game():
+		GameState.reset_progress()
+	_start_play()
+
+func _start_chapter_one() -> void:
+	GameState.reset_progress()
+	_start_play()
+
+func _start_chapter_two() -> void:
+	GameState.begin_chapter(2)
+	_start_play()
+
+func _start_chapter_three() -> void:
+	GameState.begin_chapter(3)
+	_start_play()
+
+func _start_play() -> void:
+	get_tree().paused = false
+	_remove_overlay()
+	running = true
+	hud_layer.visible = true
+	_build_chapter()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	GameState.show_message(GameState.chapter_title())
+
+func _build_chapter() -> void:
+	if world != null:
+		world.queue_free()
+	if player != null:
+		player.queue_free()
+
+	world = WorldScript.new()
+	world.name = "World"
+	add_child(world)
+	world.build(GameState.chapter)
+
+	player = PlayerScript.new()
+	player.name = "Player"
+	add_child(player)
+	if GameState.saved_player_position != Vector3.ZERO:
+		player.global_position = GameState.saved_player_position
+	else:
+		player.global_position = world.player_spawn
+
+	_on_objective_updated(GameState.current_objective_text())
+	_on_battery_updated(GameState.battery, GameState.flashlight_on)
+
+func _on_objective_updated(text: String) -> void:
+	if objective_label != null:
+		objective_label.text = GameState.chapter_title() + "\n" + text
+
+func _on_battery_updated(value: float, enabled: bool) -> void:
+	if battery_label != null:
+		battery_label.text = "ФОНАРИК  " + str(int(round(value))) + "%  " + ("ON" if enabled else "OFF")
+	if battery_bar != null:
+		battery_bar.value = value
+
+func _on_hint_updated(text: String) -> void:
+	if hint_label != null:
+		hint_label.text = text
+
+func _on_message_updated(text: String) -> void:
+	if message_label == null:
+		return
+	message_label.text = text
+	message_label.visible = text != ""
+	if text != "":
+		get_tree().create_timer(4.0).timeout.connect(func():
+			if is_instance_valid(message_label) and message_label.text == text:
+				message_label.visible = false
+		)
+
+func _on_chapter_finished(chapter_number: int) -> void:
+	if transition_in_progress:
+		return
+	transition_in_progress = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	GameState.set_hint("")
+	await get_tree().create_timer(2.8).timeout
+	if chapter_number < 3:
+		GameState.begin_chapter(chapter_number + 1)
+		_build_chapter()
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	else:
+		GameState.save_game()
+		_show_ending()
+	transition_in_progress = false
+
+func _show_ending() -> void:
+	running = false
+	hud_layer.visible = false
+	get_tree().paused = true
+	_remove_overlay()
+	overlay_layer = CanvasLayer.new()
+	overlay_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(overlay_layer)
+	var background := ColorRect.new()
+	background.color = Color(0.01, 0.015, 0.02, 0.96)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay_layer.add_child(background)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay_layer.add_child(center)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 18)
+	center.add_child(column)
+	var title := Label.new()
+	title.text = "ТЕШЕВЛЕ"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 38)
+	column.add_child(title)
+	var ending := Label.new()
+	ending.text = "Конец первой истории.\nВ архиве осталось ещё одно дело без подписи."
+	ending.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ending.add_theme_font_size_override("font_size", 18)
+	column.add_child(ending)
+	_add_menu_button(column, "В ГЛАВНОЕ МЕНЮ", _quit_to_menu)
+
+func _resume_game() -> void:
+	get_tree().paused = false
+	_remove_overlay()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _save_game() -> void:
+	GameState.save_game()
+	GameState.show_message("Сохранение создано.")
+	get_tree().paused = false
+	_remove_overlay()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _quit_to_menu() -> void:
+	GameState.save_game()
+	get_tree().paused = false
+	running = false
+	hud_layer.visible = false
+	if world != null:
+		world.queue_free()
+		world = null
+	if player != null:
+		player.queue_free()
+		player = null
+	_show_main_menu()
+
+func _remove_overlay() -> void:
+	if overlay_layer != null and is_instance_valid(overlay_layer):
+		overlay_layer.queue_free()
+	overlay_layer = null
+
+func player_caught() -> void:
+	if caught_lock or player == null or world == null:
+		return
+	caught_lock = true
+	GameState.show_message("Степан услышал тебя. Ты вернулся к последней точке.")
+	player.velocity = Vector3.ZERO
+	player.global_position = world.player_spawn + Vector3(0, 0, 1.5)
+	await get_tree().create_timer(2.0).timeout
+	caught_lock = false

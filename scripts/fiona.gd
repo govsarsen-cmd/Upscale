@@ -1,0 +1,122 @@
+extends CharacterBody3D
+class_name Fiona
+
+var target: Node3D
+var speed := 4.0
+var _patrol_angle := 0.0
+
+func _ready() -> void:
+	add_to_group("fiona")
+	var body_shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.42
+	capsule.height = 1.45
+	body_shape.shape = capsule
+	body_shape.position.y = 0.72
+	add_child(body_shape)
+	_build_toy_bmw_and_figure()
+
+func _physics_process(delta: float) -> void:
+	if GameState.chapter != 2 or GameState.objective_index < 2:
+		return
+	if target == null:
+		target = get_tree().get_first_node_in_group("player")
+	if target == null:
+		return
+	var distance := global_position.distance_to(target.global_position)
+	if distance < 16.0:
+		var direction := target.global_position - global_position
+		direction.y = 0.0
+		if direction.length() > 0.1:
+			direction = direction.normalized()
+			velocity.x = direction.x * speed
+			velocity.z = direction.z * speed
+			rotation.y = atan2(direction.x, direction.z)
+	else:
+		_patrol_angle += delta * 0.45
+		velocity.x = cos(_patrol_angle) * 1.1
+		velocity.z = sin(_patrol_angle) * 1.1
+
+	if not is_on_floor():
+		velocity.y -= 9.8 * delta
+	else:
+		velocity.y = 0.0
+	move_and_slide()
+	if distance < 1.55:
+		target.call("on_caught")
+
+func _build_toy_bmw_and_figure() -> void:
+	var car_red := _mat(Color(0.55, 0.035, 0.055))
+	var glass := _mat(Color(0.07, 0.13, 0.17, 0.85))
+	var rubber := _mat(Color(0.025, 0.025, 0.028))
+	var skin := _mat(Color(0.66, 0.48, 0.39))
+	var hair := _mat(Color(0.16, 0.075, 0.035))
+	var dress := _mat(Color(0.28, 0.16, 0.22))
+	var white := _mat(Color(0.9, 0.84, 0.72))
+	var black := _mat(Color(0.025, 0.02, 0.025))
+
+	_add_box("Toy BMW chassis", Vector3(0, 0.3, 0), Vector3(1.3, 0.34, 1.9), car_red)
+	_add_box("Windshield", Vector3(0, 0.63, -0.12), Vector3(0.98, 0.45, 0.68), glass)
+	_add_box("Front bumper", Vector3(0, 0.23, -0.98), Vector3(1.12, 0.16, 0.12), white)
+	_add_box("Grille", Vector3(0, 0.34, -1.055), Vector3(0.34, 0.18, 0.025), black)
+	for side in [-1.0, 1.0]:
+		var wheel := MeshInstance3D.new()
+		var cylinder := CylinderMesh.new()
+		cylinder.top_radius = 0.22
+		cylinder.bottom_radius = 0.22
+		cylinder.height = 0.13
+		wheel.mesh = cylinder
+		wheel.material_override = rubber
+		wheel.position = Vector3(side * 0.64, 0.2, -0.55)
+		wheel.rotation.z = PI / 2.0
+		add_child(wheel)
+		var rear_wheel := wheel.duplicate()
+		rear_wheel.position.z = 0.62
+		add_child(rear_wheel)
+
+	_add_capsule("Small body", Vector3(0, 1.0, 0.12), 0.25, 0.67, dress)
+	_add_capsule("Long face", Vector3(0, 1.52, -0.02), 0.22, 0.58, skin)
+	_add_capsule("Long hair", Vector3(0, 1.42, 0.16), 0.28, 0.9, hair)
+	_add_capsule("Hair left", Vector3(-0.23, 1.25, 0.03), 0.09, 0.8, hair)
+	_add_capsule("Hair right", Vector3(0.23, 1.25, 0.03), 0.09, 0.8, hair)
+	for side in [-1.0, 1.0]:
+		_add_sphere("Eye", Vector3(side * 0.085, 1.59, -0.225), 0.045, white)
+		_add_sphere("Pupil", Vector3(side * 0.085, 1.59, -0.264), 0.021, black)
+
+func _mat(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.85
+	return material
+
+func _add_box(label: String, position: Vector3, size: Vector3, material: Material) -> void:
+	var mesh := MeshInstance3D.new()
+	mesh.name = label
+	var box := BoxMesh.new()
+	box.size = size
+	mesh.mesh = box
+	mesh.material_override = material
+	mesh.position = position
+	add_child(mesh)
+
+func _add_capsule(label: String, position: Vector3, radius: float, height: float, material: Material) -> void:
+	var mesh := MeshInstance3D.new()
+	mesh.name = label
+	var capsule := CapsuleMesh.new()
+	capsule.radius = radius
+	capsule.height = height
+	mesh.mesh = capsule
+	mesh.material_override = material
+	mesh.position = position
+	add_child(mesh)
+
+func _add_sphere(label: String, position: Vector3, radius: float, material: Material) -> void:
+	var mesh := MeshInstance3D.new()
+	mesh.name = label
+	var sphere := SphereMesh.new()
+	sphere.radius = radius
+	sphere.height = radius * 2.0
+	mesh.mesh = sphere
+	mesh.material_override = material
+	mesh.position = position
+	add_child(mesh)

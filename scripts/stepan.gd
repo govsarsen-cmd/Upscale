@@ -1,0 +1,121 @@
+extends CharacterBody3D
+class_name Stepan
+
+var active := true
+var hear_radius := 27.0
+var move_speed := 4.7
+var target: Node3D
+var _search_timer := 0.0
+var _home_position := Vector3.ZERO
+
+func _ready() -> void:
+	add_to_group("stepan")
+	_home_position = global_position
+	var body_shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.38
+	capsule.height = 2.15
+	body_shape.shape = capsule
+	body_shape.position.y = 1.08
+	add_child(body_shape)
+	_build_model()
+
+func _physics_process(delta: float) -> void:
+	if not active:
+		velocity = Vector3.ZERO
+		return
+
+	if target == null:
+		target = get_tree().get_first_node_in_group("player")
+	if target == null:
+		return
+
+	var distance := global_position.distance_to(target.global_position)
+	var heard := distance <= hear_radius and float(target.get("noise_level")) >= 0.18
+	if heard:
+		_search_timer = 4.0
+	elif _search_timer > 0.0:
+		_search_timer -= delta
+
+	if _search_timer > 0.0:
+		var direction := target.global_position - global_position
+		direction.y = 0.0
+		if direction.length() > 0.1:
+			direction = direction.normalized()
+			velocity.x = direction.x * move_speed
+			velocity.z = direction.z * move_speed
+			rotation.y = atan2(direction.x, direction.z)
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, move_speed)
+			velocity.z = move_toward(velocity.z, 0.0, move_speed)
+	else:
+		var home_direction := _home_position - global_position
+		home_direction.y = 0.0
+		if home_direction.length() > 2.5:
+			home_direction = home_direction.normalized()
+			velocity.x = home_direction.x * 1.2
+			velocity.z = home_direction.z * 1.2
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, 1.5)
+			velocity.z = move_toward(velocity.z, 0.0, 1.5)
+
+	if not is_on_floor():
+		velocity.y -= 9.8 * delta
+	else:
+		velocity.y = 0.0
+	move_and_slide()
+
+	if distance < 1.45 and _search_timer > 0.0:
+		target.call("on_caught")
+
+func _build_model() -> void:
+	var skin := _material(Color(0.48, 0.43, 0.39))
+	var shirt := _material(Color(0.10, 0.18, 0.42))
+	var red := _material(Color(0.48, 0.07, 0.10))
+	var dark := _material(Color(0.045, 0.04, 0.045))
+
+	_add_capsule("Torso", Vector3(0, 1.18, 0), 0.32, 0.9, shirt)
+	_add_capsule("Long neck", Vector3(0, 1.78, 0), 0.14, 0.42, skin)
+	_add_capsule("Elongated head", Vector3(0, 2.14, 0), 0.25, 0.76, skin)
+	_add_box("Short hair", Vector3(0, 2.48, 0), Vector3(0.48, 0.13, 0.48), dark)
+	_add_box("Mouth slit", Vector3(0, 2.02, -0.235), Vector3(0.16, 0.025, 0.025), dark)
+
+	for i in range(5):
+		var stripe_color := red if i % 2 == 0 else shirt
+		_add_box("Jersey stripe " + str(i), Vector3(-0.2 + i * 0.1, 1.2, -0.17), Vector3(0.07, 0.61, 0.025), stripe_color)
+	_add_box("Number 10", Vector3(0, 1.19, 0.17), Vector3(0.18, 0.2, 0.02), _material(Color(0.9, 0.88, 0.72)))
+
+	_add_capsule("Left arm", Vector3(-0.49, 1.16, 0), 0.105, 1.12, skin)
+	_add_capsule("Right arm", Vector3(0.49, 1.16, 0), 0.105, 1.12, skin)
+	_add_capsule("Left leg", Vector3(-0.17, 0.42, 0), 0.13, 0.82, dark)
+	_add_capsule("Right leg", Vector3(0.17, 0.42, 0), 0.13, 0.82, dark)
+	for side in [-1.0, 1.0]:
+		for finger in range(3):
+			_add_box("Claw", Vector3(side * 0.49 + (finger - 1) * 0.07, 0.57, -0.06), Vector3(0.035, 0.24, 0.045), dark)
+
+func _material(color: Color) -> StandardMaterial3D:
+	var result := StandardMaterial3D.new()
+	result.albedo_color = color
+	result.roughness = 0.92
+	return result
+
+func _add_box(label: String, position: Vector3, size: Vector3, material: Material) -> void:
+	var mesh := MeshInstance3D.new()
+	mesh.name = label
+	var box := BoxMesh.new()
+	box.size = size
+	mesh.mesh = box
+	mesh.material_override = material
+	mesh.position = position
+	add_child(mesh)
+
+func _add_capsule(label: String, position: Vector3, radius: float, height: float, material: Material) -> void:
+	var mesh := MeshInstance3D.new()
+	mesh.name = label
+	var capsule := CapsuleMesh.new()
+	capsule.radius = radius
+	capsule.height = height
+	mesh.mesh = capsule
+	mesh.material_override = material
+	mesh.position = position
+	add_child(mesh)
