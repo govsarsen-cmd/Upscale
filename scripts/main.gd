@@ -630,10 +630,14 @@ func _run_headless_smoke_test() -> void:
 		push_error("Chapter two did not advance to the escape objective after meeting Fiona.")
 		get_tree().quit(1)
 		return
+	world.get_node("escape_school").interact(player)
+	await get_tree().create_timer(3.4).timeout
+	if GameState.chapter != 3 or world == null or player == null:
+		push_error("The chapter two exit did not transition into chapter three.")
+		get_tree().quit(1)
+		return
 
-	# Validate chapter three's complete set of objectives and phantom instances.
-	GameState.begin_chapter(3)
-	_build_chapter()
+	# Validate and complete chapter three's objective chain and phantom encounters.
 	await get_tree().process_frame
 	for action_id in ["leave_ward", "follow_grandpa_phantom", "find_pig_record", "reach_yuzi_phantom", "open_archive"]:
 		if world.get_node_or_null(action_id) == null:
@@ -642,6 +646,12 @@ func _run_headless_smoke_test() -> void:
 			return
 	if get_tree().get_nodes_in_group("hospital_phantoms").size() != 4:
 		push_error("Chapter three must create all four hospital phantoms.")
+		get_tree().quit(1)
+		return
+	for action_id in ["leave_ward", "follow_grandpa_phantom", "find_pig_record", "reach_yuzi_phantom", "open_archive"]:
+		world.get_node(action_id).interact(player)
+	if not GameState.is_chapter_complete():
+		push_error("Chapter three objective chain did not complete.")
 		get_tree().quit(1)
 		return
 
