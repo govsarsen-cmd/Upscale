@@ -503,7 +503,7 @@ func _run_headless_smoke_test() -> void:
 			push_error("The first-person flashlight viewmodel part is missing: " + part_name)
 			get_tree().quit(1)
 			return
-	var village_expansion := world.get_node_or_null("VillageMapExpansion")
+	var village_expansion: Node3D = world.get_node_or_null("VillageMapExpansion") as Node3D
 	if village_expansion == null:
 		push_error("The modular first-chapter village map expansion is missing.")
 		get_tree().quit(1)
