@@ -929,7 +929,7 @@ func _run_headless_smoke_test() -> void:
 		push_error("Fiona's interactable body collider does not reach her face.")
 		get_tree().quit(1)
 		return
-	var fiona_character := world.get_node("Fiona") as Node3D
+	var fiona_character = world.get_node("Fiona")
 	var fiona_animator := fiona_character.get_node_or_null("AnimationPack") as TeshevleAnimationPack
 	for pivot_name in ["FionaBodyPivot", "FionaHeadPivot", "FionaLeftArmPivot", "FionaRightArmPivot", "FionaLeftLegPivot", "FionaRightLegPivot"]:
 		if fiona_character.get_node_or_null(pivot_name) == null:
