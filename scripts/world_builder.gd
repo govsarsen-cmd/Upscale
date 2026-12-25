@@ -176,10 +176,10 @@ func _add_environment(chapter_number: int) -> void:
 func _create_surface_textures() -> void:
 	var color_noise := FastNoiseLite.new()
 	color_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
-	color_noise.frequency = 0.055
-	color_noise.fractal_octaves = 4
-	color_noise.fractal_gain = 0.48
-	color_noise.fractal_lacunarity = 2.1
+	color_noise.frequency = 0.038
+	color_noise.fractal_octaves = 5
+	color_noise.fractal_gain = 0.52
+	color_noise.fractal_lacunarity = 2.15
 
 	_grunge_texture = NoiseTexture2D.new()
 	_grunge_texture.width = 512
@@ -188,14 +188,16 @@ func _create_surface_textures() -> void:
 	_grunge_texture.generate_mipmaps = true
 	_grunge_texture.noise = color_noise
 	var grunge_gradient := Gradient.new()
-	grunge_gradient.set_color(0, Color(0.62, 0.62, 0.62))
+	grunge_gradient.set_color(0, Color(0.43, 0.43, 0.43))
+	grunge_gradient.add_point(0.28, Color(0.61, 0.61, 0.61))
+	grunge_gradient.add_point(0.58, Color(0.82, 0.82, 0.82))
 	grunge_gradient.set_color(1, Color(1.0, 1.0, 1.0))
 	_grunge_texture.color_ramp = grunge_gradient
 
 	var normal_noise := FastNoiseLite.new()
 	normal_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
-	normal_noise.frequency = 0.12
-	normal_noise.fractal_octaves = 3
+	normal_noise.frequency = 0.19
+	normal_noise.fractal_octaves = 4
 	normal_noise.fractal_gain = 0.55
 	_surface_normal_texture = NoiseTexture2D.new()
 	_surface_normal_texture.width = 256
@@ -203,7 +205,7 @@ func _create_surface_textures() -> void:
 	_surface_normal_texture.seamless = true
 	_surface_normal_texture.generate_mipmaps = true
 	_surface_normal_texture.as_normal_map = true
-	_surface_normal_texture.bump_strength = 0.8
+	_surface_normal_texture.bump_strength = 0.62
 	_surface_normal_texture.noise = normal_noise
 	_chapter_one_visuals = true
 
@@ -1282,9 +1284,9 @@ func _material(color: Color, roughness: float = 0.92, metallic: float = 0.0) -> 
 	material.metallic = metallic
 	if _grunge_texture != null and roughness >= 0.9:
 		material.albedo_texture = _grunge_texture
-		material.uv1_scale = Vector3(4.2, 4.2, 4.2)
+		material.uv1_scale = Vector3(2.8, 2.8, 2.8)
 		if _surface_normal_texture != null:
 			material.normal_enabled = true
 			material.normal_texture = _surface_normal_texture
-			material.normal_scale = 0.22
+			material.normal_scale = 0.28
 	return material
