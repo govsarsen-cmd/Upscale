@@ -19,14 +19,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download Godot 4.3
+      - name: Download Godot 4.8
         run: |
-          curl -L --fail --retry 3 -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          curl -L --fail --retry 3 -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
           unzip -q godot.zip
-          chmod +x Godot_v4.3-stable_linux.x86_64
+          chmod +x Godot_v4.8-stable_linux.x86_64
 
       - name: Import project and parse scripts
-        run: ./Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit
+        run: ./Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --quit
 
       - name: Run full project smoke test
-        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . -- --smoke-test
+        run: ./Godot_v4.8-stable_linux.x86_64 --headless --path . -- --smoke-test
