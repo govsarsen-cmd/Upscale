@@ -237,6 +237,41 @@ func _build_distant_house(house_name: String, origin: Vector3, wall_material: Ma
 	if not sign_text.is_empty():
 		_label_on(house, "House_NumberPlate", sign_text, Vector3(0.0, 2.95, 3.40), 24, Color(0.55, 0.50, 0.40))
 
+	# Furnished interior: floor coverings, table, bed, storage and scattered belongings.
+	_box_on(house, "Interior_Rug", Vector3(-0.15, 0.405, -0.55), Vector3(2.65, 0.025, 2.0), _wood_dark_material)
+	_box_on(house, "Interior_Rug_WornPatch", Vector3(0.25, 0.422, -0.35), Vector3(0.72, 0.012, 0.55), _wood_material)
+	_box_on(house, "Interior_TableTop", Vector3(-2.25, 1.02, -1.65), Vector3(1.65, 0.13, 0.88), _wood_material)
+	for leg_x in [-2.92, -1.58]:
+		for leg_z in [-1.98, -1.32]:
+			_box_on(house, "Interior_TableLeg_" + str(leg_x) + "_" + str(leg_z), Vector3(leg_x, 0.70, leg_z), Vector3(0.12, 0.62, 0.12), _wood_dark_material)
+			_add_box_collision(house, "Interior_TableLegCollision_" + str(leg_x) + "_" + str(leg_z), Vector3(leg_x, 0.70, leg_z), Vector3(0.12, 0.62, 0.12))
+	_box_on(house, "Interior_TableDrawer", Vector3(-2.25, 0.87, -1.65), Vector3(0.85, 0.18, 0.72), _wood_dark_material)
+	_box_on(house, "Interior_Cup", Vector3(-2.55, 1.105, -1.55), Vector3(0.13, 0.16, 0.13), _stone_material)
+	_box_on(house, "Interior_AbandonedBook", Vector3(-1.95, 1.105, -1.72), Vector3(0.34, 0.055, 0.25), _wood_dark_material)
+	_box_on(house, "Interior_BedFrame", Vector3(2.05, 0.62, -1.45), Vector3(1.55, 0.38, 2.55), _wood_dark_material)
+	_add_box_collision(house, "Interior_BedCollision", Vector3(2.05, 0.62, -1.45), Vector3(1.55, 0.38, 2.55))
+	_box_on(house, "Interior_Mattress", Vector3(2.05, 0.86, -1.45), Vector3(1.42, 0.16, 2.38), _stone_material)
+	_box_on(house, "Interior_Pillow", Vector3(2.05, 0.98, -2.32), Vector3(0.78, 0.12, 0.48), _wood_material)
+	_box_on(house, "Interior_Cabinet", Vector3(2.92, 1.32, 1.35), Vector3(0.48, 1.85, 1.25), _wood_dark_material)
+	_add_box_collision(house, "Interior_CabinetCollision", Vector3(2.92, 1.32, 1.35), Vector3(0.48, 1.85, 1.25))
+	for shelf_y in [0.72, 1.32, 1.92]:
+		_box_on(house, "Interior_CabinetShelf_" + str(shelf_y), Vector3(2.66, shelf_y, 1.35), Vector3(0.05, 0.055, 1.12), _wood_material)
+	_box_on(house, "Interior_OverturnedChairSeat", Vector3(-2.65, 0.58, 0.55), Vector3(0.72, 0.14, 0.72), _wood_material, Vector3(0.0, 0.0, 18.0))
+	_box_on(house, "Interior_ChairBack", Vector3(-2.9, 0.92, 0.55), Vector3(0.12, 0.78, 0.72), _wood_dark_material, Vector3(0.0, 0.0, -18.0))
+	_box_on(house, "Interior_Crate", Vector3(-1.65, 0.68, 1.45), Vector3(0.72, 0.58, 0.72), _wood_material)
+	_add_box_collision(house, "Interior_CrateCollision", Vector3(-1.65, 0.68, 1.45), Vector3(0.72, 0.58, 0.72))
+	_box_on(house, "Interior_CrateLid", Vector3(-1.65, 0.99, 1.45), Vector3(0.78, 0.08, 0.78), _wood_dark_material)
+	# Scratches and loose boards make the rooms feel abandoned without blocking the entrance.
+	for board_index in range(4):
+		var board_x := -0.95 + float(board_index) * 0.48
+		_box_on(house, "Interior_LooseBoard_" + str(board_index), Vector3(board_x, 0.43, 2.05 - float(board_index) * 0.16), Vector3(0.72, 0.055, 0.13), _wood_material, Vector3(0.0, 0.0, float(board_index % 2) * 7.0))
+	# Exterior debris: split logs, a tipped bucket and weeds near the porch.
+	for log_index in range(3):
+		var log_x := -2.15 + float(log_index) * 0.48
+		_cylinder_on(house, "Porch_Firewood_" + str(log_index), Vector3(log_x, 0.32, 4.95), 0.11, 0.11, 0.72, _wood_dark_material)
+	_box_on(house, "Porch_TippedBucket", Vector3(2.0, 0.30, 4.85), Vector3(0.42, 0.48, 0.42), _stone_material, Vector3(0.0, 0.0, 68.0))
+
+
 
 func _build_farm_yard() -> void:
 	var yard := Node3D.new()
