@@ -51,6 +51,11 @@ func _build_path_network() -> void:
 	_add_path_segment("Path_To_CottagePorch", Vector3(10.5, 0.0, -23.8), Vector3(14.0, 0.0, -20.8), 1.65)
 	_add_path_segment("Path_To_Barn", Vector3(1.8, 0.0, 0.0), Vector3(14.5, 0.0, 2.8), 1.9)
 	_add_path_segment("Path_To_YuziBicycle", Vector3(0.0, 0.0, -26.0), Vector3(0.0, 0.0, -33.0), 1.7)
+	_add_path_segment("Path_To_BusStop", Vector3(1.0, 0.0, 18.0), Vector3(7.7, 0.0, 18.0), 1.6)
+	_add_path_segment("Path_To_WestHouse", Vector3(-2.0, 0.0, -23.0), Vector3(-25.0, 0.0, -25.0), 1.55)
+	_add_path_segment("Path_To_EastHouse", Vector3(2.0, 0.0, -14.0), Vector3(25.0, 0.0, -13.5), 1.65)
+	_add_path_segment("Path_To_SouthHouse", Vector3(-1.0, 0.0, 18.0), Vector3(-24.0, 0.0, 22.0), 1.5)
+	_add_path_segment("Path_To_FarmYard", Vector3(17.0, 0.0, 7.0), Vector3(25.5, 0.0, 14.5), 1.5)
 
 
 func _add_path_segment(path_name: String, start: Vector3, finish: Vector3, width: float) -> void:
@@ -88,8 +93,10 @@ func _build_road_details() -> void:
 	_box("Roadside_Drain_West", Vector3(-3.7, -0.012, -1.0), Vector3(0.34, 0.025, 74.0), _ditch_material)
 	for marker_index in range(7):
 		var z_position := 34.0 - float(marker_index) * 11.0
-		_box("Roadside_Reflector_" + str(marker_index), Vector3(3.15, 0.38, z_position), Vector3(0.12, 0.48, 0.09), _metal_material)
-		_box("Roadside_Reflector_West_" + str(marker_index), Vector3(-3.15, 0.38, z_position - 3.0), Vector3(0.12, 0.48, 0.09), _metal_material)
+		_cylinder("Roadside_ReflectorPost_" + str(marker_index), Vector3(3.15, 0.22, z_position), 0.035, 0.045, 0.54, _wood_dark_material)
+		_cylinder("Roadside_ReflectorPost_West_" + str(marker_index), Vector3(-3.15, 0.22, z_position - 3.0), 0.035, 0.045, 0.54, _wood_dark_material)
+		_box("Roadside_Reflector_" + str(marker_index), Vector3(3.15, 0.42, z_position), Vector3(0.12, 0.17, 0.09), _metal_material)
+		_box("Roadside_Reflector_West_" + str(marker_index), Vector3(-3.15, 0.42, z_position - 3.0), Vector3(0.12, 0.17, 0.09), _metal_material)
 
 
 func _build_bus_stop() -> void:
@@ -117,23 +124,23 @@ func _build_village_well() -> void:
 	well.add_to_group("chapter_one_map_landmark")
 	add_child(well)
 
-	_cylinder_on(well, "Well_DarkWater", Vector3(0.0, 0.48, 0.0), 0.58, 0.68, 0.08, _ditch_material)
+	_cylinder_on(well, "Well_DarkWater", Vector3(0.0, 0.25, 0.0), 0.58, 0.68, 0.08, _ditch_material)
 	for stone_index in range(10):
 		var angle := TAU * float(stone_index) / 10.0
-		var stone_position := Vector3(cos(angle) * 0.68, 0.38, sin(angle) * 0.68)
+		var stone_position := Vector3(cos(angle) * 0.68, 0.22, sin(angle) * 0.68)
 		var stone := _box_on(well, "Well_Stone_" + str(stone_index), stone_position, Vector3(0.48, 0.48, 0.30), _stone_material)
 		stone.rotation.y = angle
 	_cylinder_on(well, "Well_LeftSupport", Vector3(-0.78, 1.35, 0.0), 0.08, 0.08, 1.65, _wood_dark_material)
 	_cylinder_on(well, "Well_RightSupport", Vector3(0.78, 1.35, 0.0), 0.08, 0.08, 1.65, _wood_dark_material)
 	_box_on(well, "Well_Roof", Vector3(0.0, 2.25, 0.0), Vector3(2.0, 0.16, 1.6), _roof_material)
-	_cylinder_on(well, "Well_Winch", Vector3(0.0, 1.55, 0.0), 0.055, 0.055, 1.9, _metal_material)
+	var winch := _cylinder_on(well, "Well_Winch", Vector3(0.0, 1.55, 0.0), 0.055, 0.055, 1.9, _metal_material)
+	winch.rotation_degrees.z = 90.0
 	_add_well_rope(well)
 
 
 func _add_well_rope(parent: Node3D) -> void:
 	var rope_material := _material(Color(0.22, 0.18, 0.12), 1.0)
-	var rope := _cylinder_on(parent, "Well_Rope", Vector3(0.0, 0.95, 0.0), 0.018, 0.018, 1.05, rope_material)
-	rope.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+	_cylinder_on(parent, "Well_Rope", Vector3(0.0, 0.95, 0.0), 0.018, 0.018, 1.05, rope_material)
 
 
 func _build_outskirts_houses() -> void:
