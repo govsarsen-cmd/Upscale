@@ -64,6 +64,9 @@ func reset_progress() -> void:
 	flashlight_on = true
 	collected_items.clear()
 	journal.clear()
+	last_noise_position = Vector3.ZERO
+	last_noise_strength = 0.0
+	last_noise_source = ""
 	saved_player_position = Vector3.ZERO
 	save_game(false)
 	_emit_state()
