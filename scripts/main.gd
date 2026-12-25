@@ -538,6 +538,17 @@ func _run_headless_smoke_test() -> void:
 			push_error("An explorable village house is missing interior props: " + str(interior_check["house"]))
 			get_tree().quit(1)
 			return
+	for note_check in [
+		{"house": "West_AbandonedHouse", "note": "read_house_diary_west"},
+		{"house": "East_AbandonedHouse", "note": "read_house_warning_east"},
+		{"house": "South_AbandonedHouse", "note": "read_house_letter_south"}
+	]:
+		var note_house: Node3D = village_expansion.get_node_or_null(str(note_check["house"])) as Node3D
+		var note_item: Node = note_house.get_node_or_null(str(note_check["note"])) if note_house != null else null
+		if note_item == null or not note_item.has_method("interact") or str(note_item.get("action_id")) != "read_house_note":
+			push_error("A village house lore note is missing its interaction: " + str(note_check["note"]))
+			get_tree().quit(1)
+			return
 	for route_name in ["Path_To_GrandpaHouse", "Path_To_OldYard", "Path_To_BatteryCache", "Path_To_AbandonedWell", "Path_To_EmptyCottage", "Path_To_CottagePorch", "Path_To_Barn", "Path_To_BarnFront", "Path_BarnLane", "Path_To_YuziBicycle", "Path_To_BusStop", "Path_To_WestHouse", "Path_To_EastHouse", "Path_To_SouthHouse", "Path_To_FarmYard"]:
 		if village_expansion.get_node_or_null(route_name) == null:
 			push_error("The first-chapter footpath is missing: " + route_name)
