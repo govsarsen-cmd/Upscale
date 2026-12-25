@@ -44,6 +44,7 @@ func _ready() -> void:
 	interaction_ray = RayCast3D.new()
 	interaction_ray.target_position = Vector3(0, 0, -3.2)
 	interaction_ray.collision_mask = 1
+	interaction_ray.collide_with_areas = true
 	interaction_ray.enabled = true
 	camera.add_child(interaction_ray)
 
