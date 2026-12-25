@@ -262,7 +262,7 @@ func _build_model() -> void:
 	_add_ellipsoid_to(_left_arm, "Left elbow", Vector3(-0.06, -0.77, -0.01), Vector3(0.09, 0.12, 0.1), skin_shadow)
 	_add_capsule_to(_left_arm, "Left forearm", Vector3(-0.08, -1.03, -0.015), 0.065, 0.66, skin_light)
 	_add_ellipsoid_to(_left_arm, "Left wrist", Vector3(-0.08, -1.36, -0.02), Vector3(0.07, 0.1, 0.075), skin)
-	_add_hand(_left_arm, Vector3(-0.08, -1.49, -0.04), skin, claw, -1.0)
+	_add_hand(_left_arm, Vector3(-0.08, -1.49, -0.04), skin, skin_light, claw, -1.0)
 
 	_right_arm = Node3D.new()
 	_right_arm.name = "RightLongArm"
@@ -272,7 +272,7 @@ func _build_model() -> void:
 	_add_ellipsoid_to(_right_arm, "Right elbow", Vector3(0.05, -0.82, 0.01), Vector3(0.09, 0.12, 0.1), skin_shadow)
 	_add_capsule_to(_right_arm, "Right forearm", Vector3(0.07, -1.1, 0), 0.062, 0.72, skin_light)
 	_add_ellipsoid_to(_right_arm, "Right wrist", Vector3(0.07, -1.45, -0.02), Vector3(0.07, 0.1, 0.075), skin)
-	_add_hand(_right_arm, Vector3(0.07, -1.58, -0.045), skin, claw, 1.0)
+	_add_hand(_right_arm, Vector3(0.07, -1.58, -0.045), skin, skin_light, claw, 1.0)
 
 	# Hinged legs: the hip pivots allow a visible asymmetrical stalking gait.
 	_left_leg = Node3D.new()
@@ -291,7 +291,7 @@ func _build_model() -> void:
 	_add_capsule_to(_right_leg, "Right shin", Vector3(0.0, -0.52, -0.015), 0.062, 0.52, skin_shadow)
 	_add_ellipsoid_to(_right_leg, "Right bare foot", Vector3(0.0, -0.75, -0.095), Vector3(0.11, 0.075, 0.22), claw)
 
-func _add_hand(parent: Node3D, palm_position: Vector3, skin: Material, claw: Material, direction: float) -> void:
+func _add_hand(parent: Node3D, palm_position: Vector3, skin: Material, skin_light: Material, claw: Material, direction: float) -> void:
 	_add_ellipsoid_to(parent, "Knuckled palm", palm_position, Vector3(0.105, 0.15, 0.07), skin)
 	for finger in range(4):
 		var offset_x := (float(finger) - 1.5) * 0.052
