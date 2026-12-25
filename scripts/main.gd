@@ -30,8 +30,10 @@ var scare_flash_tween: Tween
 
 func _process(delta: float) -> void:
 	if sound_director != null:
-		var focus: Node3D = player as Node3D if player is Node3D else null
-		sound_director.call("tick_ambience", delta, focus, running and not get_tree().paused)
+		if player is Node3D:
+			sound_director.call("tick_ambience", delta, player, running and not get_tree().paused)
+		else:
+			sound_director.call("tick_ambience", delta, null, false)
 	if noise_bar == null or noise_label == null:
 		return
 	if not running or player == null or not is_instance_valid(player):
