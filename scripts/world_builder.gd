@@ -76,44 +76,44 @@ func _add_environment(chapter_number: int) -> void:
 	sky.sky_material = sky_material
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
-	environment.background_energy_multiplier = 0.58
+	environment.background_energy_multiplier = 0.72
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.19, 0.24, 0.37) if chapter_number == 1 else Color(0.24, 0.29, 0.34)
-	environment.ambient_light_energy = 0.22 if chapter_number == 1 else (0.28 if chapter_number == 2 else 0.20)
-	environment.ambient_light_sky_contribution = 0.42
+	environment.ambient_light_color = Color(0.28, 0.34, 0.49) if chapter_number == 1 else (Color(0.32, 0.36, 0.40) if chapter_number == 2 else Color(0.29, 0.34, 0.37))
+	environment.ambient_light_energy = 0.38 if chapter_number == 1 else (0.42 if chapter_number == 2 else 0.34)
+	environment.ambient_light_sky_contribution = 0.58
 
 	# Filmic contrast and controlled highlights preserve detail in flashlight beams.
 	environment.tonemap_mode = Environment.TONE_MAPPER_AGX
 	environment.tonemap_agx_contrast = 1.12
 	environment.tonemap_agx_white = 15.0
 	environment.adjustment_enabled = true
-	environment.adjustment_brightness = 0.94 if chapter_number == 1 else (0.98 if chapter_number == 2 else 0.92)
-	environment.adjustment_contrast = 1.20 if chapter_number == 1 else 1.13
+	environment.adjustment_brightness = 1.08 if chapter_number == 1 else (1.10 if chapter_number == 2 else 1.04)
+	environment.adjustment_contrast = 1.10 if chapter_number == 1 else 1.08
 	environment.adjustment_saturation = 0.70 if chapter_number == 1 else (0.76 if chapter_number == 2 else 0.58)
 
 	# Forward+ screen-space effects: restrained SSAO and a small amount of indirect bounce.
 	environment.ssao_enabled = true
-	environment.ssao_radius = 1.35
-	environment.ssao_intensity = 1.45
+	environment.ssao_radius = 1.05
+	environment.ssao_intensity = 1.05
 	environment.ssao_power = 1.32
-	environment.ssao_detail = 0.38
+	environment.ssao_detail = 0.22
 	environment.ssao_sharpness = 0.88
-	environment.ssil_enabled = true
-	environment.ssil_radius = 2.6
-	environment.ssil_intensity = 0.32
+	environment.ssil_enabled = false
+	environment.ssil_radius = 1.8
+	environment.ssil_intensity = 0.18
 	environment.ssil_sharpness = 0.92
 
 	# Reflections are restricted to the wet village road and hospital floor scenes.
-	environment.ssr_enabled = chapter_number == 1 or chapter_number == 3
-	environment.ssr_max_steps = 32
+	environment.ssr_enabled = chapter_number == 3
+	environment.ssr_max_steps = 20
 	environment.ssr_fade_in = 0.12
 	environment.ssr_fade_out = 2.5
 	environment.ssr_depth_tolerance = 0.22
 
 	# Glow makes practical lamps and the flashlight bloom softly, not as neon blobs.
 	environment.glow_enabled = true
-	environment.glow_intensity = 0.42
-	environment.glow_strength = 0.78
+	environment.glow_intensity = 0.30
+	environment.glow_strength = 0.62
 	environment.glow_bloom = 0.055
 	environment.glow_hdr_threshold = 1.22
 	environment.glow_hdr_scale = 1.35
@@ -123,17 +123,17 @@ func _add_environment(chapter_number: int) -> void:
 	environment.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	environment.fog_light_color = Color(0.09, 0.12, 0.20) if chapter_number == 1 else (Color(0.12, 0.14, 0.16) if chapter_number == 2 else Color(0.10, 0.14, 0.15))
 	environment.fog_light_energy = 0.72
-	environment.fog_density = 0.010 if chapter_number == 1 else 0.008
+	environment.fog_density = 0.007 if chapter_number == 1 else 0.006
 	environment.fog_sky_affect = 0.32
 	environment.fog_height = 0.0
 	environment.fog_height_density = 0.018
 	environment.volumetric_fog_enabled = true
-	environment.volumetric_fog_density = 0.0065 if chapter_number == 1 else (0.0045 if chapter_number == 2 else 0.0055)
+	environment.volumetric_fog_density = 0.0045 if chapter_number == 1 else (0.0035 if chapter_number == 2 else 0.0040)
 	environment.volumetric_fog_albedo = Color(0.40, 0.47, 0.63) if chapter_number == 1 else Color(0.47, 0.53, 0.54)
 	environment.volumetric_fog_emission = Color(0.018, 0.022, 0.038)
 	environment.volumetric_fog_emission_energy = 0.28
 	environment.volumetric_fog_anisotropy = 0.32
-	environment.volumetric_fog_length = 48.0 if chapter_number == 1 else 36.0
+	environment.volumetric_fog_length = 36.0 if chapter_number == 1 else 30.0
 	environment.volumetric_fog_detail_spread = 2.4
 	environment.volumetric_fog_gi_inject = 0.0
 	environment.volumetric_fog_temporal_reprojection_enabled = true
@@ -146,7 +146,7 @@ func _add_environment(chapter_number: int) -> void:
 	moon.name = "ColdMoonlight"
 	moon.rotation_degrees = Vector3(-38, -32, 0)
 	moon.light_color = Color(0.46, 0.56, 0.82)
-	moon.light_energy = 0.48 if chapter_number == 1 else (0.40 if chapter_number == 2 else 0.28)
+	moon.light_energy = 0.68 if chapter_number == 1 else (0.60 if chapter_number == 2 else 0.50)
 	moon.light_angular_distance = 0.32
 	moon.light_volumetric_fog_energy = 0.72
 	moon.shadow_enabled = true
@@ -156,7 +156,7 @@ func _add_environment(chapter_number: int) -> void:
 	moon.shadow_blur = 1.35
 	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	moon.directional_shadow_blend_splits = true
-	moon.directional_shadow_max_distance = 46.0
+	moon.directional_shadow_max_distance = 32.0
 	moon.directional_shadow_split_1 = 0.18
 	moon.directional_shadow_split_2 = 0.56
 	moon.directional_shadow_split_3 = 0.48
@@ -167,7 +167,7 @@ func _add_environment(chapter_number: int) -> void:
 	fill.name = "ColdSkyFill"
 	fill.rotation_degrees = Vector3(-18, 148, 0)
 	fill.light_color = Color(0.18, 0.25, 0.42)
-	fill.light_energy = 0.075 if chapter_number == 1 else 0.10
+	fill.light_energy = 0.14 if chapter_number == 1 else 0.16
 	fill.shadow_enabled = false
 	fill.light_volumetric_fog_energy = 0.18
 	add_child(fill)
