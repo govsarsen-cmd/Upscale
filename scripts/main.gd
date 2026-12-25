@@ -485,6 +485,24 @@ func _smoke_enter_trigger(trigger_id: String) -> void:
 func _run_headless_smoke_test() -> void:
 	_start_chapter_one()
 	await get_tree().process_frame
+	var graphics_environment_node := world.get_node_or_null("CinematicWorldEnvironment") as WorldEnvironment
+	if graphics_environment_node == null or graphics_environment_node.environment == null:
+		push_error("Forward+ WorldEnvironment was not created.")
+		get_tree().quit(1)
+		return
+	var graphics_environment := graphics_environment_node.environment
+	if graphics_environment.background_mode != Environment.BG_SKY or not graphics_environment.ssao_enabled or not graphics_environment.ssil_enabled or not graphics_environment.glow_enabled or not graphics_environment.volumetric_fog_enabled or not graphics_environment.ssr_enabled:
+		push_error("The village Forward+ environment is missing its sky or screen-space effects.")
+		get_tree().quit(1)
+		return
+	if get_tree().get_nodes_in_group("localized_fog").size() < 3:
+		push_error("The village does not have its localized volumetric fog banks.")
+		get_tree().quit(1)
+		return
+	if world.get_node_or_null("Stopped classroom clock") != null or world.get_node_or_null("Nurse station monitor") != null:
+		push_error("Chapter-one environment unexpectedly contains another chapter's props.")
+		get_tree().quit(1)
+		return
 	if sound_director == null or not sound_director.has_method("play_stepan_screamer") or not sound_director.has_method("play_fiona_screamer") or not sound_director.has_method("play_rustle"):
 		push_error("The procedural horror sound director or its main sound events are missing.")
 		get_tree().quit(1)
