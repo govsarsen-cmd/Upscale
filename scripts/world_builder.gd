@@ -237,7 +237,9 @@ func _build_village() -> void:
 	_add_dead_grass_and_rubble()
 	_add_power_poles_and_wires()
 	_add_puddles()
-
+	_add_ground_fog(Vector3(0, 0.55, 9), Vector3(9.0, 1.5, 5.2), Color(0.42, 0.50, 0.67), 0.10)
+	_add_ground_fog(Vector3(3.0, 0.5, -8), Vector3(8.0, 1.3, 4.8), Color(0.36, 0.45, 0.62), 0.085)
+	_add_ground_fog(Vector3(-1.5, 0.55, -26), Vector3(10.0, 1.8, 5.6), Color(0.34, 0.42, 0.61), 0.095)
 
 	_add_interactable("inspect_sign", "Прочитать указатель «Тешевле»", Vector3(0, 0, 20), Color(0.55, 0.42, 0.2))
 	_add_quest_trigger("enter_grandpa_house", Vector3(-8, 0, -9.2), Vector3(2.4, 2.4, 1.6), "Ты вошёл в дом деда. Внутри пахнет сыростью и старой бумагой.")
@@ -293,6 +295,7 @@ func _build_school() -> void:
 	_add_ceiling_fixture(Vector3(0, 6.1, -15), Color(0.78, 0.82, 0.68), 1.15, 11.0)
 	_add_ceiling_fixture(Vector3(-7, 5.95, -22), Color(0.58, 0.68, 0.82), 0.62, 8.0)
 	_add_ceiling_fixture(Vector3(7, 5.95, -9), Color(0.73, 0.78, 0.67), 0.48, 7.0)
+	_add_ground_fog(Vector3(0, 1.5, -15), Vector3(8.0, 3.2, 5.5), Color(0.48, 0.56, 0.60), 0.055)
 
 	_add_interactable("find_school_key", "Поднять ключ со стола", Vector3(5, 0, -12.0), Color(0.72, 0.62, 0.3))
 	_add_interactable("hide_from_stepan", "Спрятаться в шкафу", Vector3(-6.5, 0, -18), Color(0.25, 0.48, 0.45))
@@ -325,6 +328,8 @@ func _build_hospital() -> void:
 	_add_static_box("Archive desk", Vector3(3.6, 0.65, -25), Vector3(2.5, 1.2, 1.3), Color(0.24, 0.18, 0.13))
 	for z in [8.0, -2.0, -12.0, -22.0]:
 		_add_ceiling_fixture(Vector3(0, 4.85, z), Color(0.66, 0.82, 0.76), 0.56, 8.5)
+	_add_ground_fog(Vector3(0, 1.35, -4), Vector3(8.2, 2.8, 5.0), Color(0.42, 0.56, 0.52), 0.07)
+	_add_ground_fog(Vector3(0, 1.25, -19), Vector3(8.0, 2.5, 5.0), Color(0.38, 0.51, 0.48), 0.065)
 
 	_add_quest_trigger("leave_ward", Vector3(3.2, 0, 10), Vector3(3.0, 2.8, 3.0), "Ты вышел из палаты. В коридоре мигает аварийная лампа.")
 	_add_quest_trigger("follow_grandpa_phantom", Vector3(0, 0, -2), Vector3(4.2, 2.8, 4.2), "Фантом деда растворяется, оставляя после себя холодный след.")
@@ -646,6 +651,21 @@ func _add_tree(position: Vector3) -> void:
 		var crown_size := Vector3(1.0, 1.1, 1.0) * (1.0 if crown_index == 0 else 0.78)
 		var crown_mesh := _add_ellipsoid_to(self, "Broken canopy mass", position + offset, crown_size, crown_material)
 		crown_mesh.rotation.y = float(crown_index) * 0.6
+
+func _add_ground_fog(position: Vector3, size: Vector3, tint: Color, density: float) -> void:
+	var fog_volume := FogVolume.new()
+	fog_volume.name = "Localized ground mist"
+	fog_volume.position = position
+	fog_volume.shape = RenderingServer.FOG_VOLUME_SHAPE_ELLIPSOID
+	fog_volume.size = size
+	var fog_material := FogMaterial.new()
+	fog_material.albedo = tint
+	fog_material.density = density
+	fog_material.height_falloff = 1.65
+	fog_material.edge_fade = 0.92
+	fog_volume.material = fog_material
+	fog_volume.add_to_group("localized_fog")
+	add_child(fog_volume)
 
 func _add_point_light(position: Vector3, color: Color, energy: float, radius: float) -> void:
 	var light := OmniLight3D.new()
