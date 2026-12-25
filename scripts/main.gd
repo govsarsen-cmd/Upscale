@@ -398,6 +398,29 @@ func _run_headless_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 
+	if stepan.find_child("Left empty eye socket", true, false) == null:
+		push_error("Stepan is missing the empty eye sockets from the new model.")
+		get_tree().quit(1)
+		return
+	if stepan.find_child("RightLongArm", true, false) == null:
+		push_error("Stepan is missing the elongated arm model.")
+		get_tree().quit(1)
+		return
+	if stepan.find_child("Torn football jersey", true, false) == null:
+		push_error("Stepan is missing his torn football jersey.")
+		get_tree().quit(1)
+		return
+
+	var bicycle = world.get_node_or_null("YuziBicycle")
+	if bicycle == null or bicycle.find_child("Yuzi face", true, false) == null:
+		push_error("Yuzi and the Yashcher bicycle model were not assembled.")
+		get_tree().quit(1)
+		return
+	if bicycle.find_child("Yashcher plate", true, false) == null:
+		push_error("The Yashcher bicycle plate is missing.")
+		get_tree().quit(1)
+		return
+
 	world.get_node("search_old_yard").interact(player)
 	if GameState.current_objective_id() != "meet_yuzi":
 		push_error("Chapter one objective chain did not reach the rescue.")
