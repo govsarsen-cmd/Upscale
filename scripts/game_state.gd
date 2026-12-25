@@ -5,6 +5,7 @@ signal battery_updated(value: float, enabled: bool)
 signal message_updated(text: String)
 signal hint_updated(text: String)
 signal chapter_finished(chapter_number: int)
+signal noise_emitted(position: Vector3, strength: float, source: String)
 
 const SAVE_PATH := "user://teshevle_save.json"
 
@@ -47,6 +48,9 @@ var flashlight_on: bool = true
 var collected_items: Array = []
 var journal: Array = []
 var saved_player_position: Vector3 = Vector3.ZERO
+var last_noise_position: Vector3 = Vector3.ZERO
+var last_noise_strength: float = 0.0
+var last_noise_source: String = ""
 var _hint := ""
 var _battery_timer := 0.0
 
@@ -104,6 +108,12 @@ func complete_action(action_id: String) -> bool:
 		show_message("Цель выполнена.")
 		objective_updated.emit(current_objective_text())
 	return true
+
+func emit_noise(source_position: Vector3, strength: float, source: String) -> void:
+	last_noise_position = source_position
+	last_noise_strength = clampf(strength, 0.0, 1.0)
+	last_noise_source = source
+	noise_emitted.emit(last_noise_position, last_noise_strength, last_noise_source)
 
 func collect_battery(item_id: String, amount: float = 30.0) -> void:
 	if collected_items.has(item_id):
