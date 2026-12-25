@@ -20,7 +20,7 @@ func _physics_process(delta: float) -> void:
 	if GameState.chapter != 2 or GameState.objective_index < 2:
 		return
 	if target == null:
-		target = get_tree().get_first_node_in_group("player")
+		target = get_tree().get_first_node_in_group("player") as Node3D
 	if target == null:
 		return
 	var distance := global_position.distance_to(target.global_position)
