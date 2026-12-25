@@ -7,10 +7,14 @@ var move_speed := 4.7
 var target: Node3D
 var _search_timer := 0.0
 var _home_position := Vector3.ZERO
+var _last_heard_position := Vector3.ZERO
 
 func _ready() -> void:
 	add_to_group("stepan")
 	_home_position = global_position
+	_last_heard_position = global_position
+	if not GameState.noise_emitted.is_connected(_on_noise_heard):
+		GameState.noise_emitted.connect(_on_noise_heard)
 	var body_shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.38
@@ -32,34 +36,29 @@ func _physics_process(delta: float) -> void:
 	if target == null:
 		return
 
-	var distance := global_position.distance_to(target.global_position)
-	var heard := distance <= hear_radius and float(target.get("noise_level")) >= 0.18
-	if heard:
-		_search_timer = 4.0
-	elif _search_timer > 0.0:
-		_search_timer -= delta
-
 	if _search_timer > 0.0:
-		var direction := target.global_position - global_position
-		direction.y = 0.0
-		if direction.length() > 0.1:
-			direction = direction.normalized()
+		var to_sound := _last_heard_position - global_position
+		to_sound.y = 0.0
+		if to_sound.length() > 1.15:
+			var direction := to_sound.normalized()
 			velocity.x = direction.x * move_speed
 			velocity.z = direction.z * move_speed
 			rotation.y = atan2(direction.x, direction.z)
 		else:
-			velocity.x = move_toward(velocity.x, 0.0, move_speed)
-			velocity.z = move_toward(velocity.z, 0.0, move_speed)
+			velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 2.0)
+			velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 2.0)
+			_search_timer -= delta
 	else:
 		var home_direction := _home_position - global_position
 		home_direction.y = 0.0
 		if home_direction.length() > 2.5:
 			home_direction = home_direction.normalized()
-			velocity.x = home_direction.x * 1.2
-			velocity.z = home_direction.z * 1.2
+			velocity.x = home_direction.x * 1.15
+			velocity.z = home_direction.z * 1.15
+			rotation.y = atan2(home_direction.x, home_direction.z)
 		else:
-			velocity.x = move_toward(velocity.x, 0.0, 1.5)
-			velocity.z = move_toward(velocity.z, 0.0, 1.5)
+			velocity.x = move_toward(velocity.x, 0.0, move_speed * delta)
+			velocity.z = move_toward(velocity.z, 0.0, move_speed * delta)
 
 	if not is_on_floor():
 		velocity.y -= 9.8 * delta
@@ -67,9 +66,19 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	move_and_slide()
 
-	if distance < 1.45 and _search_timer > 0.0:
+	if not bool(target.get("is_hidden")) and global_position.distance_to(target.global_position) < 1.4 and _search_timer > 0.0:
 		_search_timer = 0.0
 		target.call("on_caught")
+
+func _on_noise_heard(sound_position: Vector3, strength: float, _source: String) -> void:
+	if not active or strength < 0.12:
+		return
+	var distance := global_position.distance_to(sound_position)
+	var hearing_distance := hear_radius * clampf(strength, 0.18, 1.0)
+	if distance > hearing_distance:
+		return
+	_last_heard_position = sound_position
+	_search_timer = 5.5 if strength >= 0.75 else 3.8
 
 func _build_model() -> void:
 	var skin := _material(Color(0.48, 0.43, 0.39))
