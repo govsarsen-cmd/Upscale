@@ -26,6 +26,8 @@ var _target_camera_height := 1.58
 var gravity := 9.8
 var _body_capsule: CapsuleShape3D
 var _body_collision: CollisionShape3D
+var _hide_objective_elapsed := 0.0
+var _hide_objective_completed := false
 
 func _ready() -> void:
 	add_to_group("player")
@@ -96,6 +98,12 @@ func _process(delta: float) -> void:
 
 	if is_hidden:
 		GameState.set_hint("E — Выйти из укрытия")
+		if GameState.chapter == 2 and GameState.current_objective_id() == "hide_from_stepan" and not _hide_objective_completed:
+			_hide_objective_elapsed += delta
+			if _hide_objective_elapsed >= 3.0:
+				_hide_objective_completed = true
+				GameState.complete_action("hide_from_stepan")
+				GameState.show_message("Ты переждал Степана. Теперь можно выбираться.")
 		return
 	interaction_ray.force_raycast_update()
 	if interaction_ray.is_colliding():
@@ -233,12 +241,23 @@ func enter_hiding() -> void:
 	is_hidden = true
 	velocity = Vector3.ZERO
 	noise_level = 0.0
+	_noise_boost = 0.0
+	_noise_boost_timer = 0.0
+	_noise_tick = 0.0
 	movement_state = "СКРЫТ"
+	if GameState.chapter == 2 and GameState.current_objective_id() == "hide_from_stepan":
+		_hide_objective_elapsed = 0.0
+		_hide_objective_completed = false
 	GameState.show_message("Ты затаился. Не двигайся и не издавай звуков.")
 	GameState.set_hint("E — Выйти из укрытия")
 
 func leave_hiding() -> void:
+	if GameState.chapter == 2 and GameState.current_objective_id() == "hide_from_stepan" and not _hide_objective_completed:
+		GameState.show_message("Ты вышел слишком рано. Нужно переждать Степана в укрытии.")
 	is_hidden = false
+	_hide_objective_elapsed = 0.0
+	noise_level = 0.0
+	movement_state = "ТИХО"
 	GameState.show_message("Ты покинул укрытие.")
 	GameState.set_hint("")
 
