@@ -30,15 +30,25 @@ func interact(actor: Node = null) -> void:
 	match action_id:
 		"inspect_sign":
 			GameState.collect_note("Указатель Тешевле", "На обратной стороне краской написано: «Не кричи. Здесь звук идёт дальше дороги».")
-		"enter_grandpa_house":
-			GameState.collect_note("Фотография деда", "На снимке дед стоит у дома в Тешевле. На обороте дата и короткая надпись: «Я обещал вернуться».")
 		"read_grandpa_note":
 			GameState.collect_note("Записка деда", "Не верь тишине. В Тешевле тебя услышат раньше, чем увидят. Если услышишь три удара — не отвечай.")
-		"search_old_yard":
-			GameState.collect_note("Следы во дворе", "Следы босых ног обрываются у забора. Рядом валяется раздавленная жестяная банка.")
 		"find_school_key":
 			GameState.collect_note("Ключ от школы", "На старом ключе нацарапано: «Не выходи через главный вход».")
+			GameState.complete_action(action_id)
+			queue_free()
+			return
 		"find_pig_record":
 			GameState.collect_note("Медицинская запись", "В журнале повторяется одно слово: ТЕШЕВЛЕ.")
+		"open_archive":
+			_open_archive_door()
+			GameState.collect_note("Архив Тешевле", "В папке указано, что Влад числился пациентом этой больницы задолго до приезда в деревню.")
+			GameState.show_message("Тяжёлая дверь архива медленно открывается.")
+		GameState.complete_action(action_id)
 
-	GameState.complete_action(action_id)
+func _open_archive_door() -> void:
+	var pivot := get_node_or_null("PropVisuals/ArchiveDoorPivot") as Node3D
+	if pivot == null:
+		return
+	var door_tween := create_tween()
+	door_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	door_tween.tween_property(pivot, "rotation", Vector3(0, -PI * 0.48, 0), 1.1)
