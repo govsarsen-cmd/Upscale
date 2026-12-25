@@ -502,20 +502,19 @@ func _add_weathered_house_details() -> void:
 	window_glow.emission_energy_multiplier = 0.55
 
 	# Boarded windows and irregular planks on grandfather's house.
-	for side in [-1.0, 1.0]:
-		var window_x: float = -8.0 + float(side) * 3.1
-		_add_box_mesh(self, "Grandpa window dark glass", Vector3(window_x, 2.85, -7.82), Vector3(1.05, 1.0, 0.06), glass)
-		_add_box_mesh(self, "Grandpa window frame top", Vector3(window_x, 3.4, -7.75), Vector3(1.28, 0.09, 0.1), wood_dark)
-		_add_box_mesh(self, "Grandpa window frame bottom", Vector3(window_x, 2.3, -7.75), Vector3(1.28, 0.09, 0.1), wood_dark)
-		_add_box_mesh(self, "Grandpa window frame left", Vector3(window_x - 0.59, 2.85, -7.75), Vector3(0.09, 1.18, 0.1), wood_dark)
-		_add_box_mesh(self, "Grandpa window frame right", Vector3(window_x + 0.59, 2.85, -7.75), Vector3(0.09, 1.18, 0.1), wood_dark)
-		_add_box_mesh(self, "Window cross", Vector3(window_x, 2.85, -7.68), Vector3(0.045, 1.0, 0.045), wood_mid)
-		_add_box_mesh(self, "Window shutter", Vector3(window_x - side * 0.78, 2.85, -7.73), Vector3(0.32, 1.12, 0.13), wood_mid)
+	# Explicit calls keep this section simple to parse in every Godot 4.x editor.
+	_add_weathered_window(-1.0, wood_dark, wood_mid, glass)
+	_add_weathered_window(1.0, wood_dark, wood_mid, glass)
 
-	for plank_index in range(9):
-		var plank_y := 0.55 + float(plank_index) * 0.46
-		var plank_x := -8.0 + sin(float(plank_index) * 1.9) * 0.06
-		_add_box_mesh(self, "Warped exterior board " + str(plank_index), Vector3(plank_x, plank_y, -7.79), Vector3(0.07, 0.39, 0.035), wood_mid)
+	_add_weathered_plank(0, wood_mid)
+	_add_weathered_plank(1, wood_mid)
+	_add_weathered_plank(2, wood_mid)
+	_add_weathered_plank(3, wood_mid)
+	_add_weathered_plank(4, wood_mid)
+	_add_weathered_plank(5, wood_mid)
+	_add_weathered_plank(6, wood_mid)
+	_add_weathered_plank(7, wood_mid)
+	_add_weathered_plank(8, wood_mid)
 
 	# Broken boards, loose tiles and a door that looks swollen from rain.
 	_add_box_mesh(self, "Grandfather door panel", Vector3(-8, 1.35, -7.68), Vector3(1.45, 2.5, 0.09), wood_dark)
@@ -530,6 +529,22 @@ func _add_weathered_house_details() -> void:
 	# A rusty warning sign hangs crookedly beside the lane.
 	_add_rod(self, Vector3(2.5, 3.2, 9.0), Vector3(2.5, 2.4, 9.0), 0.045, wood_dark)
 	_add_box_mesh(self, "Crooked warning plank", Vector3(2.55, 2.65, 8.95), Vector3(1.4, 0.42, 0.11), wood_mid)
+
+
+func _add_weathered_window(side: float, wood_dark: Material, wood_mid: Material, glass: Material) -> void:
+	var window_x: float = -8.0 + side * 3.1
+	_add_box_mesh(self, "Grandpa window dark glass", Vector3(window_x, 2.85, -7.82), Vector3(1.05, 1.0, 0.06), glass)
+	_add_box_mesh(self, "Grandpa window frame top", Vector3(window_x, 3.4, -7.75), Vector3(1.28, 0.09, 0.1), wood_dark)
+	_add_box_mesh(self, "Grandpa window frame bottom", Vector3(window_x, 2.3, -7.75), Vector3(1.28, 0.09, 0.1), wood_dark)
+	_add_box_mesh(self, "Grandpa window frame left", Vector3(window_x - 0.59, 2.85, -7.75), Vector3(0.09, 1.18, 0.1), wood_dark)
+	_add_box_mesh(self, "Grandpa window frame right", Vector3(window_x + 0.59, 2.85, -7.75), Vector3(0.09, 1.18, 0.1), wood_dark)
+	_add_box_mesh(self, "Window cross", Vector3(window_x, 2.85, -7.68), Vector3(0.045, 1.0, 0.045), wood_mid)
+	_add_box_mesh(self, "Window shutter", Vector3(window_x - side * 0.78, 2.85, -7.73), Vector3(0.32, 1.12, 0.13), wood_mid)
+
+func _add_weathered_plank(plank_index: int, wood_mid: Material) -> void:
+	var plank_y: float = 0.55 + float(plank_index) * 0.46
+	var plank_x: float = -8.0 + sin(float(plank_index) * 1.9) * 0.06
+	_add_box_mesh(self, "Warped exterior board " + str(plank_index), Vector3(plank_x, plank_y, -7.79), Vector3(0.07, 0.39, 0.035), wood_mid)
 
 func _add_village_lamps() -> void:
 	var iron := _material(Color(0.035, 0.043, 0.055), 0.58, 0.65)
