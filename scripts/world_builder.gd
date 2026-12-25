@@ -408,17 +408,18 @@ func _add_building(label: String, position: Vector3, size: Vector3, color: Color
 
 func _add_gabled_roof(label: String, origin: Vector3, footprint: Vector2, wall_top: float, roof_color: Color, parent: Node3D = null) -> void:
 	var roof_parent: Node3D = parent if parent != null else self
+	var roof_origin: Vector3 = Vector3.ZERO if parent != null else origin
 	var roof_material := _material(roof_color, 0.92)
 	var half_width: float = footprint.x * 0.27
 	var roof_length: float = footprint.y + 0.8
 	var roof_y: float = wall_top + 0.55
-	var left := _add_building_piece(roof_parent, label + " Roof Left", Vector3(0.0, roof_y, 0.0), Vector3(footprint.x * 0.62, 0.28, roof_length), roof_material, false)
-	left.position.x = -half_width
+	var left := _add_building_piece(roof_parent, label + " Roof Left", roof_origin + Vector3(0.0, roof_y, 0.0), Vector3(footprint.x * 0.62, 0.28, roof_length), roof_material, false)
+	left.position.x -= half_width
 	left.rotation.z = deg_to_rad(29.0)
-	var right := _add_building_piece(roof_parent, label + " Roof Right", Vector3(0.0, roof_y, 0.0), Vector3(footprint.x * 0.62, 0.28, roof_length), roof_material, false)
-	right.position.x = half_width
+	var right := _add_building_piece(roof_parent, label + " Roof Right", roof_origin + Vector3(0.0, roof_y, 0.0), Vector3(footprint.x * 0.62, 0.28, roof_length), roof_material, false)
+	right.position.x += half_width
 	right.rotation.z = deg_to_rad(-29.0)
-	_add_building_piece(roof_parent, label + " Roof Ridge", Vector3(0.0, wall_top + 1.62, 0.0), Vector3(0.22, 0.22, roof_length + 0.12), _material(Color(0.055, 0.043, 0.038), 0.98), false)
+	_add_building_piece(roof_parent, label + " Roof Ridge", roof_origin + Vector3(0.0, wall_top + 1.62, 0.0), Vector3(0.22, 0.22, roof_length + 0.12), _material(Color(0.055, 0.043, 0.038), 0.98), false)
 
 
 func _add_building_piece(parent: Node3D, label: String, local_position: Vector3, size: Vector3, material: Material, solid: bool) -> MeshInstance3D:
