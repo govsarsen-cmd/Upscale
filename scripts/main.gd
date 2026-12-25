@@ -628,10 +628,14 @@ func _run_headless_smoke_test() -> void:
 		push_error("Chapter one objective chain did not reach the bicycle rescue trigger.")
 		get_tree().quit(1)
 		return
+	await _smoke_enter_trigger("meet_yuzi")
+	await get_tree().create_timer(6.5).timeout
+	if GameState.chapter != 2 or world == null or player == null:
+		push_error("Entering the Yuzi rescue zone did not transition into chapter two.")
+		get_tree().quit(1)
+		return
 
 	# Validate chapter two, including its timed hiding objective and Fiona activation.
-	GameState.begin_chapter(2)
-	_build_chapter()
 	await get_tree().process_frame
 	for action_id in ["find_school_key", "hide_from_stepan", "escape_school"]:
 		if world.get_node_or_null(action_id) == null:
