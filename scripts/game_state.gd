@@ -189,11 +189,14 @@ func load_game() -> bool:
 		return false
 
 	chapter = clampi(int(parsed.get("chapter", 1)), 1, 3)
-	objective_index = maxi(0, int(parsed.get("objective_index", 0)))
+	var objectives: Array = CHAPTERS.get(chapter, {}).get("objectives", [])
+	objective_index = clampi(int(parsed.get("objective_index", 0)), 0, objectives.size())
 	battery = clampf(float(parsed.get("battery", 100.0)), 0.0, 100.0)
 	flashlight_on = bool(parsed.get("flashlight_on", true)) and battery > 0.0
-	collected_items = parsed.get("collected_items", [])
-	journal = parsed.get("journal", [])
+	var saved_items = parsed.get("collected_items", [])
+	collected_items = saved_items if saved_items is Array else []
+	var saved_journal = parsed.get("journal", [])
+	journal = saved_journal if saved_journal is Array else []
 	var position_data = parsed.get("player_position", [])
 	if position_data is Array and position_data.size() == 3:
 		saved_player_position = Vector3(float(position_data[0]), float(position_data[1]), float(position_data[2]))
