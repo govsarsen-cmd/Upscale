@@ -23,6 +23,15 @@ func _physics_process(delta: float) -> void:
 		target = get_tree().get_first_node_in_group("player") as Node3D
 	if target == null:
 		return
+	if bool(target.get("is_hidden")):
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if not is_on_floor():
+			velocity.y -= 9.8 * delta
+		else:
+			velocity.y = 0.0
+		move_and_slide()
+		return
 	var distance := global_position.distance_to(target.global_position)
 	if distance < 16.0:
 		var direction := target.global_position - global_position
