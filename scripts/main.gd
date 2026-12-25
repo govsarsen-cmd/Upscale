@@ -247,8 +247,11 @@ func _start_play() -> void:
 
 func _build_chapter() -> void:
 	if world != null:
+		remove_child(world)
 		world.queue_free()
 	if player != null:
+		player.remove_from_group("player")
+		remove_child(player)
 		player.queue_free()
 
 	world = WorldScript.new()
@@ -391,9 +394,12 @@ func _quit_to_menu() -> void:
 	running = false
 	hud_layer.visible = false
 	if world != null:
+		remove_child(world)
 		world.queue_free()
 		world = null
 	if player != null:
+		player.remove_from_group("player")
+		remove_child(player)
 		player.queue_free()
 		player = null
 	_show_main_menu()
