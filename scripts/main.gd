@@ -743,8 +743,17 @@ func _run_headless_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 
-	# Validate chapter two, including its timed hiding objective and Fiona activation.
+	# Validate chapter two, including its Forward+ environment and detailed classroom props.
 	await get_tree().process_frame
+	var school_environment_node := world.get_node_or_null("CinematicWorldEnvironment") as WorldEnvironment
+	if school_environment_node == null or not school_environment_node.environment.volumetric_fog_enabled or not school_environment_node.environment.glow_enabled:
+		push_error("The school Forward+ environment is missing volumetric fog or glow.")
+		get_tree().quit(1)
+		return
+	if world.get_node_or_null("Stopped classroom clock") == null or world.get_node_or_null("Classroom chalkboard") == null:
+		push_error("The school is missing its detailed classroom props.")
+		get_tree().quit(1)
+		return
 	for action_id in ["find_school_key", "hide_from_stepan", "escape_school"]:
 		if world.get_node_or_null(action_id) == null:
 			push_error("Missing chapter two object or exit trigger: " + action_id)
@@ -812,8 +821,17 @@ func _run_headless_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 
-	# Validate and complete chapter three's objective chain and phantom encounters.
+	# Validate chapter three reflections, hospital props and local fog.
 	await get_tree().process_frame
+	var hospital_environment_node := world.get_node_or_null("CinematicWorldEnvironment") as WorldEnvironment
+	if hospital_environment_node == null or not hospital_environment_node.environment.ssr_enabled or not hospital_environment_node.environment.volumetric_fog_enabled:
+		push_error("The hospital Forward+ environment is missing reflections or volumetric fog.")
+		get_tree().quit(1)
+		return
+	if world.get_node_or_null("Nurse station monitor") == null or world.get_node_or_null("IV fluid bag") == null or get_tree().get_nodes_in_group("localized_fog").size() < 2:
+		push_error("The hospital is missing its detailed medical props or corridor fog.")
+		get_tree().quit(1)
+		return
 	for action_id in ["leave_ward", "follow_grandpa_phantom", "find_pig_record", "reach_yuzi_phantom", "open_archive"]:
 		if world.get_node_or_null(action_id) == null:
 			push_error("Missing chapter three object or quest trigger: " + action_id)
