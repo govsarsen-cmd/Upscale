@@ -490,6 +490,10 @@ func _run_headless_smoke_test() -> void:
 		push_error("Forward+ WorldEnvironment was not created.")
 		get_tree().quit(1)
 		return
+	if player.flashlight == null or player.flashlight.light_volumetric_fog_energy < 0.5 or player.flashlight.spot_angle > 35.0:
+		push_error("The player flashlight is missing its Forward+ volumetric beam settings.")
+		get_tree().quit(1)
+		return
 	var graphics_environment := graphics_environment_node.environment
 	if graphics_environment.background_mode != Environment.BG_SKY or not graphics_environment.ssao_enabled or not graphics_environment.ssil_enabled or not graphics_environment.glow_enabled or not graphics_environment.volumetric_fog_enabled or not graphics_environment.ssr_enabled:
 		push_error("The village Forward+ environment is missing its sky or screen-space effects.")
