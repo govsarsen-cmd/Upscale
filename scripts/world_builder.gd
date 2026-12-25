@@ -477,12 +477,12 @@ func _add_grandpa_house_exterior() -> void:
 	var metal := _material(Color(0.12, 0.13, 0.13), 0.62, 0.58)
 
 	# Real triangular gable ends connect the plaster walls to the pitched roof.
-	_add_gable_panel(self, "GrandpaHouse_FrontGable", Vector3(-8.0, 5.0, -8.16), 10.0, 3.05, 0.30, wall_material)
-	_add_gable_panel(self, "GrandpaHouse_BackGable", Vector3(-8.0, 5.0, -15.84), 10.0, 3.05, 0.30, wall_material)
+	_add_gable_panel(self, "GrandpaHouse_FrontGable", Vector3(-8.0, 5.0, -8.16), 10.0, 3.0, 0.30, wall_material)
+	_add_gable_panel(self, "GrandpaHouse_BackGable", Vector3(-8.0, 5.0, -15.84), 10.0, 3.0, 0.30, wall_material)
 
 	# Raised roof battens and cross seams make the roof read as layered, weathered roofing.
-	_add_roof_surface_details(self, "GrandpaRoof_LeftDetails", Vector3(-10.7, 6.55, -12.0), 6.2, 8.8, 29.0, roof_detail)
-	_add_roof_surface_details(self, "GrandpaRoof_RightDetails", Vector3(-5.3, 6.55, -12.0), 6.2, 8.8, -29.0, roof_detail)
+	_add_roof_surface_details(self, "GrandpaRoof_LeftDetails", Vector3(-10.7, 6.50, -12.0), 6.2, 8.8, 29.0, roof_detail)
+	_add_roof_surface_details(self, "GrandpaRoof_RightDetails", Vector3(-5.3, 6.50, -12.0), 6.2, 8.8, -29.0, roof_detail)
 	_add_static_box("GrandpaRoof_FrontEave", Vector3(-8.0, 5.02, -7.73), Vector3(10.25, 0.16, 0.22), timber_dark, false)
 	_add_static_box("GrandpaRoof_BackEave", Vector3(-8.0, 5.02, -16.27), Vector3(10.25, 0.16, 0.22), timber_dark, false)
 
@@ -704,7 +704,7 @@ func _add_building(label: String, position: Vector3, size: Vector3, color: Color
 		_add_building_piece(house, "WindowTop_" + str(window_x), Vector3(window_x, 2.93, front_z + 0.02), Vector3(1.48, 0.12, 0.18), timber_material, false)
 		_add_building_piece(house, "WindowMullion_" + str(window_x), Vector3(window_x, 2.35, front_z - 0.18), Vector3(0.06, 0.84, 0.04), timber_material, false)
 
-	_add_gabled_roof(label, house.position, Vector2(size.x, size.z), wall_height + 0.45, Color(0.085, 0.065, 0.06), house)
+	_add_gabled_roof(label, house.position, Vector2(size.x, size.z), wall_height + 0.4, Color(0.085, 0.065, 0.06), house)
 	_add_secondary_house_exterior(house, label, size, wall_height, half_x, half_z, front_z, timber_material, wall_material, stone_material)
 	_add_building_piece(house, "PorchCanopy", Vector3(0.0, 3.05, half_z + 0.82), Vector3(3.0, 0.16, 1.65), timber_material, false)
 	_add_building_piece(house, "PorchPostLeft", Vector3(-1.28, 1.72, half_z + 1.42), Vector3(0.12, 2.8, 0.12), timber_material, false)
@@ -744,10 +744,10 @@ func _add_building(label: String, position: Vector3, size: Vector3, color: Color
 
 func _add_secondary_house_exterior(house: Node3D, label: String, size: Vector3, wall_height: float, half_x: float, half_z: float, front_z: float, timber: Material, wall: Material, stone: Material) -> void:
 	var gable_y := 0.4 + wall_height
-	var gable_height := 3.10
+	var gable_height: float = size.x * 0.30
 	_add_gable_panel(house, label + "_FrontGable", Vector3(0.0, gable_y, front_z), size.x, gable_height, 0.24, wall)
 	_add_gable_panel(house, label + "_BackGable", Vector3(0.0, gable_y, -half_z), size.x, gable_height, 0.24, wall)
-	var roof_center_y := wall_height + 2.0
+	var roof_center_y: float = gable_y + size.x * 0.31 * sin(deg_to_rad(29.0))
 	var roof_half_width := size.x * 0.27
 	var roof_detail := _material(Color(0.15, 0.105, 0.085), 0.97)
 	_add_roof_surface_details(house, label + "_RoofLeftDetails", Vector3(-roof_half_width, roof_center_y, 0.0), size.x * 0.62, size.z + 0.8, 29.0, roof_detail)
@@ -793,15 +793,17 @@ func _add_gabled_roof(label: String, origin: Vector3, footprint: Vector2, wall_t
 	var roof_material := _material(roof_color, 0.92)
 	var half_width: float = footprint.x * 0.27
 	var roof_length: float = footprint.y + 0.8
-	# The eaves now meet the top of the walls; the ridge matches the two roof planes.
-	var roof_y: float = wall_top + 1.55
+	# Derive ridge and eaves from the exact roof plane width so they meet the gable and wall top.
+	var roof_angle := deg_to_rad(29.0)
+	var roof_rise: float = footprint.x * 0.31 * sin(roof_angle)
+	var roof_y: float = wall_top + roof_rise
 	var left := _add_building_piece(roof_parent, label + " Roof Left", roof_origin + Vector3(0.0, roof_y, 0.0), Vector3(footprint.x * 0.62, 0.22, roof_length), roof_material, false)
 	left.position.x -= half_width
-	left.rotation.z = deg_to_rad(29.0)
+	left.rotation.z = roof_angle
 	var right := _add_building_piece(roof_parent, label + " Roof Right", roof_origin + Vector3(0.0, roof_y, 0.0), Vector3(footprint.x * 0.62, 0.22, roof_length), roof_material, false)
 	right.position.x += half_width
-	right.rotation.z = deg_to_rad(-29.0)
-	_add_building_piece(roof_parent, label + " Roof Ridge", roof_origin + Vector3(0.0, wall_top + 3.05, 0.0), Vector3(0.26, 0.24, roof_length + 0.18), _material(Color(0.055, 0.043, 0.038), 0.98), false)
+	right.rotation.z = -roof_angle
+	_add_building_piece(roof_parent, label + " Roof Ridge", roof_origin + Vector3(0.0, wall_top + footprint.x * 0.30, 0.0), Vector3(0.26, 0.24, roof_length + 0.18), _material(Color(0.055, 0.043, 0.038), 0.98), false)
 
 
 func _add_building_piece(parent: Node3D, label: String, local_position: Vector3, size: Vector3, material: Material, solid: bool) -> MeshInstance3D:
