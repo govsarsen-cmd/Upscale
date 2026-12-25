@@ -116,7 +116,7 @@ func _create_flashlight_viewmodel() -> void:
 	thumb_mesh.height = 0.105
 	thumb_mesh.radial_segments = 8
 	thumb_mesh.rings = 3
-	_add_viewmodel_part("GripThumb", thumb_mesh, hand_material, Vector3(-0.055, 0.163, -0.325), Vector3(18, 0, -28), Vector3(0.82, 1.0, 1.0))
+	_add_viewmodel_part("GripThumb", thumb_mesh, hand_material, Vector3(-0.08, 0.163, -0.325), Vector3(18, 0, -28), Vector3(0.82, 1.0, 1.0))
 
 	var flashlight_body_mesh := CylinderMesh.new()
 	flashlight_body_mesh.top_radius = 0.043
@@ -124,9 +124,9 @@ func _create_flashlight_viewmodel() -> void:
 	flashlight_body_mesh.height = 0.39
 	flashlight_body_mesh.radial_segments = 16
 	var flashlight_body_material := StandardMaterial3D.new()
-	flashlight_body_material.albedo_color = Color(0.055, 0.065, 0.072)
+	flashlight_body_material.albedo_color = Color(0.12, 0.14, 0.16)
 	flashlight_body_material.metallic = 0.72
-	flashlight_body_material.roughness = 0.34
+	flashlight_body_material.roughness = 0.4
 	_add_viewmodel_part("FlashlightBody", flashlight_body_mesh, flashlight_body_material, Vector3(-0.13, 0.14, -0.37), Vector3(90, 0, 0))
 
 	var grip_band_mesh := CylinderMesh.new()
@@ -157,9 +157,9 @@ func _create_flashlight_viewmodel() -> void:
 	bezel_mesh.height = 0.055
 	bezel_mesh.radial_segments = 20
 	var bezel_material := StandardMaterial3D.new()
-	bezel_material.albedo_color = Color(0.12, 0.14, 0.15)
+	bezel_material.albedo_color = Color(0.17, 0.19, 0.21)
 	bezel_material.metallic = 0.86
-	bezel_material.roughness = 0.25
+	bezel_material.roughness = 0.3
 	_add_viewmodel_part("FlashlightBezel", bezel_mesh, bezel_material, Vector3(-0.13, 0.14, -0.555), Vector3(90, 0, 0))
 
 	var inner_ring_mesh := CylinderMesh.new()
@@ -179,11 +179,11 @@ func _create_flashlight_viewmodel() -> void:
 	lens_mesh.height = 0.012
 	lens_mesh.radial_segments = 20
 	_flashlight_lens_material = StandardMaterial3D.new()
-	_flashlight_lens_material.albedo_color = Color(0.44, 0.53, 0.60)
+	_flashlight_lens_material.albedo_color = Color(0.58, 0.68, 0.78)
 	_flashlight_lens_material.roughness = 0.16
 	_flashlight_lens_material.emission_enabled = false
-	_flashlight_lens_material.emission = Color(0.72, 0.86, 1.0)
-	_flashlight_lens_material.emission_energy_multiplier = 1.8
+	_flashlight_lens_material.emission = Color(0.62, 0.78, 0.96)
+	_flashlight_lens_material.emission_energy_multiplier = 2.6
 	_add_viewmodel_part("FlashlightLens", lens_mesh, _flashlight_lens_material, Vector3(-0.13, 0.14, -0.59), Vector3(90, 0, 0))
 
 	flashlight = SpotLight3D.new()
@@ -335,7 +335,7 @@ func _update_flashlight(delta: float) -> void:
 	flashlight.light_energy = 9.5 * gentle_pulse * low_charge_factor
 	if _flashlight_lens_material != null:
 		_flashlight_lens_material.emission_enabled = flashlight.visible
-		_flashlight_lens_material.emission_energy_multiplier = 1.8 if flashlight.visible else 0.0
+		_flashlight_lens_material.emission_energy_multiplier = 2.6 if flashlight.visible else 0.0
 
 
 func _physics_process(delta: float) -> void:
