@@ -783,7 +783,7 @@ func _add_grandpa_front_door(wood_dark: Material, wood_mid: Material) -> void:
 
 	var sensor := Area3D.new()
 	sensor.name = "GrandpaDoorApproachSensor"
-	sensor.position = Vector3(-8.0, 0, -5.7)
+	sensor.position = Vector3(-8.0, 0, -5.0)
 	sensor.collision_layer = 0
 	sensor.collision_mask = 1
 	sensor.monitoring = true
