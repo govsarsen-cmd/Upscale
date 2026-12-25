@@ -417,6 +417,14 @@ func _run_headless_smoke_test() -> void:
 		push_error("Stepan is missing the close-range scare animation.")
 		get_tree().quit(1)
 		return
+	stepan.set("_search_timer", 3.0)
+	stepan.velocity = Vector3(0.0, 0.0, -4.7)
+	stepan.call("_process", 0.1)
+	var animated_leg := stepan.get_node("LeftLegPivot") as Node3D
+	if absf(animated_leg.rotation.x) < 0.05:
+		push_error("Stepan's stalking leg cycle did not animate.")
+		get_tree().quit(1)
+		return
 	if stepan.find_child("Torn football jersey", true, false) == null:
 		push_error("Stepan is missing his torn football jersey.")
 		get_tree().quit(1)
@@ -442,6 +450,16 @@ func _run_headless_smoke_test() -> void:
 	var bike_wheels: Array = world.get("_bike_wheels")
 	if bike_wheels.size() != 2:
 		push_error("The bicycle must have two separately animated wheels.")
+		get_tree().quit(1)
+		return
+	world.call("begin_yuzi_departure")
+	world.call("_process", 0.2)
+	if absf((bike_wheels[0] as Node3D).rotation.x) < 0.1:
+		push_error("The bicycle wheel spin animation did not advance.")
+		get_tree().quit(1)
+		return
+	if not bool(world.get("_bike_departing")):
+		push_error("Yuzi's departure animation did not activate.")
 		get_tree().quit(1)
 		return
 
