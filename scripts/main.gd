@@ -321,7 +321,10 @@ func _on_chapter_finished(chapter_number: int) -> void:
 		if world != null:
 			var bicycle = world.get_node_or_null("YuziBicycle")
 			if bicycle != null:
+				if world.has_method("begin_yuzi_departure"):
+					world.begin_yuzi_departure()
 				var bike_tween := create_tween()
+				bike_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 				bike_tween.tween_property(bicycle, "position", bicycle.position + Vector3(0, 0, -7), 2.0)
 		await get_tree().create_timer(2.0).timeout
 		await _fade_screen(1.0, 0.9)
@@ -406,6 +409,14 @@ func _run_headless_smoke_test() -> void:
 		push_error("Stepan is missing the elongated arm model.")
 		get_tree().quit(1)
 		return
+	if stepan.find_child("LeftLegPivot", true, false) == null or stepan.find_child("RightLegPivot", true, false) == null:
+		push_error("Stepan is missing the animated leg pivots.")
+		get_tree().quit(1)
+		return
+	if not stepan.has_method("_start_grab_scare"):
+		push_error("Stepan is missing the close-range scare animation.")
+		get_tree().quit(1)
+		return
 	if stepan.find_child("Torn football jersey", true, false) == null:
 		push_error("Stepan is missing his torn football jersey.")
 		get_tree().quit(1)
@@ -418,6 +429,10 @@ func _run_headless_smoke_test() -> void:
 		return
 	if bicycle.find_child("Yashcher plate", true, false) == null:
 		push_error("The Yashcher bicycle plate is missing.")
+		get_tree().quit(1)
+		return
+	if bicycle.find_child("YuziRiderPivot", true, false) == null:
+		push_error("Yuzi's rider animation pivot is missing.")
 		get_tree().quit(1)
 		return
 
