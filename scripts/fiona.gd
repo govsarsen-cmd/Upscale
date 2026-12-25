@@ -70,7 +70,7 @@ func _build_toy_bmw_and_figure() -> void:
 		wheel.position = Vector3(side * 0.64, 0.2, -0.55)
 		wheel.rotation.z = PI / 2.0
 		add_child(wheel)
-		var rear_wheel := wheel.duplicate()
+		var rear_wheel := wheel.duplicate() as MeshInstance3D
 		rear_wheel.position.z = 0.62
 		add_child(rear_wheel)
 
