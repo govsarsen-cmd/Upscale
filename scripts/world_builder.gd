@@ -503,7 +503,7 @@ func _add_weathered_house_details() -> void:
 
 	# Boarded windows and irregular planks on grandfather's house.
 	for side in [-1.0, 1.0]:
-		var window_x := -8.0 + side * 3.1
+		var window_x: float = -8.0 + float(side) * 3.1
 		_add_box_mesh(self, "Grandpa window dark glass", Vector3(window_x, 2.85, -7.82), Vector3(1.05, 1.0, 0.06), glass)
 		_add_box_mesh(self, "Grandpa window frame top", Vector3(window_x, 3.4, -7.75), Vector3(1.28, 0.09, 0.1), wood_dark)
 		_add_box_mesh(self, "Grandpa window frame bottom", Vector3(window_x, 2.3, -7.75), Vector3(1.28, 0.09, 0.1), wood_dark)
