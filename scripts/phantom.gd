@@ -52,6 +52,7 @@ func _build_silhouette() -> void:
 	var body_mesh := CapsuleMesh.new()
 	body_mesh.radius = 0.3
 	body_mesh.height = 1.45
+	body.name = "PhantomBody"
 	body.mesh = body_mesh
 	body.material_override = ghost_material
 	body.position.y = 0.95
@@ -62,6 +63,7 @@ func _build_silhouette() -> void:
 	var head_mesh := SphereMesh.new()
 	head_mesh.radius = 0.29
 	head_mesh.height = 0.58
+	head.name = "PhantomHead"
 	head.mesh = head_mesh
 	head.material_override = ghost_material
 	head.position.y = 1.82
