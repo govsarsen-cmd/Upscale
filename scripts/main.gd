@@ -517,8 +517,20 @@ func _run_headless_smoke_test() -> void:
 			push_error("Missing chapter one object or quest trigger: " + node_name)
 			get_tree().quit(1)
 			return
-	if world.get_node("noise_metal_can/PropVisuals/Metal can body") == null or world.get_node("read_grandpa_note/PropVisuals/Grandpa note paper") == null:
-		push_error("Chapter one physical object meshes were not created.")
+	if world.get_node("inspect_sign/PropVisuals/Village sign lettering") == null:
+		push_error("The physical village sign is missing its lettering.")
+		get_tree().quit(1)
+		return
+	if world.get_node("noise_metal_can/PropVisuals/Metal can body") == null or world.get_node("noise_broken_glass/PropVisuals/Glass shard one") == null:
+		push_error("Chapter one can or broken glass physical meshes were not created.")
+		get_tree().quit(1)
+		return
+	if world.get_node("read_grandpa_note/PropVisuals/Grandpa note paper") == null or world.get_node("hide_wardrobe_village/PropVisuals/Wardrobe left door") == null:
+		push_error("Chapter one note or wardrobe physical meshes were not created.")
+		get_tree().quit(1)
+		return
+	if world.get_node("battery_village_1/PropVisuals/Battery cell") == null:
+		push_error("Chapter one battery is missing its physical mesh.")
 		get_tree().quit(1)
 		return
 	if not (world.get_node("enter_grandpa_house") is Area3D) or not (world.get_node("search_old_yard") is Area3D):
@@ -642,8 +654,8 @@ func _run_headless_smoke_test() -> void:
 			push_error("Missing chapter two object or exit trigger: " + action_id)
 			get_tree().quit(1)
 			return
-	if world.get_node("find_school_key/PropVisuals/Old school key ring") == null:
-		push_error("The school key is missing its physical mesh.")
+	if world.get_node("find_school_key/PropVisuals/Old school key ring") == null or world.get_node("hide_from_stepan/PropVisuals/School locker door") == null:
+		push_error("The school key or locker is missing its physical mesh.")
 		get_tree().quit(1)
 		return
 	if not (world.get_node("escape_school") is Area3D):
@@ -652,6 +664,11 @@ func _run_headless_smoke_test() -> void:
 		return
 	if world.get_node_or_null("Stepan") == null or world.get_node_or_null("Fiona") == null:
 		push_error("Chapter two enemies were not created.")
+		get_tree().quit(1)
+		return
+	var fiona_capsule := world.get_node("Fiona/CollisionShape3D").shape as CapsuleShape3D
+	if fiona_capsule == null or fiona_capsule.height < 1.9:
+		push_error("Fiona's interactable body collider does not reach her face.")
 		get_tree().quit(1)
 		return
 	world.get_node("find_school_key").interact(player)
