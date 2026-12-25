@@ -99,6 +99,18 @@ func _build_road_details() -> void:
 		_cylinder("Roadside_ReflectorPost_West_" + str(marker_index), Vector3(-3.15, 0.22, z_position - 3.0), 0.035, 0.045, 0.54, _wood_dark_material)
 		_box("Roadside_Reflector_" + str(marker_index), Vector3(3.15, 0.42, z_position), Vector3(0.12, 0.17, 0.09), _metal_material)
 		_box("Roadside_Reflector_West_" + str(marker_index), Vector3(-3.15, 0.42, z_position - 3.0), Vector3(0.12, 0.17, 0.09), _metal_material)
+	# Broken asphalt shoulders, drainage grates and scattered roadside gravel.
+	for grate_index in range(6):
+		var grate_z := 31.0 - float(grate_index) * 12.0
+		_box("Road_DrainGrate_" + str(grate_index), Vector3(3.55, 0.012, grate_z), Vector3(0.48, 0.035, 0.72), _metal_material)
+		for bar_index in range(4):
+			_box("Road_DrainBar_" + str(grate_index) + "_" + str(bar_index), Vector3(3.55, 0.035, grate_z - 0.25 + float(bar_index) * 0.16), Vector3(0.42, 0.018, 0.035), _wood_dark_material)
+	for debris_index in range(32):
+		var side := -1.0 if debris_index % 2 == 0 else 1.0
+		var z_debris := -35.0 + float(debris_index) * 2.2
+		var x_debris := side * (3.0 + float(debris_index % 4) * 0.22)
+		var pebble := _ellipsoid("Roadside_Pebble_" + str(debris_index), Vector3(x_debris, 0.035, z_debris), Vector3(0.10 + float(debris_index % 3) * 0.035, 0.045, 0.13), _stone_material)
+		pebble.rotation.y = float(debris_index) * 0.61
 
 
 func _build_bus_stop() -> void:
@@ -144,6 +156,16 @@ func _build_village_well() -> void:
 	var winch := _cylinder_on(well, "Well_Winch", Vector3(0.0, 1.55, 0.0), 0.055, 0.055, 1.9, _metal_material)
 	winch.rotation_degrees.z = 90.0
 	_add_well_rope(well)
+	# Aged timber frame, pulley, hanging bucket and mossy stone details.
+	_box_on(well, "Well_Roof_LeftSlope", Vector3(-0.48, 2.56, 0.0), Vector3(1.12, 0.12, 1.72), _wood_dark_material, Vector3(0.0, 0.0, 28.0))
+	_box_on(well, "Well_Roof_RightSlope", Vector3(0.48, 2.56, 0.0), Vector3(1.12, 0.12, 1.72), _wood_dark_material, Vector3(0.0, 0.0, -28.0))
+	_cylinder_on(well, "Well_AxleHandle", Vector3(1.12, 1.55, 0.0), 0.045, 0.045, 0.48, _wood_material)
+	_cylinder_on(well, "Well_Bucket", Vector3(0.0, 0.55, 0.18), 0.16, 0.19, 0.30, _wood_material)
+	_box_on(well, "Well_BucketHandle", Vector3(0.0, 0.73, 0.18), Vector3(0.32, 0.035, 0.035), _metal_material)
+	for moss_index in range(8):
+		var moss_angle := TAU * float(moss_index) / 8.0
+		_ellipsoid("Well_Moss_" + str(moss_index), Vector3(-20.0 + cos(moss_angle) * 0.94, 0.32, -2.0 + sin(moss_angle) * 0.94), Vector3(0.20, 0.055, 0.12), _material(Color(0.075, 0.105, 0.055), 1.0))
+
 
 
 func _add_well_rope(parent: Node3D) -> void:
@@ -375,6 +397,21 @@ func _build_farm_yard() -> void:
 		_cylinder_on(yard, "YardFencePost_" + str(fence_index), Vector3(fence_x, 0.72, 2.9), 0.065, 0.09, 1.45, _wood_dark_material)
 	_box_on(yard, "YardFenceRail_Top", Vector3(0.0, 1.12, 2.9), Vector3(7.0, 0.12, 0.12), _wood_material)
 	_box_on(yard, "YardFenceRail_Bottom", Vector3(0.0, 0.48, 2.9), Vector3(6.6, 0.10, 0.12), _wood_material)
+	# Farmyard clutter: rain barrel, water trough, wheel ruts and scattered straw.
+	_cylinder_on(yard, "Yard_RainBarrel", Vector3(2.35, 0.58, -1.95), 0.42, 0.46, 1.15, _wood_dark_material)
+	_cylinder_on(yard, "Yard_BarrelHoopTop", Vector3(2.35, 1.02, -1.95), 0.44, 0.44, 0.07, _metal_material)
+	_cylinder_on(yard, "Yard_BarrelHoopBottom", Vector3(2.35, 0.20, -1.95), 0.44, 0.44, 0.07, _metal_material)
+	_box_on(yard, "Yard_WaterTrough", Vector3(-2.75, 0.38, 0.95), Vector3(1.15, 0.52, 0.68), _wood_material)
+	_box_on(yard, "Yard_TroughWater", Vector3(-2.75, 0.65, 0.95), Vector3(0.96, 0.025, 0.48), _ditch_material)
+	_box_on(yard, "Yard_BrokenFenceRail", Vector3(2.6, 0.75, 2.9), Vector3(1.25, 0.10, 0.13), _wood_dark_material, Vector3(0.0, 0.0, 14.0))
+	for straw_index in range(18):
+		var straw_x := -3.2 + float(straw_index % 6) * 1.05
+		var straw_z := -2.6 + float(straw_index / 6) * 0.72
+		_box_on(yard, "Yard_Straw_" + str(straw_index), Vector3(straw_x, 0.055, straw_z), Vector3(0.34, 0.025, 0.045), _material(Color(0.30, 0.24, 0.12), 1.0), Vector3(0.0, float(straw_index) * 0.7, 0.0))
+	for weed_index in range(12):
+		var weed_x := -4.0 + float(weed_index % 6) * 1.5
+		var weed_z := -3.4 + float(weed_index / 6) * 6.4
+		_ellipsoid("Yard_Weed_" + str(weed_index), Vector3(weed_x, 0.20, weed_z), Vector3(0.12, 0.32, 0.11), _material(Color(0.07, 0.12, 0.055), 1.0))
 
 
 func _build_forest_boundary() -> void:
@@ -398,6 +435,25 @@ func _build_forest_boundary() -> void:
 		trunk.rotation.z = sin(float(tree_index) * 1.7) * 0.09
 		_ellipsoid("ForestBoundary_Canopy_" + str(tree_index), tree_position + Vector3(0.0, trunk_height + 0.35, 0.0), Vector3(1.25, 1.9, 1.3), canopy_material if tree_index % 3 != 0 else canopy_alt_material)
 		_ellipsoid("ForestBoundary_CanopySide_" + str(tree_index), tree_position + Vector3(0.72, trunk_height + 0.05, 0.10), Vector3(0.9, 1.2, 1.05), canopy_material)
+		# Secondary trunks and low dead branches create depth between the tree silhouettes.
+		if tree_index % 2 == 0:
+			var side_trunk := _cylinder("ForestBoundary_SecondaryTrunk_" + str(tree_index), tree_position + Vector3(1.9, 1.55, -0.8), 0.08, 0.17, 3.1, bark_material)
+			side_trunk.rotation.z = -0.12
+			_ellipsoid("ForestBoundary_SecondaryCanopy_" + str(tree_index), tree_position + Vector3(1.9, 3.45, -0.8), Vector3(1.05, 1.55, 1.1), canopy_alt_material)
+		for root_index in range(3):
+			var root_angle := float(root_index) * TAU / 3.0
+			var root := _cylinder("ForestBoundary_Root_" + str(tree_index) + "_" + str(root_index), tree_position + Vector3(cos(root_angle) * 0.42, 0.10, sin(root_angle) * 0.42), 0.045, 0.12, 0.85, bark_material)
+			root.rotation.z = cos(root_angle) * 0.55
+	# Foreground brush and dead saplings soften the hard map boundary.
+	var brush_material := _material(Color(0.055, 0.085, 0.045), 1.0)
+	var dead_branch_material := _material(Color(0.075, 0.062, 0.048), 1.0)
+	for brush_index in range(28):
+		var x := -34.0 + float(brush_index % 14) * 5.2
+		var z := -31.0 if brush_index < 14 else 34.0
+		_ellipsoid("ForestBrush_" + str(brush_index), Vector3(x, 0.34, z), Vector3(0.72, 0.52, 0.78), brush_material)
+		if brush_index % 3 == 0:
+			var sapling := _cylinder("DeadSapling_" + str(brush_index), Vector3(x + 0.45, 0.72, z - 0.35), 0.025, 0.06, 1.4, dead_branch_material)
+			sapling.rotation.z = 0.18
 
 
 func _add_box_collision(parent: StaticBody3D, node_name: String, position: Vector3, size: Vector3) -> void:
