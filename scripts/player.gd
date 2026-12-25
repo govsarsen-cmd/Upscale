@@ -3,31 +3,40 @@ class_name TeshevlePlayer
 
 const WALK_SPEED := 4.0
 const SPRINT_SPEED := 6.6
-const CROUCH_SPEED := 2.0
+const CROUCH_SPEED := 1.85
+const JUMP_SPEED := 5.25
+const STANDING_HEIGHT := 1.8
+const CROUCH_HEIGHT := 1.08
 const MOUSE_SENSITIVITY := 0.0022
 
 var camera: Camera3D
 var flashlight: SpotLight3D
 var interaction_ray: RayCast3D
 var noise_level := 0.0
+var movement_state := "ТИХО"
 var crouching := false
 var is_hidden := false
 var controls_locked := false
 var _noise_tick := 0.0
+var _noise_boost := 0.0
+var _noise_boost_timer := 0.0
+var _target_camera_height := 1.58
 var gravity := 9.8
+var _body_capsule: CapsuleShape3D
+var _body_collision: CollisionShape3D
 
 func _ready() -> void:
 	add_to_group("player")
-	var body_shape := CollisionShape3D.new()
-	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.35
-	capsule.height = 1.8
-	body_shape.shape = capsule
-	body_shape.position.y = 0.9
-	add_child(body_shape)
+	_body_collision = CollisionShape3D.new()
+	_body_capsule = CapsuleShape3D.new()
+	_body_capsule.radius = 0.35
+	_body_capsule.height = STANDING_HEIGHT
+	_body_collision.shape = _body_capsule
+	_body_collision.position.y = STANDING_HEIGHT * 0.5
+	add_child(_body_collision)
 
 	camera = Camera3D.new()
-	camera.position = Vector3(0, 1.58, 0)
+	camera.position = Vector3(0, _target_camera_height, 0)
 	camera.current = true
 	add_child(camera)
 
@@ -69,13 +78,15 @@ func _input(event: InputEvent) -> void:
 			KEY_F:
 				GameState.toggle_flashlight()
 			KEY_C:
-				crouching = not crouching
-				camera.position.y = 1.08 if crouching else 1.58
+				_toggle_crouch()
 			KEY_F5:
 				GameState.save_game()
 				GameState.show_message("Игра сохранена.")
 
 func _process(delta: float) -> void:
+	if camera != null:
+		camera.position.y = move_toward(camera.position.y, _target_camera_height, delta * 3.8)
+
 	GameState.drain_battery(delta)
 	flashlight.visible = GameState.flashlight_on and GameState.battery > 0.0
 	if flashlight.visible and GameState.battery < 12.0:
@@ -97,7 +108,10 @@ func _physics_process(delta: float) -> void:
 	if controls_locked or is_hidden:
 		velocity = Vector3.ZERO
 		noise_level = 0.0
+		movement_state = "СКРЫТ" if is_hidden else "ТИХО"
 		return
+
+	var was_on_floor := is_on_floor()
 	var input_vector := Vector2.ZERO
 	if Input.is_key_pressed(KEY_A):
 		input_vector.x -= 1.0
@@ -113,33 +127,104 @@ func _physics_process(delta: float) -> void:
 	var speed := CROUCH_SPEED if crouching else (SPRINT_SPEED if sprinting else WALK_SPEED)
 	var direction := (global_transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
 
+	if Input.is_key_pressed(KEY_SPACE):
+		_try_jump()
+
 	if not is_on_floor():
 		velocity.y -= gravity * delta
-	else:
+	elif velocity.y < 0.0:
 		velocity.y = 0.0
 
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
 	move_and_slide()
 
+	if not was_on_floor and is_on_floor():
+		_emit_noise_burst(0.68, 0.34, "приземление")
+
+	var base_noise := 0.0
 	if crouching:
-		noise_level = 0.025 if input_vector.length() > 0.0 else 0.0
+		base_noise = 0.025 if input_vector.length() > 0.0 else 0.0
 	elif sprinting:
-		noise_level = 1.0
+		base_noise = 1.0
 	elif input_vector.length() > 0.0:
-		noise_level = 0.34
+		base_noise = 0.34
+
+	if _noise_boost_timer > 0.0:
+		_noise_boost_timer = maxf(0.0, _noise_boost_timer - delta)
 	else:
-		noise_level = 0.0
+		_noise_boost = 0.0
+	noise_level = maxf(base_noise, _noise_boost)
+
+	if is_on_floor() and crouching:
+		movement_state = "ПРИСЕДАНИЕ"
+	elif _noise_boost_timer > 0.0 and _noise_boost >= 0.68:
+		movement_state = "ПРЫЖОК"
+	elif sprinting:
+		movement_state = "БЕГ"
+	elif input_vector.length() > 0.0:
+		movement_state = "ШАГИ"
+	else:
+		movement_state = "ТИХО"
 
 	_noise_tick += delta
-	if noise_level > 0.0 and _noise_tick >= 0.42:
+	if base_noise > 0.0 and _noise_tick >= (0.34 if sprinting else 0.48):
 		_noise_tick = 0.0
-		GameState.emit_noise(global_position, noise_level, "шаги")
+		GameState.emit_noise(global_position, base_noise, "шаги")
+
+func _try_jump() -> bool:
+	if crouching or controls_locked or is_hidden or not is_on_floor():
+		return false
+	velocity.y = JUMP_SPEED
+	_emit_noise_burst(0.78, 0.42, "прыжок")
+	return true
+
+func _emit_noise_burst(strength: float, duration: float, source: String) -> void:
+	_noise_boost = maxf(_noise_boost, strength)
+	_noise_boost_timer = maxf(_noise_boost_timer, duration)
+	noise_level = maxf(noise_level, strength)
+	movement_state = "ПРЫЖОК" if source == "прыжок" else "ПРИЗЕМЛЕНИЕ"
+	GameState.emit_noise(global_position, strength, source)
+
+func _toggle_crouch() -> void:
+	if controls_locked or is_hidden:
+		return
+	if not crouching and not is_on_floor():
+		return
+	if crouching and not _can_stand_up():
+		GameState.show_message("Здесь слишком низкий потолок, чтобы встать.")
+		return
+	crouching = not crouching
+	_apply_stance()
+
+func _apply_stance() -> void:
+	var target_height := CROUCH_HEIGHT if crouching else STANDING_HEIGHT
+	_body_capsule.height = target_height
+	_body_collision.position.y = target_height * 0.5
+	_target_camera_height = 0.94 if crouching else 1.58
+	if crouching:
+		GameState.show_message("Ты присел. Теперь Степану сложнее услышать тебя.")
+	else:
+		GameState.show_message("Ты встал.")
+
+func _can_stand_up() -> bool:
+	var query := PhysicsShapeQueryParameters3D.new()
+	var standing_capsule := CapsuleShape3D.new()
+	standing_capsule.radius = 0.32
+	standing_capsule.height = STANDING_HEIGHT
+	query.shape = standing_capsule
+	query.transform = Transform3D(Basis(), global_position + Vector3(0, 0.96, 0))
+	query.collision_mask = 1
+	query.collide_with_areas = false
+	query.exclude = [get_rid()]
+	var hits := get_world_3d().direct_space_state.intersect_shape(query, 8)
+	return hits.is_empty()
 
 func enter_hiding() -> void:
 	is_hidden = true
 	velocity = Vector3.ZERO
 	noise_level = 0.0
+	movement_state = "СКРЫТ"
 	GameState.show_message("Ты затаился. Не двигайся и не издавай звуков.")
 	GameState.set_hint("E — Выйти из укрытия")
 
