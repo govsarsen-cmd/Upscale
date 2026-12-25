@@ -292,6 +292,15 @@ func activate_quest_trigger(action_id: String, actor: Node, trigger: Area3D, mes
 	if trigger != null:
 		trigger.set_meta("used", true)
 		trigger.set_deferred("monitoring", false)
+	match action_id:
+		"enter_grandpa_house":
+			GameState.collect_note("Фотография деда", "На снимке дед стоит у дома в Тешевле. На обороте дата и короткая надпись: «Я обещал вернуться».")
+		"search_old_yard":
+			GameState.collect_note("Следы во дворе", "Следы босых ног обрываются у забора. Рядом валяется раздавленная жестяная банка.")
+		"meet_yuzi":
+			GameState.collect_note("Бабушка Юзя", "Юзя узнала тебя сразу. Она уверена, что дед ждал именно этого дня.")
+		_:
+			pass
 	GameState.complete_action(action_id)
 	if not message.is_empty():
 		GameState.show_message(message)
