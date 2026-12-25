@@ -100,6 +100,6 @@ func _build_pig_ghost(material: Material) -> void:
 		leg.material_override = material
 		leg.position = Vector3(side * 0.3, 0.23, -0.32)
 		add_child(leg)
-		var rear_leg := leg.duplicate()
+		var rear_leg := leg.duplicate() as MeshInstance3D
 		rear_leg.position.z = 0.45
 		add_child(rear_leg)
