@@ -200,7 +200,7 @@ func _build_hospital() -> void:
 	_add_interactable("leave_ward", "Выйти из палаты", Vector3(3.2, 0, 10), Color(0.4, 0.46, 0.4))
 	_add_interactable("follow_grandpa_phantom", "Осмотреть старую фотографию", Vector3(2.4, 0, -3), Color(0.5, 0.55, 0.65))
 	_add_interactable("find_pig_record", "Прочитать медицинскую запись", Vector3(3.6, 0, -23), Color(0.72, 0.68, 0.52))
-	_add_interactable("reach_yuzi_phantom", "Подойти к силуэту у двери", Vector3(-2.5, 0, -17), Color(0.55, 0.48, 0.42))
+	_add_interactable("reach_yuzi_phantom", "Подойти к силуэту у двери", Vector3(2.4, 0, -16), Color(0.55, 0.48, 0.42))
 	_add_interactable("open_archive", "Открыть архив", Vector3(2.2, 0, -27.5), Color(0.32, 0.42, 0.36))
 	_add_interactable("battery_hospital_1", "Поднять батарейку", Vector3(-4.5, 0, -7), Color(0.25, 0.65, 0.35))
 	_add_interactable("battery_hospital_2", "Поднять батарейку", Vector3(4.5, 0, 1), Color(0.25, 0.65, 0.35))
