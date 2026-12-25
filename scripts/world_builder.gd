@@ -88,7 +88,7 @@ func _build_village() -> void:
 func _add_open_house(label: String, position: Vector3, size: Vector3, color: Color) -> void:
 	var wall := color
 	var dark_wood := Color(0.12, 0.085, 0.065)
-	_add_static_box(label + " floor", position + Vector3(0, -2.35, 0), Vector3(size.x, 0.3, size.z), dark_wood)
+	_add_static_box(label + " floor", position + Vector3(0, -2.65, 0), Vector3(size.x, 0.3, size.z), dark_wood)
 	_add_static_box(label + " back wall", position + Vector3(0, 0, -size.z * 0.48), Vector3(size.x, size.y, 0.3), wall)
 	_add_static_box(label + " left wall", position + Vector3(-size.x * 0.48, 0, 0), Vector3(0.3, size.y, size.z), wall)
 	_add_static_box(label + " right wall", position + Vector3(size.x * 0.48, 0, 0), Vector3(0.3, size.y, size.z), wall)
