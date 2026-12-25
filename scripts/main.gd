@@ -938,11 +938,26 @@ func _run_headless_smoke_test() -> void:
 		return
 	var fiona_character = world.get_node("Fiona")
 	var fiona_animator := fiona_character.get_node_or_null("AnimationPack") as TeshevleAnimationPack
-	for pivot_name in ["FionaBodyPivot", "FionaHeadPivot", "FionaLeftArmPivot", "FionaRightArmPivot", "FionaLeftLegPivot", "FionaRightLegPivot"]:
-		if fiona_character.get_node_or_null(pivot_name) == null:
-			push_error("Fiona is missing an animated body pivot: " + pivot_name)
+	for pivot_name in ["FionaBMWVehicle", "BMWBodySuspensionPivot", "FionaBodyPivot", "FionaHeadPivot", "FionaLeftArmPivot", "FionaRightArmPivot", "FionaLeftLegPivot", "FionaRightLegPivot", "BMW_SteeringWheel", "BMW_FrontLeftWheelPivot", "BMW_FrontRightWheelPivot", "BMW_RearLeftWheelPivot", "BMW_RearRightWheelPivot"]:
+		if fiona_character.find_child(pivot_name, true, false) == null:
+			push_error("Fiona's BMW or seated driver rig is missing: " + pivot_name)
 			get_tree().quit(1)
 			return
+	var bmw_root := fiona_character.get_node_or_null("FionaBMWVehicle") as Node3D
+	var fiona_body_pivot := fiona_character.find_child("FionaBodyPivot", true, false) as Node3D
+	if bmw_root == null or fiona_body_pivot == null or fiona_body_pivot.get_parent().name != "BMWBodySuspensionPivot":
+		push_error("Fiona must be seated inside the BMW cabin, not standing beside it.")
+		get_tree().quit(1)
+		return
+	var front_left_wheel := fiona_character.find_child("BMW_FrontLeftWheelPivot", true, false) as Node3D
+	fiona_character.rotation.y = PI
+	fiona_character.velocity = Vector3(0.0, 0.0, -4.0)
+	fiona_character.call("_process", 0.1)
+	if absf(front_left_wheel.rotation.x) < 0.1:
+		push_error("The BMW wheels did not rotate when Fiona drove forward.")
+		get_tree().quit(1)
+		return
+	fiona_character.velocity = Vector3.ZERO
 	if fiona_animator == null:
 		push_error("Fiona is missing the shared procedural animation pack.")
 		get_tree().quit(1)
@@ -965,7 +980,7 @@ func _run_headless_smoke_test() -> void:
 	player.leave_hiding()
 	fiona_animator.play_action(&"scream", 0.78)
 	fiona_animator.call("_process", 0.12)
-	var fiona_left_arm := fiona_character.get_node("FionaLeftArmPivot") as Node3D
+	var fiona_left_arm := fiona_character.find_child("FionaLeftArmPivot", true, false) as Node3D
 	if absf(fiona_left_arm.rotation.z) < 0.05:
 		push_error("Fiona's scream animation did not move her arm pivots.")
 		get_tree().quit(1)
