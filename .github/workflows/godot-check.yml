@@ -24,4 +24,4 @@ jobs:
         run: ./Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit
 
       - name: Run chapter one smoke test
-        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --script res://tests/smoke_test.gd
+        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . -- --smoke-test
