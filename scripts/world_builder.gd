@@ -385,8 +385,6 @@ func _add_yuzi_bicycle(position: Vector3) -> void:
 		_add_rod(display, elbow, hand, 0.075, coat)
 		_add_ellipsoid_to(display, "Yuzi gloved hand", hand, Vector3(0.1, 0.085, 0.09), leather)
 
-func _add_rod(parent: Node3D, label_start: Vector3, start: Vector3, finish: Vector3, radius: float, material: Material) -> void:
-	pass
 func _add_rod(parent: Node3D, start: Vector3, finish: Vector3, radius: float, material: Material) -> void:
 	var direction := finish - start
 	var rod := MeshInstance3D.new()
@@ -401,6 +399,31 @@ func _add_rod(parent: Node3D, start: Vector3, finish: Vector3, radius: float, ma
 		rod.quaternion = Quaternion(Vector3.UP, direction.normalized())
 	parent.add_child(rod)
 
+func _add_ellipsoid_to(parent: Node3D, label: String, position: Vector3, scale_value: Vector3, material: Material) -> MeshInstance3D:
+	var mesh := MeshInstance3D.new()
+	mesh.name = label
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.5
+	sphere.height = 1.0
+	mesh.mesh = sphere
+	mesh.position = position
+	mesh.scale = scale_value
+	mesh.material_override = material
+	parent.add_child(mesh)
+	return mesh
+
+func _add_capsule_to(parent: Node3D, label: String, position: Vector3, radius: float, height: float, material: Material) -> MeshInstance3D:
+	var mesh := MeshInstance3D.new()
+	mesh.name = label
+	var capsule := CapsuleMesh.new()
+	capsule.radius = radius
+	capsule.height = height
+	mesh.mesh = capsule
+	mesh.position = position
+	mesh.material_override = material
+	parent.add_child(mesh)
+	return mesh
+
 func _add_box_mesh(parent: Node3D, label: String, position: Vector3, size: Vector3, material: Material) -> void:
 	var mesh := MeshInstance3D.new()
 	mesh.name = label
@@ -413,6 +436,97 @@ func _add_box_mesh(parent: Node3D, label: String, position: Vector3, size: Vecto
 
 func skin_shadow_material() -> StandardMaterial3D:
 	return _material(Color(0.12, 0.075, 0.07), 0.98)
+
+func _add_weathered_house_details() -> void:
+	var wood_dark := _material(Color(0.055, 0.045, 0.04), 0.98)
+	var wood_mid := _material(Color(0.19, 0.12, 0.075), 0.98)
+	var glass := _material(Color(0.018, 0.04, 0.065), 0.42, 0.18)
+	var window_glow := _material(Color(0.5, 0.22, 0.065), 0.68)
+	window_glow.emission_enabled = true
+	window_glow.emission = Color(0.24, 0.07, 0.012)
+	window_glow.emission_energy_multiplier = 0.55
+
+	# Boarded windows and irregular planks on grandfather's house.
+	for side in [-1.0, 1.0]:
+		var window_x := -8.0 + side * 3.1
+		_add_box_mesh(self, "Grandpa window dark glass", Vector3(window_x, 2.85, -7.82), Vector3(1.05, 1.0, 0.06), glass)
+		_add_box_mesh(self, "Grandpa window frame top", Vector3(window_x, 3.4, -7.75), Vector3(1.28, 0.09, 0.1), wood_dark)
+		_add_box_mesh(self, "Grandpa window frame bottom", Vector3(window_x, 2.3, -7.75), Vector3(1.28, 0.09, 0.1), wood_dark)
+		_add_box_mesh(self, "Grandpa window frame left", Vector3(window_x - 0.59, 2.85, -7.75), Vector3(0.09, 1.18, 0.1), wood_dark)
+		_add_box_mesh(self, "Grandpa window frame right", Vector3(window_x + 0.59, 2.85, -7.75), Vector3(0.09, 1.18, 0.1), wood_dark)
+		_add_box_mesh(self, "Window cross", Vector3(window_x, 2.85, -7.68), Vector3(0.045, 1.0, 0.045), wood_mid)
+		_add_box_mesh(self, "Window shutter", Vector3(window_x - side * 0.78, 2.85, -7.73), Vector3(0.32, 1.12, 0.13), wood_mid)
+
+	for plank_index in range(9):
+		var plank_y := 0.55 + float(plank_index) * 0.46
+		var plank_x := -8.0 + sin(float(plank_index) * 1.9) * 0.06
+		_add_box_mesh(self, "Warped exterior board " + str(plank_index), Vector3(plank_x, plank_y, -7.79), Vector3(0.07, 0.39, 0.035), wood_mid)
+
+	# Broken boards, loose tiles and a door that looks swollen from rain.
+	_add_box_mesh(self, "Grandfather door panel", Vector3(-8, 1.35, -7.68), Vector3(1.45, 2.5, 0.09), wood_dark)
+	_add_box_mesh(self, "Door diagonal brace", Vector3(-8, 1.35, -7.59), Vector3(1.55, 0.12, 0.06), wood_mid)
+	_add_ellipsoid_to(self, "Rusty door knob", Vector3(-7.42, 1.3, -7.54), Vector3(0.07, 0.07, 0.06), _material(Color(0.31, 0.13, 0.045), 0.55, 0.65))
+
+	# Sparse lit window in the empty cottage, a disturbing sign that someone is home.
+	_add_box_mesh(self, "Cottage distant window", Vector3(14, 2.7, -20.83), Vector3(1.15, 1.0, 0.06), window_glow)
+	_add_box_mesh(self, "Cottage window divider", Vector3(14, 2.7, -20.76), Vector3(0.05, 1.0, 0.05), wood_dark)
+	_add_box_mesh(self, "Cottage window sill", Vector3(14, 2.17, -20.75), Vector3(1.35, 0.08, 0.15), wood_dark)
+
+	# A rusty warning sign hangs crookedly beside the lane.
+	_add_rod(self, Vector3(2.5, 3.2, 9.0), Vector3(2.5, 2.4, 9.0), 0.045, wood_dark)
+	_add_box_mesh(self, "Crooked warning plank", Vector3(2.55, 2.65, 8.95), Vector3(1.4, 0.42, 0.11), wood_mid)
+
+func _add_village_lamps() -> void:
+	var iron := _material(Color(0.035, 0.043, 0.055), 0.58, 0.65)
+	var glass := _material(Color(0.78, 0.34, 0.11), 0.5)
+	glass.emission_enabled = true
+	glass.emission = Color(0.9, 0.19, 0.035)
+	glass.emission_energy_multiplier = 1.1
+	for lamp_position in [Vector3(-5.0, 0.0, 17.0), Vector3(5.5, 0.0, -6.0), Vector3(19.0, 0.0, -25.0)]:
+		_add_rod(self, lamp_position, lamp_position + Vector3(0, 4.1, 0), 0.075, iron)
+		_add_rod(self, lamp_position + Vector3(0, 4.05, 0), lamp_position + Vector3(0.52, 4.05, -0.15), 0.055, iron)
+		_add_ellipsoid_to(self, "Old street lamp glass", lamp_position + Vector3(0.52, 3.88, -0.15), Vector3(0.17, 0.23, 0.17), glass)
+		_add_point_light(lamp_position + Vector3(0.52, 3.7, -0.15), Color(0.9, 0.36, 0.13), 0.48, 7.5)
+
+func _add_dead_grass_and_rubble() -> void:
+	var grass_material := _material(Color(0.11, 0.13, 0.075), 1.0)
+	var dry_material := _material(Color(0.23, 0.17, 0.095), 1.0)
+	var rock_material := _material(Color(0.16, 0.17, 0.16), 0.98)
+	for index in range(38):
+		var x := sin(float(index) * 7.31) * 17.0
+		var z := cos(float(index) * 3.77) * 39.0
+		if absf(x) < 3.7:
+			x += 5.2 if x >= 0.0 else -5.2
+		var base := Vector3(x, 0.03, z)
+		_add_rod(self, base, base + Vector3(0.09, 0.26 + fmod(float(index) * 0.07, 0.22), 0.02), 0.018, grass_material)
+		_add_rod(self, base, base + Vector3(-0.1, 0.19 + fmod(float(index) * 0.05, 0.19), -0.03), 0.015, dry_material)
+	for index in range(15):
+		var x := sin(float(index) * 5.2) * 22.0
+		var z := cos(float(index) * 8.1) * 35.0
+		var stone := _add_ellipsoid_to(self, "Roadside broken stone", Vector3(x, 0.06, z), Vector3(0.25, 0.12, 0.19), rock_material)
+		stone.rotation.y = float(index) * 0.77
+	_add_box_mesh(self, "Broken fence plank on ground", Vector3(10.2, 0.08, 4.0), Vector3(2.2, 0.08, 0.16), dry_material)
+	_add_box_mesh(self, "Fallen fence post", Vector3(9.8, 0.09, 4.5), Vector3(0.14, 0.1, 1.1), wood_material_for_debris())
+
+func _add_power_poles_and_wires() -> void:
+	var pole := _material(Color(0.12, 0.085, 0.055), 0.99)
+	var wire := _material(Color(0.022, 0.025, 0.03), 0.78, 0.45)
+	for pole_position in [Vector3(-7.5, 0.0, 19.0), Vector3(-7.5, 0.0, -8.0), Vector3(-7.5, 0.0, -35.0)]:
+		_add_rod(self, pole_position, pole_position + Vector3(0, 6.2, 0), 0.14, pole)
+		_add_rod(self, pole_position + Vector3(-0.62, 5.8, 0), pole_position + Vector3(0.62, 5.8, 0), 0.065, pole)
+	for index in range(2):
+		var z1 := 19.0 - float(index) * 27.0
+		var z2 := z1 - 27.0
+		_add_rod(self, Vector3(-7.5, 5.8, z1), Vector3(-7.5, 5.35, z2), 0.012, wire)
+
+func _add_puddles() -> void:
+	var water := _material(Color(0.025, 0.043, 0.055), 0.16, 0.38)
+	for puddle_position in [Vector3(2.6, -0.015, 14.0), Vector3(-3.0, -0.012, -2.0), Vector3(4.0, -0.01, -19.0), Vector3(-5.0, -0.01, -32.0)]:
+		var puddle := _add_ellipsoid_to(self, "Cold roadside puddle", puddle_position, Vector3(1.35, 0.025, 0.62), water)
+		puddle.rotation.y = 0.35
+
+func wood_material_for_debris() -> StandardMaterial3D:
+	return _material(Color(0.17, 0.105, 0.06), 0.99)
 
 func _add_phantom(name_text: String, dialogue_text: String, position: Vector3) -> void:
 	var phantom = PhantomScript.new()
@@ -440,8 +554,12 @@ func _add_display_sphere(parent: Node3D, position: Vector3, radius: float, mater
 	mesh.material_override = material
 	parent.add_child(mesh)
 
-func _material(color: Color) -> StandardMaterial3D:
+func _material(color: Color, roughness: float = 0.92, metallic: float = 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	material.roughness = 0.92
+	material.roughness = roughness
+	material.metallic = metallic
+	if _chapter_one_visuals and _grunge_texture != null and roughness > 0.8:
+		material.albedo_texture = _grunge_texture
+		material.uv1_scale = Vector3(3.0, 3.0, 3.0)
 	return material
