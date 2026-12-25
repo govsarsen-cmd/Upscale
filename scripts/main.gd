@@ -521,6 +521,23 @@ func _run_headless_smoke_test() -> void:
 			push_error("The first-chapter map landmark is missing: " + landmark_name)
 			get_tree().quit(1)
 			return
+	var well_detail: Node3D = village_expansion.get_node_or_null("OldVillageWell") as Node3D
+	var farm_detail: Node3D = village_expansion.get_node_or_null("OldFarmYard") as Node3D
+	for required_detail in [
+		{"root": well_detail, "node": "Well_Bucket"},
+		{"root": well_detail, "node": "Well_Roof_LeftSlope"},
+		{"root": farm_detail, "node": "Yard_RainBarrel"},
+		{"root": farm_detail, "node": "Yard_WaterTrough"}
+	]:
+		var detail_root: Node3D = required_detail["root"] as Node3D
+		if detail_root == null or detail_root.get_node_or_null(str(required_detail["node"])) == null:
+			push_error("A village environment detail is missing: " + str(required_detail["node"]))
+			get_tree().quit(1)
+			return
+	if village_expansion.get_node_or_null("ForestBrush_0") == null or village_expansion.get_node_or_null("Road_DrainGrate_0") == null:
+		push_error("Forest or road environment dressing is incomplete.")
+		get_tree().quit(1)
+		return
 	for body_name in ["AbandonedBusStop", "OldVillageWell", "West_AbandonedHouse", "East_AbandonedHouse", "South_AbandonedHouse"]:
 		if not (village_expansion.get_node_or_null(body_name) is StaticBody3D):
 			push_error("A village landmark is missing its collision body: " + body_name)
