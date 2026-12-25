@@ -50,9 +50,15 @@ func _ready() -> void:
 	flashlight.rotation_degrees = Vector3(-3, 0, 0)
 	flashlight.light_color = Color(0.86, 0.91, 1.0)
 	flashlight.light_energy = 3.2
-	flashlight.spot_range = 23.0
-	flashlight.spot_angle = 38.0
+	flashlight.spot_range = 25.0
+	flashlight.spot_angle = 34.0
+	flashlight.spot_angle_attenuation = 1.45
+	flashlight.light_size = 0.045
+	flashlight.light_volumetric_fog_energy = 0.55
 	flashlight.shadow_enabled = true
+	flashlight.shadow_bias = 0.045
+	flashlight.shadow_normal_bias = 1.25
+	flashlight.shadow_blur = 1.2
 	camera.add_child(flashlight)
 
 	interaction_ray = RayCast3D.new()
