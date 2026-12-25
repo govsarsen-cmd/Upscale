@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 			var direction := to_sound.normalized()
 			velocity.x = direction.x * move_speed
 			velocity.z = direction.z * move_speed
-			rotation.y = atan2(direction.x, direction.z)
+			rotation.y = atan2(direction.x, direction.z) + PI
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 2.0)
 			velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 2.0)
@@ -75,7 +75,7 @@ func _physics_process(delta: float) -> void:
 			home_direction = home_direction.normalized()
 			velocity.x = home_direction.x * 1.15
 			velocity.z = home_direction.z * 1.15
-			rotation.y = atan2(home_direction.x, home_direction.z)
+			rotation.y = atan2(home_direction.x, home_direction.z) + PI
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, move_speed * delta)
 			velocity.z = move_toward(velocity.z, 0.0, move_speed * delta)
