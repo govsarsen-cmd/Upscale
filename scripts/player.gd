@@ -20,6 +20,8 @@ var controls_locked := false
 var _noise_tick := 0.0
 var _noise_boost := 0.0
 var _noise_boost_timer := 0.0
+var _noise_burst_state := "ТИХО"
+var _jump_key_was_down := false
 var _target_camera_height := 1.58
 var gravity := 9.8
 var _body_capsule: CapsuleShape3D
@@ -127,8 +129,10 @@ func _physics_process(delta: float) -> void:
 	var speed := CROUCH_SPEED if crouching else (SPRINT_SPEED if sprinting else WALK_SPEED)
 	var direction := (global_transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
 
-	if Input.is_key_pressed(KEY_SPACE):
+	var jump_key_down := Input.is_key_pressed(KEY_SPACE)
+	if jump_key_down and not _jump_key_was_down:
 		_try_jump()
+	_jump_key_was_down = jump_key_down
 
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -159,7 +163,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor() and crouching:
 		movement_state = "ПРИСЕДАНИЕ"
 	elif _noise_boost_timer > 0.0 and _noise_boost >= 0.68:
-		movement_state = "ПРЫЖОК"
+		movement_state = _noise_burst_state
 	elif sprinting:
 		movement_state = "БЕГ"
 	elif input_vector.length() > 0.0:
@@ -183,7 +187,8 @@ func _emit_noise_burst(strength: float, duration: float, source: String) -> void
 	_noise_boost = maxf(_noise_boost, strength)
 	_noise_boost_timer = maxf(_noise_boost_timer, duration)
 	noise_level = maxf(noise_level, strength)
-	movement_state = "ПРЫЖОК" if source == "прыжок" else "ПРИЗЕМЛЕНИЕ"
+	_noise_burst_state = "ПРЫЖОК" if source == "прыжок" else "ПРИЗЕМЛЕНИЕ"
+	movement_state = _noise_burst_state
 	GameState.emit_noise(global_position, strength, source)
 
 func _toggle_crouch() -> void:
