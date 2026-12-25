@@ -1,0 +1,308 @@
+extends Node3D
+class_name TeshevleVillageMapExpansion
+
+var _path_material: StandardMaterial3D
+var _path_edge_material: StandardMaterial3D
+var _stone_material: StandardMaterial3D
+var _wood_material: StandardMaterial3D
+var _wood_dark_material: StandardMaterial3D
+var _roof_material: StandardMaterial3D
+var _wall_material_a: StandardMaterial3D
+var _wall_material_b: StandardMaterial3D
+var _glass_material: StandardMaterial3D
+var _metal_material: StandardMaterial3D
+var _grass_material: StandardMaterial3D
+var _ditch_material: StandardMaterial3D
+
+func build() -> void:
+	add_to_group("chapter_one_map_expansion")
+	_create_materials()
+	_build_path_network()
+	_build_road_details()
+	_build_bus_stop()
+	_build_village_well()
+	_build_outskirts_houses()
+	_build_farm_yard()
+	_build_forest_boundary()
+
+
+func _create_materials() -> void:
+	_path_material = _material(Color(0.19, 0.155, 0.115), 1.0)
+	_path_edge_material = _material(Color(0.115, 0.105, 0.082), 1.0)
+	_stone_material = _material(Color(0.22, 0.23, 0.21), 0.98)
+	_wood_material = _material(Color(0.19, 0.125, 0.075), 0.98)
+	_wood_dark_material = _material(Color(0.07, 0.055, 0.045), 0.98)
+	_roof_material = _material(Color(0.095, 0.075, 0.068), 0.96)
+	_wall_material_a = _material(Color(0.21, 0.205, 0.17), 0.98)
+	_wall_material_b = _material(Color(0.16, 0.18, 0.17), 0.98)
+	_glass_material = _material(Color(0.025, 0.045, 0.06), 0.44, 0.12)
+	_metal_material = _material(Color(0.08, 0.095, 0.10), 0.58, 0.68)
+	_grass_material = _material(Color(0.095, 0.115, 0.065), 1.0)
+	_ditch_material = _material(Color(0.045, 0.055, 0.05), 1.0)
+
+
+func _build_path_network() -> void:
+	# The paths connect the existing objectives without moving their trigger volumes.
+	_add_path_segment("Path_To_GrandpaHouse", Vector3(-1.5, 0.0, -7.5), Vector3(-7.8, 0.0, -8.0), 2.25)
+	_add_path_segment("Path_To_OldYard", Vector3(1.0, 0.0, 12.5), Vector3(10.7, 0.0, 10.1), 2.55)
+	_add_path_segment("Path_To_BatteryCache", Vector3(-1.0, 0.0, 9.0), Vector3(-16.4, 0.0, 9.0), 1.75)
+	_add_path_segment("Path_To_AbandonedWell", Vector3(-16.4, 0.0, 9.0), Vector3(-20.0, 0.0, -2.0), 1.55)
+	_add_path_segment("Path_To_EmptyCottage", Vector3(0.7, 0.0, -22.5), Vector3(10.5, 0.0, -23.8), 1.9)
+	_add_path_segment("Path_To_CottagePorch", Vector3(10.5, 0.0, -23.8), Vector3(14.0, 0.0, -20.8), 1.65)
+	_add_path_segment("Path_To_Barn", Vector3(1.8, 0.0, 0.0), Vector3(14.5, 0.0, 2.8), 1.9)
+	_add_path_segment("Path_To_YuziBicycle", Vector3(0.0, 0.0, -26.0), Vector3(0.0, 0.0, -33.0), 1.7)
+
+
+func _add_path_segment(path_name: String, start: Vector3, finish: Vector3, width: float) -> void:
+	var direction := finish - start
+	var path_length := Vector2(direction.x, direction.z).length()
+	if path_length < 0.5:
+		return
+	var midpoint := (start + finish) * 0.5
+	var path := _box(path_name, Vector3(midpoint.x, -0.012, midpoint.z), Vector3(width, 0.035, path_length + 0.2), _path_material)
+	path.rotation.y = atan2(direction.x, direction.z)
+	path.add_to_group("chapter_one_map_route")
+
+	var left_edge := _box(path_name + "_left_worn_edge", Vector3(midpoint.x - width * 0.5, 0.008, midpoint.z), Vector3(0.10, 0.018, path_length), _path_edge_material)
+	var right_edge := _box(path_name + "_right_worn_edge", Vector3(midpoint.x + width * 0.5, 0.008, midpoint.z), Vector3(0.10, 0.018, path_length), _path_edge_material)
+	left_edge.rotation.y = path.rotation.y
+	right_edge.rotation.y = path.rotation.y
+
+	var stone_count: int = int(path_length / 2.8)
+	for stone_index in range(stone_count):
+		var along := (float(stone_index) + 0.5) / maxf(float(stone_count), 1.0)
+		var side := -1.0 if stone_index % 2 == 0 else 1.0
+		var stone_position := start.lerp(finish, along) + Vector3(side * width * 0.22, 0.035, 0.0)
+		var stone := _ellipsoid(path_name + "_gravel_" + str(stone_index), stone_position, Vector3(0.13, 0.035, 0.19), _stone_material)
+		stone.rotation.y = float(stone_index) * 0.73
+
+
+func _build_road_details() -> void:
+	# Worn wheel tracks and a few patches break up the large flat road surface.
+	_box("Road_WheelTrack_Left", Vector3(-1.22, 0.087, -1.0), Vector3(0.12, 0.012, 76.0), _path_edge_material)
+	_box("Road_WheelTrack_Right", Vector3(1.22, 0.087, -1.0), Vector3(0.12, 0.012, 76.0), _path_edge_material)
+	_box("Road_Repair_Patch_01", Vector3(-0.45, 0.091, 13.0), Vector3(1.15, 0.014, 2.2), _path_edge_material, Vector3(0.0, -0.08, 0.0))
+	_box("Road_Repair_Patch_02", Vector3(0.85, 0.091, -16.0), Vector3(1.35, 0.014, 1.7), _path_edge_material, Vector3(0.0, 0.11, 0.0))
+	_box("Roadside_Drain_East", Vector3(3.7, -0.012, -1.0), Vector3(0.42, 0.025, 79.0), _ditch_material)
+	_box("Roadside_Drain_West", Vector3(-3.7, -0.012, -1.0), Vector3(0.34, 0.025, 74.0), _ditch_material)
+	for marker_index in range(7):
+		var z_position := 34.0 - float(marker_index) * 11.0
+		_box("Roadside_Reflector_" + str(marker_index), Vector3(3.15, 0.38, z_position), Vector3(0.12, 0.48, 0.09), _metal_material)
+		_box("Roadside_Reflector_West_" + str(marker_index), Vector3(-3.15, 0.38, z_position - 3.0), Vector3(0.12, 0.48, 0.09), _metal_material)
+
+
+func _build_bus_stop() -> void:
+	var stop := Node3D.new()
+	stop.name = "AbandonedBusStop"
+	stop.position = Vector3(8.1, 0.0, 18.0)
+	stop.add_to_group("chapter_one_map_landmark")
+	add_child(stop)
+
+	for post_position in [Vector3(-1.55, 1.2, -0.7), Vector3(1.55, 1.2, -0.7), Vector3(-1.55, 1.2, 0.7), Vector3(1.55, 1.2, 0.7)]:
+		_cylinder_on(stop, "BusStop_RustedPost", post_position, 0.055, 0.07, 2.4, _metal_material)
+	_box_on(stop, "BusStop_Roof", Vector3(0.0, 2.48, 0.0), Vector3(3.6, 0.18, 1.85), _roof_material)
+	_box_on(stop, "BusStop_BackBoard", Vector3(0.0, 1.42, -0.72), Vector3(3.15, 1.95, 0.10), _wood_dark_material)
+	_box_on(stop, "BusStop_BenchSeat", Vector3(0.0, 0.58, -0.15), Vector3(2.55, 0.12, 0.52), _wood_material)
+	_box_on(stop, "BusStop_BenchLegLeft", Vector3(-0.95, 0.28, -0.15), Vector3(0.10, 0.56, 0.10), _metal_material)
+	_box_on(stop, "BusStop_BenchLegRight", Vector3(0.95, 0.28, -0.15), Vector3(0.10, 0.56, 0.10), _metal_material)
+	_box_on(stop, "BusStop_RouteSign", Vector3(1.85, 1.65, 0.0), Vector3(0.10, 1.25, 0.72), _wood_material)
+	_label_on(stop, "BusStop_Label", "ОСТАНОВКА\nАВТОБУС НЕ ХОДИТ", Vector3(0.0, 1.62, -0.645), 25, Color(0.62, 0.56, 0.43))
+
+
+func _build_village_well() -> void:
+	var well := Node3D.new()
+	well.name = "OldVillageWell"
+	well.position = Vector3(-20.0, 0.0, -2.0)
+	well.add_to_group("chapter_one_map_landmark")
+	add_child(well)
+
+	_cylinder_on(well, "Well_DarkWater", Vector3(0.0, 0.48, 0.0), 0.58, 0.68, 0.08, _ditch_material)
+	for stone_index in range(10):
+		var angle := TAU * float(stone_index) / 10.0
+		var stone_position := Vector3(cos(angle) * 0.68, 0.38, sin(angle) * 0.68)
+		var stone := _box_on(well, "Well_Stone_" + str(stone_index), stone_position, Vector3(0.48, 0.48, 0.30), _stone_material)
+		stone.rotation.y = angle
+	_cylinder_on(well, "Well_LeftSupport", Vector3(-0.78, 1.35, 0.0), 0.08, 0.08, 1.65, _wood_dark_material)
+	_cylinder_on(well, "Well_RightSupport", Vector3(0.78, 1.35, 0.0), 0.08, 0.08, 1.65, _wood_dark_material)
+	_box_on(well, "Well_Roof", Vector3(0.0, 2.25, 0.0), Vector3(2.0, 0.16, 1.6), _roof_material)
+	_cylinder_on(well, "Well_Winch", Vector3(0.0, 1.55, 0.0), 0.055, 0.055, 1.9, _metal_material)
+	_add_well_rope(well)
+
+
+func _add_well_rope(parent: Node3D) -> void:
+	var rope_material := _material(Color(0.22, 0.18, 0.12), 1.0)
+	var rope := _cylinder_on(parent, "Well_Rope", Vector3(0.0, 0.95, 0.0), 0.018, 0.018, 1.05, rope_material)
+	rope.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+
+
+func _build_outskirts_houses() -> void:
+	_build_distant_house("West_AbandonedHouse", Vector3(-28.5, 0.0, -25.0), _wall_material_a, _roof_material, "ДОМ № 4")
+	_build_distant_house("East_AbandonedHouse", Vector3(29.0, 0.0, -13.5), _wall_material_b, _roof_material, "НЕ ЗВОНИ")
+	_build_distant_house("South_AbandonedHouse", Vector3(-27.0, 0.0, 23.0), _wall_material_b, _roof_material, "")
+
+
+func _build_distant_house(house_name: String, origin: Vector3, wall_material: Material, roof_material: Material, sign_text: String) -> void:
+	var house := Node3D.new()
+	house.name = house_name
+	house.position = origin
+	house.add_to_group("chapter_one_map_landmark")
+	add_child(house)
+
+	_box_on(house, "House_Walls", Vector3(0.0, 2.0, 0.0), Vector3(7.4, 4.0, 6.4), wall_material)
+	_box_on(house, "House_FrontDoor", Vector3(0.0, 1.05, 3.24), Vector3(1.0, 2.1, 0.12), _wood_dark_material)
+	_box_on(house, "House_FrontWindow_Left", Vector3(-2.0, 2.45, 3.27), Vector3(1.15, 1.05, 0.08), _glass_material)
+	_box_on(house, "House_FrontWindow_Right", Vector3(2.0, 2.45, 3.27), Vector3(1.15, 1.05, 0.08), _glass_material)
+	_box_on(house, "House_WindowSill_Left", Vector3(-2.0, 1.88, 3.34), Vector3(1.42, 0.10, 0.18), _wood_dark_material)
+	_box_on(house, "House_WindowSill_Right", Vector3(2.0, 1.88, 3.34), Vector3(1.42, 0.10, 0.18), _wood_dark_material)
+	var left_roof := _box_on(house, "House_Roof_Left", Vector3(-1.68, 4.28, 0.0), Vector3(4.0, 0.20, 6.9), roof_material)
+	left_roof.rotation_degrees.z = 27.0
+	var right_roof := _box_on(house, "House_Roof_Right", Vector3(1.68, 4.28, 0.0), Vector3(4.0, 0.20, 6.9), roof_material)
+	right_roof.rotation_degrees.z = -27.0
+	_box_on(house, "House_Chimney", Vector3(-2.35, 4.72, -1.7), Vector3(0.48, 1.2, 0.5), _stone_material)
+	_box_on(house, "House_PorchCanopy", Vector3(0.0, 2.45, 3.9), Vector3(2.4, 0.13, 1.35), _wood_dark_material)
+	_cylinder_on(house, "House_PorchPost_Left", Vector3(-1.0, 1.2, 4.35), 0.055, 0.065, 2.4, _wood_dark_material)
+	_cylinder_on(house, "House_PorchPost_Right", Vector3(1.0, 1.2, 4.35), 0.055, 0.065, 2.4, _wood_dark_material)
+	if not sign_text.is_empty():
+		_label_on(house, "House_NumberPlate", sign_text, Vector3(0.0, 2.95, 3.34), 24, Color(0.55, 0.50, 0.40))
+
+
+func _build_farm_yard() -> void:
+	var yard := Node3D.new()
+	yard.name = "OldFarmYard"
+	yard.position = Vector3(24.5, 0.0, 8.0)
+	yard.add_to_group("chapter_one_map_landmark")
+	add_child(yard)
+
+	# Leaning woodpile and a broken handcart give the barn a readable silhouette.
+	for log_index in range(5):
+		var log := _cylinder_on(yard, "Firewood_Log_" + str(log_index), Vector3(-1.25 + float(log_index % 2) * 0.12, 0.28 + float(log_index / 2) * 0.22, -0.65 + float(log_index % 3) * 0.20), 0.11, 0.14, 1.85, _wood_material)
+		log.rotation_degrees = Vector3(90.0, 0.0, float(log_index) * 4.0)
+	_box_on(yard, "Handcart_Bed", Vector3(0.0, 0.48, 0.95), Vector3(1.45, 0.14, 1.9), _wood_dark_material)
+	_box_on(yard, "Handcart_Handle_Left", Vector3(-0.48, 0.45, 2.15), Vector3(0.08, 0.08, 1.2), _wood_material)
+	_box_on(yard, "Handcart_Handle_Right", Vector3(0.48, 0.45, 2.15), Vector3(0.08, 0.08, 1.2), _wood_material)
+	_cylinder_on(yard, "Handcart_Wheel_Left", Vector3(-0.82, 0.40, 0.85), 0.42, 0.42, 0.12, _metal_material).rotation_degrees = Vector3(0.0, 0.0, 90.0)
+	_cylinder_on(yard, "Handcart_Wheel_Right", Vector3(0.82, 0.40, 0.85), 0.42, 0.42, 0.12, _metal_material).rotation_degrees = Vector3(0.0, 0.0, 90.0)
+	_box_on(yard, "BrokenCrate", Vector3(1.65, 0.28, -0.4), Vector3(0.75, 0.55, 0.65), _wood_material)
+	_box_on(yard, "BrokenCrate_Lid", Vector3(1.72, 0.59, -0.45), Vector3(0.9, 0.08, 0.72), _wood_dark_material, Vector3(0.0, 0.0, 11.0))
+
+	for fence_index in range(4):
+		var fence_x := -3.2 + float(fence_index) * 2.0
+		_cylinder_on(yard, "YardFencePost_" + str(fence_index), Vector3(fence_x, 0.72, 2.9), 0.065, 0.09, 1.45, _wood_dark_material)
+	_box_on(yard, "YardFenceRail_Top", Vector3(0.0, 1.12, 2.9), Vector3(7.0, 0.12, 0.12), _wood_material)
+	_box_on(yard, "YardFenceRail_Bottom", Vector3(0.0, 0.48, 2.9), Vector3(6.6, 0.10, 0.12), _wood_material)
+
+
+func _build_forest_boundary() -> void:
+	# Repeated low-poly silhouettes frame the playable area without adding physics bodies.
+	var tree_positions: Array[Vector3] = [
+		Vector3(-39.0, 0.0, -39.0), Vector3(-36.0, 0.0, -28.0),
+		Vector3(-41.0, 0.0, -15.0), Vector3(-37.0, 0.0, -2.0),
+		Vector3(-40.0, 0.0, 12.0), Vector3(-36.5, 0.0, 27.0),
+		Vector3(-40.0, 0.0, 40.0), Vector3(38.0, 0.0, -40.0),
+		Vector3(41.0, 0.0, -27.0), Vector3(37.0, 0.0, -13.0),
+		Vector3(41.0, 0.0, 1.0), Vector3(37.0, 0.0, 15.0),
+		Vector3(40.0, 0.0, 29.0), Vector3(37.0, 0.0, 41.0)
+	]
+	var bark_material := _material(Color(0.055, 0.046, 0.039), 0.99)
+	var canopy_material := _material(Color(0.018, 0.035, 0.029), 1.0)
+	var canopy_alt_material := _material(Color(0.045, 0.052, 0.041), 1.0)
+	for tree_index in range(tree_positions.size()):
+		var tree_position := tree_positions[tree_index]
+		var trunk_height := 4.2 + float(tree_index % 3) * 0.55
+		var trunk := _cylinder("ForestBoundary_Trunk_" + str(tree_index), tree_position + Vector3(0.0, trunk_height * 0.5, 0.0), 0.12, 0.27, trunk_height, bark_material)
+		trunk.rotation.z = sin(float(tree_index) * 1.7) * 0.09
+		_ellipsoid("ForestBoundary_Canopy_" + str(tree_index), tree_position + Vector3(0.0, trunk_height + 0.35, 0.0), Vector3(1.25, 1.9, 1.3), canopy_material if tree_index % 3 != 0 else canopy_alt_material)
+		_ellipsoid("ForestBoundary_CanopySide_" + str(tree_index), tree_position + Vector3(0.72, trunk_height + 0.05, 0.10), Vector3(0.9, 1.2, 1.05), canopy_material)
+
+
+func _box(node_name: String, position: Vector3, size: Vector3, material: Material, rotation_degrees: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = node_name
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = size
+	mesh_instance.mesh = box_mesh
+	mesh_instance.material_override = material
+	mesh_instance.position = position
+	mesh_instance.rotation_degrees = rotation_degrees
+	add_child(mesh_instance)
+	return mesh_instance
+
+
+func _box_on(parent: Node3D, node_name: String, position: Vector3, size: Vector3, material: Material, rotation_degrees: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = node_name
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = size
+	mesh_instance.mesh = box_mesh
+	mesh_instance.material_override = material
+	mesh_instance.position = position
+	mesh_instance.rotation_degrees = rotation_degrees
+	parent.add_child(mesh_instance)
+	return mesh_instance
+
+
+func _cylinder(node_name: String, position: Vector3, top_radius: float, bottom_radius: float, height: float, material: Material) -> MeshInstance3D:
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = node_name
+	var cylinder_mesh := CylinderMesh.new()
+	cylinder_mesh.top_radius = top_radius
+	cylinder_mesh.bottom_radius = bottom_radius
+	cylinder_mesh.height = height
+	cylinder_mesh.radial_segments = 12
+	mesh_instance.mesh = cylinder_mesh
+	mesh_instance.material_override = material
+	mesh_instance.position = position
+	add_child(mesh_instance)
+	return mesh_instance
+
+
+func _cylinder_on(parent: Node3D, node_name: String, position: Vector3, top_radius: float, bottom_radius: float, height: float, material: Material) -> MeshInstance3D:
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = node_name
+	var cylinder_mesh := CylinderMesh.new()
+	cylinder_mesh.top_radius = top_radius
+	cylinder_mesh.bottom_radius = bottom_radius
+	cylinder_mesh.height = height
+	cylinder_mesh.radial_segments = 12
+	mesh_instance.mesh = cylinder_mesh
+	mesh_instance.material_override = material
+	mesh_instance.position = position
+	parent.add_child(mesh_instance)
+	return mesh_instance
+
+
+func _ellipsoid(node_name: String, position: Vector3, scale_value: Vector3, material: Material) -> MeshInstance3D:
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = node_name
+	var sphere_mesh := SphereMesh.new()
+	sphere_mesh.radius = 1.0
+	sphere_mesh.height = 2.0
+	sphere_mesh.radial_segments = 12
+	sphere_mesh.rings = 6
+	mesh_instance.mesh = sphere_mesh
+	mesh_instance.material_override = material
+	mesh_instance.position = position
+	mesh_instance.scale = scale_value
+	add_child(mesh_instance)
+	return mesh_instance
+
+
+func _label_on(parent: Node3D, node_name: String, text_value: String, position: Vector3, size: int, tint: Color) -> void:
+	var label := Label3D.new()
+	label.name = node_name
+	label.text = text_value
+	label.position = position
+	label.font_size = size
+	label.pixel_size = 0.008
+	label.modulate = tint
+	label.outline_size = 6
+	label.outline_modulate = Color(0.025, 0.022, 0.018)
+	parent.add_child(label)
+
+
+func _material(color: Color, roughness: float = 0.92, metallic: float = 0.0) -> StandardMaterial3D:
+	var result := StandardMaterial3D.new()
+	result.albedo_color = color
+	result.roughness = roughness
+	result.metallic = metallic
+	return result
