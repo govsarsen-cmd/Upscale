@@ -483,6 +483,16 @@ func _smoke_enter_trigger(trigger_id: String) -> void:
 func _run_headless_smoke_test() -> void:
 	_start_chapter_one()
 	await get_tree().process_frame
+	if sound_director == null or not sound_director.has_method("play_stepan_screamer") or not sound_director.has_method("play_fiona_screamer") or not sound_director.has_method("play_rustle"):
+		push_error("The procedural horror sound director or its main sound events are missing.")
+		get_tree().quit(1)
+		return
+	var audio_clips: Dictionary = sound_director.get("_clips")
+	for clip_name in ["stepan_scream", "fiona_scream", "rustle", "heavy_step", "light_step"]:
+		if not (audio_clips.get(clip_name) is AudioStreamWAV):
+			push_error("The generated audio clip is missing: " + clip_name)
+			get_tree().quit(1)
+			return
 
 	var grounded := false
 	for _frame_index in range(30):
@@ -625,6 +635,9 @@ func _run_headless_smoke_test() -> void:
 		push_error("Stepan was not created in chapter one.")
 		get_tree().quit(1)
 		return
+	sound_director.call("play_rustle", player.global_position + Vector3(2.0, 0.0, 1.0))
+	sound_director.call("play_stepan_screamer", stepan.global_position)
+	trigger_scare_flash(Color(0.42, 0.008, 0.018))
 	if float(stepan.get("_search_timer")) <= 0.0:
 		push_error("Interacting with the metal can did not make Stepan investigate its noise.")
 		get_tree().quit(1)
@@ -756,6 +769,8 @@ func _run_headless_smoke_test() -> void:
 		return
 	player.leave_hiding()
 	var fiona_character = world.get_node("Fiona")
+	sound_director.call("play_fiona_screamer", fiona_character.global_position)
+	trigger_scare_flash(Color(0.18, 0.015, 0.12))
 	if not fiona_character.has_method("interact"):
 		push_error("Fiona is not directly interactable as a character.")
 		get_tree().quit(1)
