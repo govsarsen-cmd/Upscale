@@ -156,7 +156,7 @@ func _build_outskirts_houses() -> void:
 
 
 func _build_distant_house(house_name: String, origin: Vector3, wall_material: Material, roof_material: Material, sign_text: String) -> void:
-	var house := Node3D.new()
+	var house := StaticBody3D.new()
 	house.name = house_name
 	house.position = origin
 	house.add_to_group("chapter_one_map_landmark")
