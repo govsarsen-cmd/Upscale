@@ -395,6 +395,7 @@ func _on_chapter_finished(chapter_number: int) -> void:
 		_build_chapter()
 		GameState.show_message("СТАРАЯ ШКОЛА — поездка оборвалась у школьных ворот.")
 		await _fade_screen(0.0, 1.1)
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif chapter_number < 3:
 		await get_tree().create_timer(2.8).timeout
 		GameState.begin_chapter(chapter_number + 1)
@@ -573,7 +574,56 @@ func _run_headless_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 
-	print("TESHEVLE_SMOKE_TEST_OK")
+	# Validate chapter two, including its timed hiding objective and Fiona activation.
+	GameState.begin_chapter(2)
+	_build_chapter()
+	await get_tree().process_frame
+	for action_id in ["find_school_key", "hide_from_stepan", "meet_fiona", "escape_school"]:
+		if world.get_node_or_null(action_id) == null:
+			push_error("Missing chapter two interactable: " + action_id)
+			get_tree().quit(1)
+			return
+	if world.get_node_or_null("Stepan") == null or world.get_node_or_null("Fiona") == null:
+		push_error("Chapter two enemies were not created.")
+		get_tree().quit(1)
+		return
+	world.get_node("find_school_key").interact(player)
+	if GameState.current_objective_id() != "hide_from_stepan":
+		push_error("Chapter two did not advance to the hiding objective after finding the key.")
+		get_tree().quit(1)
+		return
+	world.get_node("hide_from_stepan").interact(player)
+	if not player.is_hidden:
+		push_error("Chapter two hiding spot did not hide the player.")
+		get_tree().quit(1)
+		return
+	player.call("_process", 3.1)
+	if GameState.current_objective_id() != "meet_fiona":
+		push_error("Waiting in the chapter two hiding spot did not complete the objective.")
+		get_tree().quit(1)
+		return
+	player.leave_hiding()
+	world.get_node("meet_fiona").interact(player)
+	if GameState.current_objective_id() != "escape_school":
+		push_error("Chapter two did not advance to the escape objective after meeting Fiona.")
+		get_tree().quit(1)
+		return
+
+	# Validate chapter three's complete set of objectives and phantom instances.
+	GameState.begin_chapter(3)
+	_build_chapter()
+	await get_tree().process_frame
+	for action_id in ["leave_ward", "follow_grandpa_phantom", "find_pig_record", "reach_yuzi_phantom", "open_archive"]:
+		if world.get_node_or_null(action_id) == null:
+			push_error("Missing chapter three interactable: " + action_id)
+			get_tree().quit(1)
+			return
+	if get_tree().get_nodes_in_group("hospital_phantoms").size() != 4:
+		push_error("Chapter three must create all four hospital phantoms.")
+		get_tree().quit(1)
+		return
+
+	print("TESHEVLE_FULL_PROJECT_SMOKE_TEST_OK")
 	get_tree().quit(0)
 
 func _show_journal() -> void:
@@ -677,8 +727,17 @@ func player_caught() -> void:
 	if caught_lock or player == null or world == null:
 		return
 	caught_lock = true
+	var caught_player = player
+	caught_player.controls_locked = true
+	caught_player.velocity = Vector3.ZERO
+	caught_player.is_hidden = false
+	caught_player.noise_level = 0.0
+	if caught_player.crouching:
+		caught_player.crouching = false
+		caught_player.call("_apply_stance")
 	GameState.show_message("Степан услышал тебя. Ты вернулся к последней точке.")
-	player.velocity = Vector3.ZERO
-	player.global_position = world.player_spawn + Vector3(0, 0, 1.5)
+	caught_player.global_position = world.player_spawn + Vector3(0, 0, 1.5)
 	await get_tree().create_timer(2.0).timeout
+	if is_instance_valid(caught_player):
+		caught_player.controls_locked = false
 	caught_lock = false
