@@ -425,6 +425,7 @@ func _fade_screen(alpha: float, duration: float) -> void:
 func _run_headless_smoke_test() -> void:
 	_start_chapter_one()
 	await get_tree().process_frame
+	await get_tree().physics_frame
 
 	if noise_bar == null or noise_label == null:
 		push_error("The top noise indicator is missing from the HUD.")
