@@ -259,9 +259,9 @@ func _add_interactable(action_id: String, prompt: String, position: Vector3, col
 	# The box is an invisible raycast target. The visible object is built separately.
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(1.25, 1.25, 1.25)
+	shape.size = Vector3(1.25, 1.8, 1.25)
 	collision.shape = shape
-	collision.position.y = 0.82
+	collision.position.y = 0.9
 	if action_id == "inspect_sign":
 		shape.size = Vector3(2.6, 2.0, 0.65)
 		collision.position = Vector3(0, 2.25, 0)
