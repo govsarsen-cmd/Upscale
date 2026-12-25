@@ -1,6 +1,7 @@
 package com.signallost;
 
 import com.signallost.entity.ModEntities;
+import com.signallost.entity.ModItems;
 import com.signallost.entity.WatcherEntity;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -26,6 +27,7 @@ public class SignalLostMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ModEntities.initialize();
+        ModItems.initialize();
         ServerLifecycleEvents.SERVER_STARTED.register(SignalLostMod::onServerStarted);
     }
 
