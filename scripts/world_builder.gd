@@ -214,7 +214,7 @@ func _build_village() -> void:
 	_add_static_box("Roadside mud", Vector3(-4.3, -0.44, 0), Vector3(3.2, 0.12, 82), Color(0.095, 0.085, 0.075), false)
 
 	_add_open_house("Дом деда", Vector3(-8, 2.5, -12), Vector3(10, 5, 8), Color(0.24, 0.22, 0.19))
-	_add_static_box("Grandpa house roof", Vector3(-8, 5.25, -12), Vector3(11, 0.5, 9), Color(0.105, 0.075, 0.07), false)
+	_add_gabled_roof("Grandpa house", Vector3(-8, 0, -12), Vector2(10.0, 8.0), 5.0, Color(0.105, 0.075, 0.07))
 	_add_static_box("Grandpa table", Vector3(-6.3, 0.58, -12.4), Vector3(1.7, 0.16, 1.0), Color(0.24, 0.16, 0.105), false)
 	_add_static_box("Grandpa chair", Vector3(-9.2, 0.48, -12.2), Vector3(0.7, 0.9, 0.7), Color(0.18, 0.13, 0.09))
 	_add_static_box("Old wardrobe", Vector3(-11.0, 1.2, -11.9), Vector3(1.0, 2.4, 1.1), Color(0.12, 0.09, 0.07))
@@ -356,8 +356,90 @@ func _build_hospital() -> void:
 	_add_phantom("Степан", "Тише... Я всё ещё слышу тебя.", Vector3(0, 0, -22))
 
 func _add_building(label: String, position: Vector3, size: Vector3, color: Color) -> void:
-	_add_static_box(label, position, size, color)
-	_add_static_box(label + " doorway shadow", position + Vector3(0, -0.9, size.z * 0.51), Vector3(1.4, 2.4, 0.15), Color(0.045, 0.04, 0.04), false)
+	var house := Node3D.new()
+	house.name = label
+	house.position = Vector3(position.x, 0.0, position.z)
+	add_child(house)
+
+	var wall_material := _material(color, 0.94)
+	var timber_material := _material(Color(0.105, 0.072, 0.052), 0.96)
+	var glass_material := _material(Color(0.018, 0.032, 0.038), 0.22, 0.12)
+	var stone_material := _material(Color(0.19, 0.20, 0.18), 0.98)
+	var wall_height: float = size.y
+	var half_x: float = size.x * 0.5
+	var half_z: float = size.z * 0.5
+	var front_z: float = half_z - 0.10
+	var door_width: float = 1.8
+	var side_width: float = (size.x - door_width) * 0.5
+
+	_add_building_piece(house, "Foundation", Vector3(0.0, 0.18, 0.0), Vector3(size.x + 0.35, 0.36, size.z + 0.35), stone_material, true)
+	_add_building_piece(house, "Floor", Vector3(0.0, 0.40, 0.0), Vector3(size.x - 0.25, 0.16, size.z - 0.25), timber_material, false)
+	_add_building_piece(house, "BackWall", Vector3(0.0, 0.4 + wall_height * 0.5, -half_z), Vector3(size.x, wall_height, 0.22), wall_material, true)
+	_add_building_piece(house, "LeftWall", Vector3(-half_x, 0.4 + wall_height * 0.5, 0.0), Vector3(0.22, wall_height, size.z), wall_material, true)
+	_add_building_piece(house, "RightWall", Vector3(half_x, 0.4 + wall_height * 0.5, 0.0), Vector3(0.22, wall_height, size.z), wall_material, true)
+	_add_building_piece(house, "FrontWallLeft", Vector3(-door_width * 0.5 - side_width * 0.5, 0.4 + wall_height * 0.5, front_z), Vector3(side_width, wall_height, 0.22), wall_material, true)
+	_add_building_piece(house, "FrontWallRight", Vector3(door_width * 0.5 + side_width * 0.5, 0.4 + wall_height * 0.5, front_z), Vector3(side_width, wall_height, 0.22), wall_material, true)
+	_add_building_piece(house, "FrontLintel", Vector3(0.0, wall_height - 0.05, front_z), Vector3(door_width + 0.1, 0.72, 0.22), wall_material, true)
+
+	# Open, recessed doorway with visible plank door left ajar.
+	_add_building_piece(house, "DoorRecess", Vector3(0.0, 1.45, front_z - 0.12), Vector3(1.62, 2.45, 0.04), timber_material, false)
+	var door := _add_building_piece(house, "DoorLeaf", Vector3(-0.43, 1.48, front_z - 0.22), Vector3(0.82, 2.22, 0.10), _material(Color(0.17, 0.105, 0.065), 0.95), false)
+	door.rotation.y = -0.22
+	_add_building_piece(house, "DoorFrameLeft", Vector3(-door_width * 0.5, 1.65, front_z + 0.05), Vector3(0.14, 2.65, 0.16), timber_material, false)
+	_add_building_piece(house, "DoorFrameRight", Vector3(door_width * 0.5, 1.65, front_z + 0.05), Vector3(0.14, 2.65, 0.16), timber_material, false)
+	_add_building_piece(house, "DoorFrameTop", Vector3(0.0, 2.95, front_z + 0.05), Vector3(2.0, 0.14, 0.16), timber_material, false)
+	_add_building_piece(house, "DoorStep", Vector3(0.0, 0.48, half_z + 0.32), Vector3(2.1, 0.18, 0.72), stone_material, true)
+
+	# Deep windows, frames and crossbars on the front facade.
+	for window_x in [-half_x * 0.53, half_x * 0.53]:
+		_add_building_piece(house, "WindowDark_" + str(window_x), Vector3(window_x, 2.35, front_z - 0.11), Vector3(1.28, 1.08, 0.05), timber_material, false)
+		_add_building_piece(house, "WindowGlass_" + str(window_x), Vector3(window_x, 2.35, front_z - 0.15), Vector3(1.02, 0.82, 0.025), glass_material, false)
+		_add_building_piece(house, "WindowSill_" + str(window_x), Vector3(window_x, 1.78, front_z + 0.02), Vector3(1.48, 0.12, 0.24), timber_material, false)
+		_add_building_piece(house, "WindowTop_" + str(window_x), Vector3(window_x, 2.93, front_z + 0.02), Vector3(1.48, 0.12, 0.18), timber_material, false)
+		_add_building_piece(house, "WindowMullion_" + str(window_x), Vector3(window_x, 2.35, front_z - 0.18), Vector3(0.06, 0.84, 0.04), timber_material, false)
+
+	_add_gabled_roof(label, house.position, Vector2(size.x, size.z), wall_height + 0.45, Color(0.085, 0.065, 0.06), house)
+	_add_building_piece(house, "PorchCanopy", Vector3(0.0, 3.05, half_z + 0.82), Vector3(3.0, 0.16, 1.65), timber_material, false)
+	_add_building_piece(house, "PorchPostLeft", Vector3(-1.28, 1.72, half_z + 1.42), Vector3(0.12, 2.8, 0.12), timber_material, false)
+	_add_building_piece(house, "PorchPostRight", Vector3(1.28, 1.72, half_z + 1.42), Vector3(0.12, 2.8, 0.12), timber_material, false)
+	_add_building_piece(house, "Chimney", Vector3(-half_x * 0.55, wall_height + 1.1, -half_z * 0.25), Vector3(0.62, 1.8, 0.62), stone_material, false)
+	_add_building_piece(house, "ChimneyCap", Vector3(-half_x * 0.55, wall_height + 2.05, -half_z * 0.25), Vector3(0.82, 0.16, 0.82), timber_material, false)
+
+
+func _add_gabled_roof(label: String, origin: Vector3, footprint: Vector2, wall_top: float, roof_color: Color, parent: Node3D = null) -> void:
+	var roof_parent: Node3D = parent if parent != null else self
+	var roof_material := _material(roof_color, 0.92)
+	var half_width: float = footprint.x * 0.27
+	var roof_length: float = footprint.y + 0.8
+	var roof_y: float = wall_top + 0.55
+	var left := _add_building_piece(roof_parent, label + " Roof Left", Vector3(0.0, roof_y, 0.0), Vector3(footprint.x * 0.62, 0.28, roof_length), roof_material, false)
+	left.position.x = -half_width
+	left.rotation.z = deg_to_rad(29.0)
+	var right := _add_building_piece(roof_parent, label + " Roof Right", Vector3(0.0, roof_y, 0.0), Vector3(footprint.x * 0.62, 0.28, roof_length), roof_material, false)
+	right.position.x = half_width
+	right.rotation.z = deg_to_rad(-29.0)
+	_add_building_piece(roof_parent, label + " Roof Ridge", Vector3(0.0, wall_top + 1.62, 0.0), Vector3(0.22, 0.22, roof_length + 0.12), _material(Color(0.055, 0.043, 0.038), 0.98), false)
+
+
+func _add_building_piece(parent: Node3D, label: String, local_position: Vector3, size: Vector3, material: Material, solid: bool) -> MeshInstance3D:
+	var root: Node3D = StaticBody3D.new() if solid else Node3D.new()
+	root.name = label
+	root.position = local_position
+	parent.add_child(root)
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	mesh.mesh = box
+	mesh.material_override = material
+	root.add_child(mesh)
+	if solid:
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		collision.shape = shape
+		root.add_child(collision)
+	return mesh
+
 
 func _add_static_box(label: String, position: Vector3, size: Vector3, color: Color, solid: bool = true, roughness: float = 0.92, metallic: float = 0.0) -> Node3D:
 	var root: Node3D = StaticBody3D.new() if solid else Node3D.new()
