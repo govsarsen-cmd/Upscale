@@ -14,8 +14,10 @@ var _yuzi_rider_pivot: Node3D
 var _bike_wheels: Array[Node3D] = []
 var _bike_clock := 0.0
 var _bike_departing := false
+var _quest_triggers: Array[Area3D] = []
 
 func _process(delta: float) -> void:
+	_scan_quest_triggers()
 	if _village_bike == null:
 		return
 	_bike_clock += delta
@@ -271,6 +273,9 @@ func _add_quest_trigger(action_id: String, position: Vector3, size: Vector3, mes
 	trigger.collision_mask = 1
 	trigger.monitoring = true
 	trigger.monitorable = false
+	trigger.set_meta("quest_action", action_id)
+	trigger.set_meta("quest_message", message)
+	_quest_triggers.append(trigger)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = size
@@ -281,6 +286,19 @@ func _add_quest_trigger(action_id: String, position: Vector3, size: Vector3, mes
 
 func _on_quest_trigger_body_entered(body: Node3D, trigger: Area3D, action_id: String, message: String) -> void:
 	activate_quest_trigger(action_id, body, trigger, message)
+
+func _scan_quest_triggers() -> void:
+	for trigger in _quest_triggers:
+		if not is_instance_valid(trigger) or not trigger.monitoring:
+			continue
+		var action_id := str(trigger.get_meta("quest_action", ""))
+		if action_id.is_empty() or GameState.current_objective_id() != action_id:
+			continue
+		var message := str(trigger.get_meta("quest_message", ""))
+		for body in trigger.get_overlapping_bodies():
+			if body.is_in_group("player"):
+				activate_quest_trigger(action_id, body, trigger, message)
+				break
 
 func activate_quest_trigger(action_id: String, actor: Node, trigger: Area3D, message: String) -> bool:
 	if actor == null or not actor.is_in_group("player"):
