@@ -153,8 +153,8 @@ func _start_grab_scare() -> void:
 	await attack.finished
 
 	if is_instance_valid(victim):
-		victim.call("on_caught")
 		victim.set("controls_locked", false)
+		victim.call("on_caught")
 	_scaring = false
 
 func _on_objective_updated(_objective_text: String) -> void:
