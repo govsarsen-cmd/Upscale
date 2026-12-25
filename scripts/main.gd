@@ -577,15 +577,36 @@ func _run_headless_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 
+	GameState.battery = 55.0
+	var battery_pickup = world.get_node("battery_village_1")
+	battery_pickup.interact(player)
+	if GameState.battery < 84.0 or not battery_pickup.is_queued_for_deletion():
+		push_error("The physical battery pickup did not restore charge and disappear.")
+		get_tree().quit(1)
+		return
+
+	var metal_can = world.get_node("noise_metal_can")
+	metal_can.interact(player)
+	if not metal_can.is_queued_for_deletion():
+		push_error("The metal can did not react to the interaction.")
+		get_tree().quit(1)
+		return
+
 	await get_tree().physics_frame
 	var stepan = world.get_node_or_null("Stepan")
 	if stepan == null:
 		push_error("Stepan was not created in chapter one.")
 		get_tree().quit(1)
 		return
-	GameState.emit_noise(player.global_position, 1.0, "smoke-test noise")
 	if float(stepan.get("_search_timer")) <= 0.0:
-		push_error("Stepan did not react to a loud sound event.")
+		push_error("Interacting with the metal can did not make Stepan investigate its noise.")
+		get_tree().quit(1)
+		return
+
+	var broken_glass = world.get_node("noise_broken_glass")
+	broken_glass.interact(player)
+	if not broken_glass.is_queued_for_deletion() or GameState.last_noise_strength < 0.9:
+		push_error("The broken glass did not emit a loud sound when interacted with.")
 		get_tree().quit(1)
 		return
 
