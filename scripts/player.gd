@@ -28,6 +28,7 @@ var _body_capsule: CapsuleShape3D
 var _body_collision: CollisionShape3D
 var _hide_objective_elapsed := 0.0
 var _hide_objective_completed := false
+var _footstep_audio_timer := 0.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -119,6 +120,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		noise_level = 0.0
 		movement_state = "СКРЫТ" if is_hidden else "ТИХО"
+		_footstep_audio_timer = 0.0
 		return
 
 	var was_on_floor := is_on_floor()
@@ -187,6 +189,19 @@ func _physics_process(delta: float) -> void:
 	if base_noise > 0.0 and _noise_tick >= (0.34 if sprinting else 0.48):
 		_noise_tick = 0.0
 		GameState.emit_noise(global_position, base_noise, "шаги")
+
+	if is_on_floor() and input_vector.length() > 0.05:
+		_footstep_audio_timer -= delta
+		if _footstep_audio_timer <= 0.0:
+			var sound_director := get_tree().get_first_node_in_group("sound_director")
+			if sound_director != null:
+				if crouching:
+					sound_director.call("play_rustle", global_position, 0.24)
+				else:
+					sound_director.call("play_footstep", global_position, sprinting)
+			_footstep_audio_timer = 0.82 if crouching else (0.34 if sprinting else 0.55)
+	else:
+		_footstep_audio_timer = 0.0
 
 func _try_jump() -> bool:
 	if crouching or controls_locked or is_hidden or not is_on_floor():
