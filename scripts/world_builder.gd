@@ -10,6 +10,10 @@ const VillageMapExpansionScene: PackedScene = preload("res://scenes/chapters/vil
 var player_spawn := Vector3(0, 0, 18)
 var _grunge_texture: NoiseTexture2D
 var _surface_normal_texture: NoiseTexture2D
+var _wall_texture: NoiseTexture2D
+var _wood_texture: NoiseTexture2D
+var _floor_texture: NoiseTexture2D
+var _metal_texture: NoiseTexture2D
 var _chapter_one_visuals := false
 var _village_bike: Node3D
 var _yuzi_rider_pivot: Node3D
@@ -207,7 +211,135 @@ func _create_surface_textures() -> void:
 	_surface_normal_texture.as_normal_map = true
 	_surface_normal_texture.bump_strength = 0.62
 	_surface_normal_texture.noise = normal_noise
+	_wall_texture = _make_detail_texture(0.052, 5, 0.48, Color(0.48, 0.48, 0.48), Color(1.0, 1.0, 1.0), false)
+	_wood_texture = _make_detail_texture(0.095, 4, 0.58, Color(0.35, 0.35, 0.35), Color(1.0, 1.0, 1.0), false)
+	_floor_texture = _make_detail_texture(0.032, 5, 0.52, Color(0.42, 0.42, 0.42), Color(1.0, 1.0, 1.0), false)
+	_metal_texture = _make_detail_texture(0.16, 3, 0.62, Color(0.60, 0.60, 0.60), Color(1.0, 1.0, 1.0), false)
 	_chapter_one_visuals = true
+
+
+func _make_detail_texture(frequency: float, octaves: int, gain: float, dark: Color, light: Color, normal_map: bool) -> NoiseTexture2D:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = frequency
+	noise.fractal_octaves = octaves
+	noise.fractal_gain = gain
+	var texture := NoiseTexture2D.new()
+	texture.width = 512
+	texture.height = 512
+	texture.seamless = true
+	texture.generate_mipmaps = true
+	texture.as_normal_map = normal_map
+	texture.noise = noise
+	var gradient := Gradient.new()
+	gradient.set_color(0, dark)
+	gradient.set_color(1, light)
+	texture.color_ramp = gradient
+	return texture
+
+
+func _textured_material(color: Color, texture: Texture2D, uv_scale: Vector3, roughness: float = 0.94, metallic: float = 0.0) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.albedo_texture = texture
+	material.uv1_scale = uv_scale
+	material.roughness = roughness
+	material.metallic = metallic
+	if _surface_normal_texture != null:
+		material.normal_enabled = true
+		material.normal_texture = _surface_normal_texture
+		material.normal_scale = 0.16 if metallic > 0.3 else 0.24
+	return material
+
+
+func _add_textured_detail(parent: Node3D, label: String, position: Vector3, size: Vector3, material: Material, rotation: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = label
+	var box := BoxMesh.new()
+	box.size = size
+	mesh_instance.mesh = box
+	mesh_instance.material_override = material
+	mesh_instance.position = position
+	mesh_instance.rotation_degrees = rotation
+	parent.add_child(mesh_instance)
+	return mesh_instance
+
+
+func _add_interior_furniture_detail(chapter_number: int) -> void:
+	var wood := _textured_material(Color(0.30, 0.19, 0.11), _wood_texture, Vector3(1.4, 1.4, 1.4), 0.96)
+	var wood_dark := _textured_material(Color(0.095, 0.065, 0.045), _wood_texture, Vector3(1.8, 1.8, 1.8), 0.98)
+	var wall := _textured_material(Color(0.28, 0.27, 0.23), _wall_texture, Vector3(2.2, 2.2, 2.2), 0.98)
+	var floor := _textured_material(Color(0.19, 0.15, 0.11), _floor_texture, Vector3(2.0, 2.0, 2.0), 0.98)
+	var metal := _textured_material(Color(0.18, 0.20, 0.20), _metal_texture, Vector3(1.0, 1.0, 1.0), 0.62, 0.68)
+	var fabric := _material(Color(0.23, 0.20, 0.16), 1.0)
+	var paper := _material(Color(0.62, 0.57, 0.43), 0.99)
+	if chapter_number == 1:
+		# Grandfather's table: four turned legs, apron, drawer and iron pulls.
+		for x in [-0.68, 0.68]:
+			for z in [-0.37, 0.37]:
+				_add_textured_detail(self, "GrandpaTable_TurnedLeg_" + str(x) + "_" + str(z), Vector3(-6.3 + x, 0.30, -12.4 + z), Vector3(0.10, 0.56, 0.10), wood_dark)
+		_add_textured_detail(self, "GrandpaTable_Apron", Vector3(-6.3, 0.48, -12.4), Vector3(1.48, 0.16, 0.72), wood_dark)
+		_add_textured_detail(self, "GrandpaTable_DrawerFront", Vector3(-6.3, 0.57, -11.88), Vector3(0.72, 0.19, 0.035), wood)
+		_add_textured_detail(self, "GrandpaTable_DrawerPull", Vector3(-6.3, 0.57, -11.84), Vector3(0.10, 0.035, 0.035), metal)
+		# Bed frame, layered mattress, rumpled blanket and a sagging pillow.
+		for x in [-1.0, 1.0]:
+			for z in [-0.42, 0.42]:
+				_add_textured_detail(self, "GrandpaBed_Leg_" + str(x) + "_" + str(z), Vector3(-5.4 + x, 0.24, -14.3 + z), Vector3(0.13, 0.44, 0.13), wood_dark)
+		_add_textured_detail(self, "GrandpaBed_BedsideRail", Vector3(-5.4, 0.54, -13.78), Vector3(2.15, 0.18, 0.12), wood)
+		_add_textured_detail(self, "GrandpaBed_Mattress", Vector3(-5.4, 0.91, -14.3), Vector3(2.18, 0.18, 0.94), fabric)
+		_add_textured_detail(self, "GrandpaBed_RumpledBlanket", Vector3(-5.4, 1.025, -14.05), Vector3(2.02, 0.07, 0.57), fabric, Vector3(0, 0, -2.0))
+		_add_textured_detail(self, "GrandpaBed_Pillow", Vector3(-5.4, 1.04, -14.92), Vector3(0.78, 0.12, 0.42), paper, Vector3(0, 0, 3.0))
+		# Wardrobe panels, crown moulding, hinges and two old handles.
+		_add_textured_detail(self, "GrandpaWardrobe_Crown", Vector3(-11.0, 2.46, -11.9), Vector3(1.18, 0.13, 1.22), wood)
+		_add_textured_detail(self, "GrandpaWardrobe_Base", Vector3(-11.0, 0.10, -11.9), Vector3(1.12, 0.16, 1.16), wood_dark)
+		for x in [-11.25, -10.75]:
+			_add_textured_detail(self, "GrandpaWardrobe_DoorInset_" + str(x), Vector3(x, 1.22, -11.32), Vector3(0.38, 1.95, 0.035), wood)
+			_add_textured_detail(self, "GrandpaWardrobe_Handle_" + str(x), Vector3(x + 0.16, 1.2, -11.27), Vector3(0.035, 0.18, 0.045), metal)
+		# Chair back and crossbars.
+		for x in [-9.48, -8.92]:
+			_add_textured_detail(self, "GrandpaChair_BackPost_" + str(x), Vector3(x, 1.12, -12.55), Vector3(0.09, 0.92, 0.10), wood_dark)
+		_add_textured_detail(self, "GrandpaChair_Backrest", Vector3(-9.2, 1.48, -12.55), Vector3(0.72, 0.15, 0.12), wood)
+		# Wall shelf with a few old books and ceramic jars.
+		_add_textured_detail(self, "GrandpaShelf_Board", Vector3(-9.8, 2.35, -15.72), Vector3(2.2, 0.12, 0.30), wood_dark)
+		for i in range(4):
+			_add_textured_detail(self, "GrandpaShelf_Book_" + str(i), Vector3(-10.55 + float(i) * 0.34, 2.57, -15.72), Vector3(0.22, 0.34 + float(i % 2) * 0.08, 0.24), paper if i % 2 == 0 else wood)
+		# Wall cracks and damp skirting strips, kept as non-colliding geometry.
+		for i in range(5):
+			_add_textured_detail(self, "GrandpaWall_DampSkirting_" + str(i), Vector3(-10.0 + float(i) * 0.95, 0.22, -15.82), Vector3(0.9, 0.22, 0.06), wall)
+	elif chapter_number == 2:
+		# Classroom desks receive individual tops, metal legs, books and inkwells.
+		for desk_index in range(3):
+			var x := 3.4 + float(desk_index % 2) * 2.2
+			var z := -18.0 - float(desk_index) * 2.0
+			_add_textured_detail(self, "SchoolDesk_Top_" + str(desk_index), Vector3(x, 1.12, z), Vector3(1.75, 0.12, 0.92), wood)
+			for leg_x in [-0.72, 0.72]:
+				for leg_z in [-0.34, 0.34]:
+					_add_textured_detail(self, "SchoolDesk_Leg_" + str(desk_index) + "_" + str(leg_x) + "_" + str(leg_z), Vector3(x + leg_x, 0.55, z + leg_z), Vector3(0.055, 1.05, 0.055), metal)
+			_add_textured_detail(self, "SchoolDesk_Book_" + str(desk_index), Vector3(x - 0.25, 1.22, z), Vector3(0.48, 0.07, 0.34), paper, Vector3(0, 0, -4.0))
+		# Locker doors, ventilation slots and handles.
+		for locker_index in range(4):
+			var x := -9.72 + float(locker_index) * 0.74
+			_add_textured_detail(self, "SchoolLocker_Door_" + str(locker_index), Vector3(x, 1.1, -12.32), Vector3(0.66, 2.05, 0.055), metal)
+			_add_textured_detail(self, "SchoolLocker_Handle_" + str(locker_index), Vector3(x + 0.22, 1.12, -12.27), Vector3(0.035, 0.20, 0.045), wood_dark)
+			for slot in range(3):
+				_add_textured_detail(self, "SchoolLocker_Vent_" + str(locker_index) + "_" + str(slot), Vector3(x, 1.72 + float(slot) * 0.09, -12.265), Vector3(0.30, 0.025, 0.018), wood_dark)
+	else:
+		# Hospital bed rails, undercarriage, casters and instrument tray.
+		for x in [-4.25, -2.55]:
+			for z in [13.0, 15.0]:
+				_add_textured_detail(self, "HospitalBed_Leg_" + str(x) + "_" + str(z), Vector3(x, 0.32, z), Vector3(0.08, 0.58, 0.08), metal)
+				_add_textured_detail(self, "HospitalBed_Caster_" + str(x) + "_" + str(z), Vector3(x, 0.08, z), Vector3(0.18, 0.12, 0.18), wood_dark)
+		_add_textured_detail(self, "HospitalBed_Rail_Left", Vector3(-4.5, 0.92, 14.0), Vector3(0.07, 0.55, 2.8), metal)
+		_add_textured_detail(self, "HospitalBed_Rail_Right", Vector3(-2.3, 0.92, 14.0), Vector3(0.07, 0.55, 2.8), metal)
+		_add_textured_detail(self, "HospitalBed_Mattress", Vector3(-3.4, 0.79, 14.0), Vector3(1.95, 0.18, 3.2), fabric)
+		# Archive cabinet drawers, labels, and file folders.
+		for drawer in range(4):
+			_add_textured_detail(self, "ArchiveCabinet_Drawer_" + str(drawer), Vector3(-5.45, 0.7 + float(drawer) * 0.58, -22.0), Vector3(1.15, 0.48, 0.07), metal)
+			_add_textured_detail(self, "ArchiveCabinet_Label_" + str(drawer), Vector3(-5.45, 0.7 + float(drawer) * 0.58, -21.95), Vector3(0.26, 0.08, 0.025), paper)
+		# Small medicine bottles on the nurse station.
+		for bottle in range(3):
+			var bottle_material := _material(Color(0.35 + float(bottle) * 0.08, 0.48, 0.44), 0.34, 0.08)
+			_add_textured_detail(self, "NurseStation_Bottle_" + str(bottle), Vector3(3.2 + float(bottle) * 0.48, 1.42, -9.0), Vector3(0.16, 0.34, 0.16), bottle_material)
 
 func _build_village() -> void:
 	player_spawn = Vector3(0, 0, 25)
@@ -221,6 +353,7 @@ func _build_village() -> void:
 	_add_static_box("Grandpa chair", Vector3(-9.2, 0.48, -12.2), Vector3(0.7, 0.9, 0.7), Color(0.18, 0.13, 0.09))
 	_add_static_box("Old wardrobe", Vector3(-11.0, 1.2, -11.9), Vector3(1.0, 2.4, 1.1), Color(0.12, 0.09, 0.07))
 	_add_static_box("Old bed", Vector3(-5.4, 0.45, -14.3), Vector3(2.4, 0.8, 1.1), Color(0.2, 0.17, 0.14))
+	_add_interior_furniture_detail(1)
 	_add_point_light(Vector3(-8, 3.8, -12), Color(0.82, 0.58, 0.34), 0.32, 7.0)
 
 	_add_building("Пустой дом", Vector3(14, 2.3, -25), Vector3(9, 4.6, 8), Color(0.19, 0.2, 0.18))
@@ -317,6 +450,7 @@ func _build_school() -> void:
 	_add_ceiling_fixture(Vector3(7, 5.95, -9), Color(0.73, 0.78, 0.67), 0.48, 7.0)
 	_add_ground_fog(Vector3(0, 1.5, -15), Vector3(8.0, 3.2, 5.5), Color(0.48, 0.56, 0.60), 0.055)
 	_add_school_visual_details()
+	_add_interior_furniture_detail(2)
 
 	_add_interactable("find_school_key", "Поднять ключ со стола", Vector3(5, 0, -12.0), Color(0.72, 0.62, 0.3))
 	_add_interactable("hide_from_stepan", "Спрятаться в шкафу", Vector3(-6.5, 0, -18), Color(0.25, 0.48, 0.45))
@@ -352,6 +486,7 @@ func _build_hospital() -> void:
 	_add_ground_fog(Vector3(0, 1.35, -4), Vector3(8.2, 2.8, 5.0), Color(0.42, 0.56, 0.52), 0.07)
 	_add_ground_fog(Vector3(0, 1.25, -19), Vector3(8.0, 2.5, 5.0), Color(0.38, 0.51, 0.48), 0.065)
 	_add_hospital_visual_details()
+	_add_interior_furniture_detail(3)
 
 	_add_quest_trigger("leave_ward", Vector3(3.2, 0, 10), Vector3(3.0, 2.8, 3.0), "Ты вышел из палаты. В коридоре мигает аварийная лампа.")
 	_add_quest_trigger("follow_grandpa_phantom", Vector3(0, 0, -2), Vector3(4.2, 2.8, 4.2), "Фантом деда растворяется, оставляя после себя холодный след.")
