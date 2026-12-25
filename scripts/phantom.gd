@@ -1,14 +1,27 @@
 extends Node3D
 class_name HospitalPhantom
 
+const AnimationPackScript = preload("res://scripts/components/animation_pack.gd")
+
 @export var phantom_name := "Фантом"
 @export_multiline var dialogue := "Ты должен вспомнить."
 var trigger_distance := 3.2
 var triggered := false
+var _animation_pack: TeshevleAnimationPack
+var _ghost_body: Node3D
+var _ghost_head: Node3D
 
 func _ready() -> void:
 	add_to_group("hospital_phantoms")
 	_build_silhouette()
+	_animation_pack = AnimationPackScript.new() as TeshevleAnimationPack
+	_animation_pack.name = "AnimationPack"
+	add_child(_animation_pack)
+	if phantom_name == "Свинья":
+		_animation_pack.configure_floating(self)
+	else:
+		_animation_pack.configure_character(_ghost_body, _ghost_head)
+		_animation_pack.set_motion(&"float", 1.0)
 
 func _process(_delta: float) -> void:
 	if triggered:
@@ -43,6 +56,7 @@ func _build_silhouette() -> void:
 	body.material_override = ghost_material
 	body.position.y = 0.95
 	add_child(body)
+	_ghost_body = body
 
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
@@ -52,6 +66,7 @@ func _build_silhouette() -> void:
 	head.material_override = ghost_material
 	head.position.y = 1.82
 	add_child(head)
+	_ghost_head = head
 
 func _build_pig_ghost(material: Material) -> void:
 	var body := MeshInstance3D.new()
