@@ -5,6 +5,7 @@ const StepanScript = preload("res://scripts/stepan.gd")
 const FionaScript = preload("res://scripts/fiona.gd")
 const PhantomScript = preload("res://scripts/phantom.gd")
 const InteractableScript = preload("res://scripts/interactable.gd")
+const VillageMapExpansionScript = preload("res://scripts/village_map_expansion.gd")
 
 var player_spawn := Vector3(0, 0, 18)
 var _grunge_texture: NoiseTexture2D
@@ -237,6 +238,10 @@ func _build_village() -> void:
 	_add_dead_grass_and_rubble()
 	_add_power_poles_and_wires()
 	_add_puddles()
+	var village_map_expansion: Node3D = VillageMapExpansionScript.new()
+	village_map_expansion.name = "VillageMapExpansion"
+	add_child(village_map_expansion)
+	village_map_expansion.call("build")
 	_add_ground_fog(Vector3(0, 0.55, 9), Vector3(9.0, 1.5, 5.2), Color(0.42, 0.50, 0.67), 0.10)
 	_add_ground_fog(Vector3(3.0, 0.5, -8), Vector3(8.0, 1.3, 4.8), Color(0.36, 0.45, 0.62), 0.085)
 	_add_ground_fog(Vector3(-1.5, 0.55, -26), Vector3(10.0, 1.8, 5.6), Color(0.34, 0.42, 0.61), 0.095)
