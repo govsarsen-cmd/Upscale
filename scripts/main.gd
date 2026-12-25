@@ -336,7 +336,10 @@ func _show_journal() -> void:
 	var entries := Label.new()
 	entries.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	entries.custom_minimum_size = Vector2(620, 300)
-	entries.text = "Пока нет найденных записей." if GameState.journal.is_empty() else "\n\n".join(GameState.journal)
+	var journal_text := ""
+	for entry in GameState.journal:
+		journal_text += str(entry) + "\n\n"
+	entries.text = "Пока нет найденных записей." if journal_text.is_empty() else journal_text
 	column.add_child(entries)
 	_add_menu_button(column, "ЗАКРЫТЬ ЖУРНАЛ", _resume_game)
 
