@@ -1550,6 +1550,8 @@ func _add_weathered_window(side: float, wood_dark: Material, wood_mid: Material,
 	_add_box_mesh(self, "Grandpa window glass", Vector3(window_x, 2.70, -7.94), Vector3(1.12, 1.42, 0.025), glass)
 	_add_box_mesh(self, "Grandpa window frame top", Vector3(window_x, 3.58, -7.90), Vector3(1.50, 0.13, 0.17), wood_dark)
 	_add_box_mesh(self, "Grandpa window frame bottom", Vector3(window_x, 1.82, -7.90), Vector3(1.50, 0.13, 0.17), wood_dark)
+	_add_box_mesh(self, "Grandpa window outer sill", Vector3(window_x, 1.76, -7.89), Vector3(1.66, 0.10, 0.30), wood_mid)
+	_add_box_mesh(self, "Grandpa window drip edge", Vector3(window_x, 1.70, -7.85), Vector3(1.58, 0.045, 0.22), wood_dark)
 	_add_box_mesh(self, "Grandpa window frame left", Vector3(window_x - 0.68, 2.70, -7.90), Vector3(0.13, 1.82, 0.17), wood_dark)
 	_add_box_mesh(self, "Grandpa window frame right", Vector3(window_x + 0.68, 2.70, -7.90), Vector3(0.13, 1.82, 0.17), wood_dark)
 	_add_box_mesh(self, "Grandpa window vertical mullion", Vector3(window_x, 2.70, -7.865), Vector3(0.055, 1.58, 0.06), wood_mid)
@@ -1570,7 +1572,7 @@ func _add_weathered_plank(plank_index: int, wood_mid: Material) -> void:
 	var plank_x: float = facade_x_positions[plank_index % facade_x_positions.size()]
 	var plank_height: float = 4.62 if plank_index != 8 else 3.75
 	var plank_y: float = 2.48 if plank_index != 8 else 1.92
-	var board := _add_box_mesh(self, "Warped exterior board " + str(plank_index), Vector3(plank_x, plank_y, -7.91), Vector3(0.085, plank_height, 0.055), wood_mid)
+	var board := _add_box_mesh(self, "Warped exterior board " + str(plank_index), Vector3(plank_x, plank_y, -7.98), Vector3(0.085, plank_height, 0.055), wood_mid)
 	board.rotation_degrees.z = float((plank_index % 3) - 1) * 1.2
 
 func _add_village_lamps() -> void:
