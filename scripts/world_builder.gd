@@ -119,7 +119,7 @@ func _build_village() -> void:
 	_add_puddles()
 
 
-	_add_interactable("inspect_sign", "Прочитать указатель «Тешевле»", Vector3(0, 0, 20), Color(0.55, 0.42, 0.2))
+	_add_interactable("inspect_sign", "Прочитать указатель «Тешевле»", Vector3(0, 0, 22), Color(0.55, 0.42, 0.2))
 	_add_quest_trigger("enter_grandpa_house", Vector3(-8, 0, -8.25), Vector3(2.4, 2.4, 1.8), "Ты вошёл в дом деда. Внутри пахнет сыростью и старой бумагой.")
 	_add_interactable("read_grandpa_note", "Прочитать записку на столе", Vector3(-6.3, 0, -12.4), Color(0.75, 0.68, 0.45))
 	_add_interactable("hide_wardrobe_village", "Спрятаться в шкафу", Vector3(-11.0, 0, -10.35), Color(0.25, 0.38, 0.34))
@@ -262,6 +262,9 @@ func _add_interactable(action_id: String, prompt: String, position: Vector3, col
 	shape.size = Vector3(1.25, 1.25, 1.25)
 	collision.shape = shape
 	collision.position.y = 0.82
+	if action_id == "inspect_sign":
+		shape.size = Vector3(2.6, 2.0, 0.65)
+		collision.position = Vector3(0, 2.25, 0)
 	item.add_child(collision)
 	_build_interactable_prop(item, action_id, color)
 
@@ -340,7 +343,7 @@ func _build_interactable_prop(item: Node3D, action_id: String, color: Color) -> 
 			var sign_text := Label3D.new()
 			sign_text.name = "Village sign lettering"
 			sign_text.text = "ТЕШЕВЛЕ"
-			sign_text.position = Vector3(0, 2.25, 1.395)
+			sign_text.position = Vector3(0, 2.25, -0.39)
 			sign_text.font_size = 54
 			sign_text.pixel_size = 0.009
 			sign_text.modulate = Color(0.78, 0.68, 0.48)
