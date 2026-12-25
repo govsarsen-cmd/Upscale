@@ -12,7 +12,7 @@ env:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2022
     env:
       VCPKG_ROOT: ${{ github.workspace }}/vcpkg-tool
       VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-bcache
@@ -65,6 +65,16 @@ jobs:
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
+
+      - name: Patch explicit Direct2D and DirectWrite COM pointers
+        shell: pwsh
+        run: |
+          $path = "FlowScale/src/app/MainWindow.cpp"
+          $source = Get-Content $path -Raw
+          $source = $source -replace ', (fTitle_|fSection_|fLabel_|fSmall_|fTiny_|fValue_|fButton_|fCount_),', ', $1.Get(),'
+          $source = $source.Replace('Brush(pal::Text))', 'Brush(pal::Text).Get())')
+          $source = $source.Replace('Brush(pal::Border),', 'Brush(pal::Border).Get(),')
+          Set-Content -Path $path -Value $source -Encoding utf8NoBOM
 
       - name: Configure FlowScale
         shell: pwsh
