@@ -13,6 +13,11 @@ var _head: Node3D
 var _torso: Node3D
 var _left_arm: Node3D
 var _right_arm: Node3D
+var _left_leg: Node3D
+var _right_leg: Node3D
+var _head_rest_rotation := Vector3.ZERO
+var _walk_phase := 0.0
+var _scaring := false
 
 func _ready() -> void:
 	add_to_group("stepan")
@@ -34,19 +39,52 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_model_time += delta
-	if _head != null:
-		_head.rotation.z = sin(_model_time * 0.72) * 0.035
-		_head.rotation.x = sin(_model_time * 0.43) * 0.025
-	if _torso != null:
-		_torso.rotation.z = sin(_model_time * 0.58) * 0.018
-	if _left_arm != null:
-		_left_arm.rotation.z = -0.12 + sin(_model_time * 0.8) * 0.045
-	if _right_arm != null:
-		_right_arm.rotation.z = 0.16 + sin(_model_time * 0.8 + 1.4) * 0.055
+	if _scaring:
+		return
+
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	var moving := active and horizontal_speed > 0.22
+	if moving:
+		var running := _search_timer > 0.0
+		var animation_rate := 9.2 if running else 5.4
+		var intensity := clampf(horizontal_speed / move_speed, 0.18, 1.0)
+		_walk_phase += delta * animation_rate
+		var stride := sin(_walk_phase)
+		var bounce := absf(cos(_walk_phase * 2.0)) * 0.075 * intensity
+
+		_torso.position.y = 1.32 + bounce
+		_torso.rotation.x = lerpf(_torso.rotation.x, 0.075 + absf(stride) * 0.06, delta * 9.0)
+		_torso.rotation.z = sin(_walk_phase * 0.5) * 0.045
+		_head.rotation.x = _head_rest_rotation.x + 0.035 + sin(_walk_phase * 0.5) * 0.045
+		_head.rotation.y = sin(_walk_phase * 0.32) * 0.055
+		_head.rotation.z = _head_rest_rotation.z + sin(_walk_phase * 0.5) * 0.045
+		_left_arm.rotation.x = stride * 0.34 * intensity
+		_right_arm.rotation.x = -stride * 0.34 * intensity
+		_left_arm.rotation.z = -0.12 - absf(stride) * 0.08
+		_right_arm.rotation.z = 0.16 + absf(stride) * 0.08
+		_left_leg.rotation.x = -stride * (0.43 if running else 0.29) * intensity
+		_right_leg.rotation.x = stride * (0.43 if running else 0.29) * intensity
+	else:
+		var breath := sin(_model_time * 1.7)
+		_torso.position.y = lerpf(_torso.position.y, 1.32 + breath * 0.018, delta * 3.5)
+		_torso.rotation.x = lerpf(_torso.rotation.x, sin(_model_time * 0.63) * 0.018, delta * 3.0)
+		_torso.rotation.z = lerpf(_torso.rotation.z, sin(_model_time * 0.42) * 0.025, delta * 2.5)
+		_head.rotation.x = lerpf(_head.rotation.x, _head_rest_rotation.x + sin(_model_time * 0.39) * 0.035, delta * 2.2)
+		_head.rotation.y = lerpf(_head.rotation.y, sin(_model_time * 0.27) * 0.045, delta * 1.8)
+		_head.rotation.z = lerpf(_head.rotation.z, _head_rest_rotation.z + sin(_model_time * 0.72) * 0.045, delta * 2.0)
+		_left_arm.rotation.x = lerpf(_left_arm.rotation.x, sin(_model_time * 0.8) * 0.045, delta * 2.5)
+		_right_arm.rotation.x = lerpf(_right_arm.rotation.x, sin(_model_time * 0.8 + 1.4) * 0.045, delta * 2.5)
+		_left_arm.rotation.z = lerpf(_left_arm.rotation.z, -0.12 + sin(_model_time * 0.8) * 0.045, delta * 2.5)
+		_right_arm.rotation.z = lerpf(_right_arm.rotation.z, 0.16 + sin(_model_time * 0.8 + 1.4) * 0.055, delta * 2.5)
+		_left_leg.rotation.x = lerpf(_left_leg.rotation.x, 0.0, delta * 4.0)
+		_right_leg.rotation.x = lerpf(_right_leg.rotation.x, 0.0, delta * 4.0)
 
 func _physics_process(delta: float) -> void:
 	if GameState.chapter == 1 and GameState.objective_index >= 3:
 		active = true
+	if _scaring:
+		velocity = Vector3.ZERO
+		return
 	if not active:
 		velocity = Vector3.ZERO
 		return
@@ -88,7 +126,36 @@ func _physics_process(delta: float) -> void:
 
 	if not bool(target.get("is_hidden")) and global_position.distance_to(target.global_position) < 1.4 and _search_timer > 0.0:
 		_search_timer = 0.0
-		target.call("on_caught")
+		_start_grab_scare()
+
+func _start_grab_scare() -> void:
+	if _scaring or target == null:
+		return
+	_scaring = true
+	velocity = Vector3.ZERO
+	var victim := target
+	var toward_victim := victim.global_position - global_position
+	toward_victim.y = 0.0
+	if toward_victim.length() > 0.01:
+		toward_victim = toward_victim.normalized()
+		rotation.y = atan2(toward_victim.x, toward_victim.z) + PI
+		GameState.show_message("СТЕПАН БРОСАЕТСЯ НА ТЕБЯ!")
+
+	victim.set("controls_locked", true)
+	var lunge_position := victim.global_position - toward_victim * 0.72
+	var attack := create_tween()
+	attack.set_parallel(true)
+	attack.tween_property(self, "global_position", lunge_position, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	attack.tween_property(_head, "rotation", _head_rest_rotation + Vector3(-0.48, 0.0, 0.0), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	attack.tween_property(_torso, "rotation", Vector3(-0.22, 0.0, 0.0), 0.16)
+	attack.tween_property(_left_arm, "rotation", Vector3(-0.3, 0.0, -0.82), 0.16)
+	attack.tween_property(_right_arm, "rotation", Vector3(-0.3, 0.0, 0.82), 0.16)
+	await attack.finished
+
+	if is_instance_valid(victim):
+		victim.call("on_caught")
+		victim.set("controls_locked", false)
+	_scaring = false
 
 func _on_objective_updated(_objective_text: String) -> void:
 	if GameState.chapter == 1 and GameState.objective_index >= 3:
@@ -160,6 +227,7 @@ func _build_model() -> void:
 	_head.position = Vector3(0.025, 2.47, -0.055)
 	_head.rotation_degrees = Vector3(8, 0, -4)
 	add_child(_head)
+	_head_rest_rotation = _head.rotation
 	_add_capsule_to(_head, "Long skull", Vector3(0, 0.12, 0), 0.205, 0.82, skin)
 	_add_ellipsoid_to(_head, "Narrow jaw", Vector3(0, -0.17, -0.04), Vector3(0.17, 0.23, 0.18), skin_light)
 	_add_ellipsoid_to(_head, "Left cheek bone", Vector3(-0.17, -0.02, -0.11), Vector3(0.075, 0.16, 0.1), skin)
@@ -206,13 +274,22 @@ func _build_model() -> void:
 	_add_ellipsoid_to(_right_arm, "Right wrist", Vector3(0.07, -1.45, -0.02), Vector3(0.07, 0.1, 0.075), skin)
 	_add_hand(_right_arm, Vector3(0.07, -1.58, -0.045), skin, claw, 1.0)
 
-	# Thin, slightly inward-turned legs.
-	_add_capsule("Left thigh", Vector3(-0.15, 0.68, 0.025), 0.095, 0.72, jersey_dark)
-	_add_capsule("Right thigh", Vector3(0.15, 0.68, 0.025), 0.095, 0.72, jersey_dark)
-	_add_capsule("Left shin", Vector3(-0.17, 0.25, -0.015), 0.062, 0.52, skin_shadow)
-	_add_capsule("Right shin", Vector3(0.17, 0.25, -0.015), 0.062, 0.52, skin_shadow)
-	_add_ellipsoid("Left bare foot", Vector3(-0.17, 0.075, -0.095), Vector3(0.11, 0.075, 0.22), claw)
-	_add_ellipsoid("Right bare foot", Vector3(0.17, 0.075, -0.095), Vector3(0.11, 0.075, 0.22), claw)
+	# Hinged legs: the hip pivots allow a visible asymmetrical stalking gait.
+	_left_leg = Node3D.new()
+	_left_leg.name = "LeftLegPivot"
+	_left_leg.position = Vector3(-0.15, 0.84, 0.025)
+	add_child(_left_leg)
+	_add_capsule_to(_left_leg, "Left thigh", Vector3(0.0, -0.12, 0.0), 0.095, 0.72, jersey_dark)
+	_add_capsule_to(_left_leg, "Left shin", Vector3(0.0, -0.52, -0.015), 0.062, 0.52, skin_shadow)
+	_add_ellipsoid_to(_left_leg, "Left bare foot", Vector3(0.0, -0.75, -0.095), Vector3(0.11, 0.075, 0.22), claw)
+
+	_right_leg = Node3D.new()
+	_right_leg.name = "RightLegPivot"
+	_right_leg.position = Vector3(0.15, 0.84, 0.025)
+	add_child(_right_leg)
+	_add_capsule_to(_right_leg, "Right thigh", Vector3(0.0, -0.12, 0.0), 0.095, 0.72, jersey_dark)
+	_add_capsule_to(_right_leg, "Right shin", Vector3(0.0, -0.52, -0.015), 0.062, 0.52, skin_shadow)
+	_add_ellipsoid_to(_right_leg, "Right bare foot", Vector3(0.0, -0.75, -0.095), Vector3(0.11, 0.075, 0.22), claw)
 
 func _add_hand(parent: Node3D, palm_position: Vector3, skin: Material, claw: Material, direction: float) -> void:
 	_add_ellipsoid_to(parent, "Knuckled palm", palm_position, Vector3(0.105, 0.15, 0.07), skin)
