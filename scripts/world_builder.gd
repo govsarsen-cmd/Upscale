@@ -154,11 +154,11 @@ func _add_environment(chapter_number: int) -> void:
 	moon.shadow_bias = 0.035
 	moon.shadow_normal_bias = 1.45
 	moon.shadow_blur = 1.35
-	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	moon.directional_shadow_blend_splits = true
-	moon.directional_shadow_max_distance = 58.0
-	moon.directional_shadow_split_1 = 0.08
-	moon.directional_shadow_split_2 = 0.22
+	moon.directional_shadow_max_distance = 46.0
+	moon.directional_shadow_split_1 = 0.18
+	moon.directional_shadow_split_2 = 0.56
 	moon.directional_shadow_split_3 = 0.48
 	add_child(moon)
 
