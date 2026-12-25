@@ -65,9 +65,6 @@ func _input(event: InputEvent) -> void:
 			KEY_F5:
 				GameState.save_game()
 				GameState.show_message("Игра сохранена.")
-			KEY_F9:
-				if GameState.load_game():
-					GameState.show_message("Сохранение загружено. Перезапустите главу из меню, если позиция не обновилась.")
 
 func _process(delta: float) -> void:
 	GameState.drain_battery(delta)
