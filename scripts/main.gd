@@ -425,7 +425,17 @@ func _fade_screen(alpha: float, duration: float) -> void:
 func _run_headless_smoke_test() -> void:
 	_start_chapter_one()
 	await get_tree().process_frame
-	await get_tree().physics_frame
+
+	var grounded := false
+	for frame_index in range(30):
+		await get_tree().physics_frame
+		if player != null and player.is_on_floor():
+			grounded = true
+			break
+	if not grounded:
+		push_error("Player did not settle on the village ground before the movement test.")
+		get_tree().quit(1)
+		return
 
 	if noise_bar == null or noise_label == null:
 		push_error("The top noise indicator is missing from the HUD.")
