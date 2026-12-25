@@ -11,7 +11,6 @@ var _wall_material_a: StandardMaterial3D
 var _wall_material_b: StandardMaterial3D
 var _glass_material: StandardMaterial3D
 var _metal_material: StandardMaterial3D
-var _grass_material: StandardMaterial3D
 var _ditch_material: StandardMaterial3D
 
 func build() -> void:
@@ -37,7 +36,6 @@ func _create_materials() -> void:
 	_wall_material_b = _material(Color(0.16, 0.18, 0.17), 0.98)
 	_glass_material = _material(Color(0.025, 0.045, 0.06), 0.44, 0.12)
 	_metal_material = _material(Color(0.08, 0.095, 0.10), 0.58, 0.68)
-	_grass_material = _material(Color(0.095, 0.115, 0.065), 1.0)
 	_ditch_material = _material(Color(0.045, 0.055, 0.05), 1.0)
 
 
@@ -183,13 +181,15 @@ func _build_farm_yard() -> void:
 
 	# Leaning woodpile and a broken handcart give the barn a readable silhouette.
 	for log_index in range(5):
-		var log := _cylinder_on(yard, "Firewood_Log_" + str(log_index), Vector3(-1.25 + float(log_index % 2) * 0.12, 0.28 + float(log_index / 2) * 0.22, -0.65 + float(log_index % 3) * 0.20), 0.11, 0.14, 1.85, _wood_material)
+		var log := _cylinder_on(yard, "Firewood_Log_" + str(log_index), Vector3(-1.25 + float(log_index % 2) * 0.12, 0.28 + (float(log_index) / 2.0) * 0.22, -0.65 + float(log_index % 3) * 0.20), 0.11, 0.14, 1.85, _wood_material)
 		log.rotation_degrees = Vector3(90.0, 0.0, float(log_index) * 4.0)
 	_box_on(yard, "Handcart_Bed", Vector3(0.0, 0.48, 0.95), Vector3(1.45, 0.14, 1.9), _wood_dark_material)
 	_box_on(yard, "Handcart_Handle_Left", Vector3(-0.48, 0.45, 2.15), Vector3(0.08, 0.08, 1.2), _wood_material)
 	_box_on(yard, "Handcart_Handle_Right", Vector3(0.48, 0.45, 2.15), Vector3(0.08, 0.08, 1.2), _wood_material)
-	_cylinder_on(yard, "Handcart_Wheel_Left", Vector3(-0.82, 0.40, 0.85), 0.42, 0.42, 0.12, _metal_material).rotation_degrees = Vector3(0.0, 0.0, 90.0)
-	_cylinder_on(yard, "Handcart_Wheel_Right", Vector3(0.82, 0.40, 0.85), 0.42, 0.42, 0.12, _metal_material).rotation_degrees = Vector3(0.0, 0.0, 90.0)
+	var cart_wheel_left := _cylinder_on(yard, "Handcart_Wheel_Left", Vector3(-0.82, 0.40, 0.85), 0.42, 0.42, 0.12, _metal_material)
+	cart_wheel_left.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+	var cart_wheel_right := _cylinder_on(yard, "Handcart_Wheel_Right", Vector3(0.82, 0.40, 0.85), 0.42, 0.42, 0.12, _metal_material)
+	cart_wheel_right.rotation_degrees = Vector3(0.0, 0.0, 90.0)
 	_box_on(yard, "BrokenCrate", Vector3(1.65, 0.28, -0.4), Vector3(0.75, 0.55, 0.65), _wood_material)
 	_box_on(yard, "BrokenCrate_Lid", Vector3(1.72, 0.59, -0.45), Vector3(0.9, 0.08, 0.72), _wood_dark_material, Vector3(0.0, 0.0, 11.0))
 
