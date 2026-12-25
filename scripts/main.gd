@@ -958,6 +958,11 @@ func _run_headless_smoke_test() -> void:
 	player.leave_hiding()
 	fiona_animator.play_action(&"scream", 0.78)
 	fiona_animator.call("_process", 0.12)
+	var fiona_left_arm := fiona_character.get_node("FionaLeftArmPivot") as Node3D
+	if absf(fiona_left_arm.rotation.z) < 0.05:
+		push_error("Fiona's scream animation did not move her arm pivots.")
+		get_tree().quit(1)
+		return
 	sound_director.call("play_fiona_screamer", fiona_character.global_position)
 	trigger_scare_flash(Color(0.18, 0.015, 0.12))
 	if not fiona_character.has_method("interact"):
@@ -1012,8 +1017,16 @@ func _run_headless_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 	var human_phantom := hospital_phantoms[0] as Node3D
-	if human_phantom == null or human_phantom.get_node_or_null("AnimationPack") == null:
-		push_error("Hospital phantoms are missing the shared floating animation component.")
+	var phantom_animator := human_phantom.get_node_or_null("AnimationPack") as TeshevleAnimationPack if human_phantom != null else null
+	var phantom_body := human_phantom.get_node_or_null("PhantomBody") as Node3D if human_phantom != null else null
+	if human_phantom == null or phantom_animator == null or phantom_body == null:
+		push_error("Hospital phantoms are missing the shared floating animation component or rig.")
+		get_tree().quit(1)
+		return
+	var phantom_rest_height := phantom_body.position.y
+	phantom_animator.call("_process", 0.15)
+	if absf(phantom_body.position.y - phantom_rest_height) < 0.001:
+		push_error("The hospital phantom float animation did not advance.")
 		get_tree().quit(1)
 		return
 	await _smoke_enter_trigger("leave_ward")
