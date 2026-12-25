@@ -326,9 +326,7 @@ func _add_yuzi_bicycle(position: Vector3) -> void:
 	var skin := _material(Color(0.43, 0.32, 0.27), 0.98)
 	var skin_light := _material(Color(0.56, 0.42, 0.34), 0.98)
 	var hair := _material(Color(0.34, 0.32, 0.29), 0.98)
-	var dark := _material(Color(0.025, 0.019, 0.02), 0.96)
 	var eye := _material(Color(0.012, 0.01, 0.01), 0.88)
-	var white := _material(Color(0.68, 0.63, 0.52), 0.96)
 	var lamp_glow := _material(Color(0.95, 0.5, 0.19), 0.55)
 	lamp_glow.emission_enabled = true
 	lamp_glow.emission = Color(0.75, 0.22, 0.045)
