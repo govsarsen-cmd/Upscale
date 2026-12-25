@@ -137,7 +137,7 @@ func _add_environment(chapter_number: int) -> void:
 	environment.volumetric_fog_detail_spread = 2.4
 	environment.volumetric_fog_gi_inject = 0.0
 	environment.volumetric_fog_temporal_reprojection_enabled = true
-	environment.volumetric_fog_temporal_reprojection_amount = 0.88
+	environment.volumetric_fog_temporal_reprojection_amount = 0.72
 
 	world_environment.environment = environment
 	add_child(world_environment)
