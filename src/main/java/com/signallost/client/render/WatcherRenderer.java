@@ -14,12 +14,12 @@ public class WatcherRenderer extends MobEntityRenderer<WatcherEntity, WatcherMod
     }
 
     @Override
-    protected Identifier getTexture(WatcherEntity entity) {
+    public Identifier getTexture(WatcherEntity entity) {
         return TEXTURE;
     }
 
     @Override
-    protected boolean hasLabel(WatcherEntity entity) {
+    public boolean hasLabel(WatcherEntity entity) {
         return false;
     }
 }

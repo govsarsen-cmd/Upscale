@@ -3,11 +3,10 @@
   "id": "signallost",
   "version": "${version}",
   "name": "SIGNAL LOST",
-  "description": "An analog horror adventure for Minecraft 1.16.5.",
+  "description": "A first-person analog horror introduction for Minecraft 1.16.5.",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.signallost.SignalLostMod"],
-    "client": ["com.signallost.client.SignalLostClient"]
+    "main": ["com.signallost.SignalLostMod"]
   },
   "depends": {
     "fabricloader": ">=0.11.3",
