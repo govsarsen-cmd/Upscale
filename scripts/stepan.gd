@@ -15,6 +15,8 @@ func _ready() -> void:
 	_last_heard_position = global_position
 	if not GameState.noise_emitted.is_connected(_on_noise_heard):
 		GameState.noise_emitted.connect(_on_noise_heard)
+	if not GameState.objective_updated.is_connected(_on_objective_updated):
+		GameState.objective_updated.connect(_on_objective_updated)
 	var body_shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.38
@@ -69,6 +71,10 @@ func _physics_process(delta: float) -> void:
 	if not bool(target.get("is_hidden")) and global_position.distance_to(target.global_position) < 1.4 and _search_timer > 0.0:
 		_search_timer = 0.0
 		target.call("on_caught")
+
+func _on_objective_updated(_objective_text: String) -> void:
+	if GameState.chapter == 1 and GameState.objective_index >= 3:
+		active = true
 
 func _on_noise_heard(sound_position: Vector3, strength: float, _source: String) -> void:
 	if not active or strength < 0.12:
