@@ -171,7 +171,7 @@ func _build_school() -> void:
 	_add_point_light(Vector3(0, 4.7, -15), Color(0.72, 0.72, 0.58), 1.3, 10.0)
 	_add_point_light(Vector3(-7, 4.1, -22), Color(0.58, 0.66, 0.78), 0.7, 8.0)
 
-	_add_interactable("find_school_key", "Поднять ключ со стола", Vector3(5, 0, -10), Color(0.72, 0.62, 0.3))
+	_add_interactable("find_school_key", "Поднять ключ со стола", Vector3(5, 0, -11.35), Color(0.72, 0.62, 0.3))
 	_add_interactable("hide_from_stepan", "Спрятаться в шкафу", Vector3(-6.5, 0, -18), Color(0.25, 0.48, 0.45))
 	_add_quest_trigger("escape_school", Vector3(0, 0, -30.5), Vector3(4.4, 2.8, 2.5), "Ты выбрался из школы. Позади раздаётся скрежет закрывающейся двери.")
 	_add_interactable("battery_school_1", "Поднять батарейку", Vector3(-8, 0, -23), Color(0.25, 0.65, 0.35))
@@ -203,7 +203,7 @@ func _build_hospital() -> void:
 
 	_add_quest_trigger("leave_ward", Vector3(3.2, 0, 10), Vector3(3.0, 2.8, 3.0), "Ты вышел из палаты. В коридоре мигает аварийная лампа.")
 	_add_quest_trigger("follow_grandpa_phantom", Vector3(0, 0, -2), Vector3(4.2, 2.8, 4.2), "Фантом деда растворяется, оставляя после себя холодный след.")
-	_add_interactable("find_pig_record", "Прочитать медицинскую запись", Vector3(3.6, 0, -23), Color(0.72, 0.68, 0.52))
+	_add_interactable("find_pig_record", "Прочитать медицинскую запись", Vector3(3.6, 0, -24.3), Color(0.72, 0.68, 0.52))
 	_add_quest_trigger("reach_yuzi_phantom", Vector3(3.2, 0, -16), Vector3(4.0, 2.8, 4.0), "Юзя шепчет: «Посмотри в архиве. Там всё началось».")
 	_add_interactable("open_archive", "Открыть архив", Vector3(2.2, 0, -27.5), Color(0.32, 0.42, 0.36))
 	_add_interactable("battery_hospital_1", "Поднять батарейку", Vector3(-4.5, 0, -7), Color(0.25, 0.65, 0.35))
@@ -243,7 +243,7 @@ func _add_static_box(label: String, position: Vector3, size: Vector3, color: Col
 func _add_interactable(action_id: String, prompt: String, position: Vector3, color: Color) -> void:
 	if (action_id.begins_with("battery_") or action_id.begins_with("noise_")) and GameState.collected_items.has(action_id):
 		return
-	var item: Area3D = InteractableScript.new()
+	var item = InteractableScript.new()
 	item.name = action_id
 	item.action_id = action_id
 	item.prompt_text = prompt
@@ -395,7 +395,7 @@ func _build_interactable_prop(item: Node3D, action_id: String, color: Color) -> 
 		"open_archive":
 			var archive_pivot := Node3D.new()
 			archive_pivot.name = "ArchiveDoorPivot"
-			archive_pivot.position = Vector3(-1.2, 0, -1.45)
+			archive_pivot.position = Vector3(-3.2, 0, -1.45)
 			prop.add_child(archive_pivot)
 			_add_box_mesh(archive_pivot, "Archive heavy door", Vector3(1.0, 1.35, 0), Vector3(2.0, 2.7, 0.16), _material(Color(0.11, 0.13, 0.13), 0.72, 0.55))
 			_add_box_mesh(archive_pivot, "Archive door reinforcement", Vector3(1.0, 1.35, -0.095), Vector3(1.65, 2.38, 0.035), dark)
@@ -422,6 +422,7 @@ func _add_school_exit_frame() -> void:
 func _add_hospital_photo() -> void:
 	var frame := _material(Color(0.16, 0.12, 0.08), 0.85, 0.12)
 	var photograph := _material(Color(0.36, 0.38, 0.34), 0.98)
+	var dark := _material(Color(0.045, 0.038, 0.035), 0.9)
 	_add_box_mesh(self, "Grandpa hospital photograph frame", Vector3(2.35, 2.0, -3.2), Vector3(1.2, 0.95, 0.12), frame)
 	_add_box_mesh(self, "Grandpa hospital photograph", Vector3(2.35, 2.0, -3.12), Vector3(1.02, 0.77, 0.035), photograph)
 	_add_box_mesh(self, "Photograph silhouette", Vector3(2.35, 1.98, -3.09), Vector3(0.22, 0.56, 0.018), dark)
