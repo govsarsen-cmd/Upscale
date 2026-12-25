@@ -28,11 +28,11 @@ func tick_ambience(delta: float, focus: Node3D, enabled: bool) -> void:
 
 func play_stepan_screamer(position: Vector3) -> void:
 	_duck_music_for_scare()
-	_play_3d("stepan_scream", position, -1.5, 42.0, randf_range(0.96, 1.04))
+	_play_3d("stepan_scream", position, -1.5, 52.0, randf_range(0.96, 1.04), 12.0)
 
 func play_fiona_screamer(position: Vector3) -> void:
 	_duck_music_for_scare()
-	_play_3d("fiona_scream", position, -2.0, 36.0, randf_range(0.97, 1.03))
+	_play_3d("fiona_scream", position, -2.0, 48.0, randf_range(0.97, 1.03), 12.0)
 
 func _duck_music_for_scare() -> void:
 	var music := get_parent().get_node_or_null("OriginalAmbientDrone") as AudioStreamPlayer
@@ -51,7 +51,7 @@ func play_rustle(position: Vector3, intensity: float = 1.0) -> void:
 func play_footstep(position: Vector3, heavy: bool = true) -> void:
 	_play_3d("heavy_step" if heavy else "light_step", position, -10.0 if heavy else -13.0, 22.0, randf_range(0.94, 1.06))
 
-func _play_3d(clip_name: String, position: Vector3, volume: float, distance: float, pitch: float) -> void:
+func _play_3d(clip_name: String, position: Vector3, volume: float, distance: float, pitch: float, unit_size: float = 5.0) -> void:
 	var clip := _clips.get(clip_name) as AudioStreamWAV
 	if clip == null:
 		return
@@ -61,7 +61,7 @@ func _play_3d(clip_name: String, position: Vector3, volume: float, distance: flo
 	speaker.volume_db = volume
 	speaker.pitch_scale = pitch
 	speaker.max_distance = distance
-	speaker.unit_size = 5.0
+	speaker.unit_size = unit_size
 	speaker.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
 	add_child(speaker)
 	speaker.global_position = position
