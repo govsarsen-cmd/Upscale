@@ -12,7 +12,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if triggered:
 		return
-	var player := get_tree().get_first_node_in_group("player")
+	var player = get_tree().get_first_node_in_group("player") as Node3D
 	if player == null:
 		return
 	if global_position.distance_to(player.global_position) <= trigger_distance:
