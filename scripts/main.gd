@@ -3,6 +3,7 @@ extends Node3D
 const WorldScript = preload("res://scripts/world_builder.gd")
 const PlayerScript = preload("res://scripts/player.gd")
 const AmbientMusicScript = preload("res://scripts/ambient_music.gd")
+const SoundDirectorScript = preload("res://scripts/sound_director.gd")
 
 var world
 var player
@@ -23,8 +24,14 @@ var running := false
 var transition_in_progress := false
 var caught_lock := false
 var _running_smoke_test := false
+var sound_director: Node
+var scare_overlay: ColorRect
+var scare_flash_tween: Tween
 
 func _process(delta: float) -> void:
+	if sound_director != null:
+		var focus: Node3D = player as Node3D if player is Node3D else null
+		sound_director.call("tick_ambience", delta, focus, running and not get_tree().paused)
 	if noise_bar == null or noise_label == null:
 		return
 	if not running or player == null or not is_instance_valid(player):
@@ -70,6 +77,9 @@ func _ready() -> void:
 	var ambient_music = AmbientMusicScript.new()
 	ambient_music.name = "OriginalAmbientDrone"
 	add_child(ambient_music)
+	sound_director = SoundDirectorScript.new()
+	sound_director.name = "ProceduralHorrorSoundDirector"
+	add_child(sound_director)
 	_show_main_menu()
 	_running_smoke_test = OS.get_cmdline_user_args().has("--smoke-test")
 	if _running_smoke_test:
@@ -198,8 +208,25 @@ func _create_hud() -> void:
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(message_label)
 
+	scare_overlay = ColorRect.new()
+	scare_overlay.name = "ScareFlash"
+	scare_overlay.color = Color(0.32, 0.015, 0.025, 0.0)
+	scare_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scare_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scare_overlay.z_index = 100
+	root.add_child(scare_overlay)
+
 	_on_objective_updated(GameState.current_objective_text())
 	_on_battery_updated(GameState.battery, GameState.flashlight_on)
+
+func trigger_scare_flash(tint: Color) -> void:
+	if scare_overlay == null:
+		return
+	if scare_flash_tween != null and scare_flash_tween.is_running():
+		scare_flash_tween.kill()
+	scare_overlay.color = Color(tint.r, tint.g, tint.b, 0.82)
+	scare_flash_tween = create_tween()
+	scare_flash_tween.tween_property(scare_overlay, "color", Color(tint.r, tint.g, tint.b, 0.0), 0.48).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _show_main_menu() -> void:
 	_remove_overlay()
