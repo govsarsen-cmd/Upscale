@@ -620,15 +620,22 @@ func _run_headless_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 
+	var player_animator := player.find_child("FirstPersonAnimationPack", true, false) as TeshevleAnimationPack
+	if player_animator == null:
+		push_error("The player is missing the shared first-person animation pack.")
+		get_tree().quit(1)
+		return
 	var viewmodel_rest_position: Vector3 = player.viewmodel_root.position
 	player.velocity = Vector3(0.0, 0.0, -6.6)
 	player.call("_update_viewmodel_animation", 0.1)
+	player_animator.call("_process", 0.1)
 	if player.viewmodel_root.position.distance_to(viewmodel_rest_position) < 0.001:
 		push_error("The first-person flashlight arm did not animate while sprinting.")
 		get_tree().quit(1)
 		return
 	player.velocity = Vector3.ZERO
 	player.call("_update_viewmodel_animation", 0.1)
+	player_animator.call("_process", 0.1)
 
 	if noise_bar == null or noise_label == null:
 		push_error("The top noise indicator is missing from the HUD.")
@@ -821,9 +828,15 @@ func _run_headless_smoke_test() -> void:
 		push_error("Stepan is missing the close-range scare animation.")
 		get_tree().quit(1)
 		return
+	var stepan_animator := stepan.get_node_or_null("AnimationPack") as TeshevleAnimationPack
+	if stepan_animator == null:
+		push_error("Stepan is missing the shared procedural animation pack.")
+		get_tree().quit(1)
+		return
 	stepan.set("_search_timer", 3.0)
 	stepan.velocity = Vector3(0.0, 0.0, -4.7)
 	stepan.call("_process", 0.1)
+	stepan_animator.call("_process", 0.1)
 	var animated_leg := stepan.get_node("LeftLegPivot") as Node3D
 	if absf(animated_leg.rotation.x) < 0.05:
 		push_error("Stepan's stalking leg cycle did not animate.")
@@ -916,6 +929,17 @@ func _run_headless_smoke_test() -> void:
 		push_error("Fiona's interactable body collider does not reach her face.")
 		get_tree().quit(1)
 		return
+	var fiona_character := world.get_node("Fiona") as Node3D
+	var fiona_animator := fiona_character.get_node_or_null("AnimationPack") as TeshevleAnimationPack
+	for pivot_name in ["FionaBodyPivot", "FionaHeadPivot", "FionaLeftArmPivot", "FionaRightArmPivot", "FionaLeftLegPivot", "FionaRightLegPivot"]:
+		if fiona_character.get_node_or_null(pivot_name) == null:
+			push_error("Fiona is missing an animated body pivot: " + pivot_name)
+			get_tree().quit(1)
+			return
+	if fiona_animator == null:
+		push_error("Fiona is missing the shared procedural animation pack.")
+		get_tree().quit(1)
+		return
 	world.get_node("find_school_key").interact(player)
 	if GameState.current_objective_id() != "hide_from_stepan":
 		push_error("Chapter two did not advance to the hiding objective after finding the key.")
@@ -933,6 +957,8 @@ func _run_headless_smoke_test() -> void:
 		return
 	player.leave_hiding()
 	var fiona_character = world.get_node("Fiona")
+	fiona_animator.play_action(&"scream", 0.78)
+	fiona_animator.call("_process", 0.12)
 	sound_director.call("play_fiona_screamer", fiona_character.global_position)
 	trigger_scare_flash(Color(0.18, 0.015, 0.12))
 	if not fiona_character.has_method("interact"):
@@ -981,8 +1007,14 @@ func _run_headless_smoke_test() -> void:
 		push_error("The archive door should begin closed.")
 		get_tree().quit(1)
 		return
-	if get_tree().get_nodes_in_group("hospital_phantoms").size() != 4:
+	var hospital_phantoms := get_tree().get_nodes_in_group("hospital_phantoms")
+	if hospital_phantoms.size() != 4:
 		push_error("Chapter three must create all four hospital phantoms.")
+		get_tree().quit(1)
+		return
+	var human_phantom := hospital_phantoms[0] as Node3D
+	if human_phantom == null or human_phantom.get_node_or_null("AnimationPack") == null:
+		push_error("Hospital phantoms are missing the shared floating animation component.")
 		get_tree().quit(1)
 		return
 	await _smoke_enter_trigger("leave_ward")
