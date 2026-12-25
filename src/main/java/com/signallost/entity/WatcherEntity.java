@@ -44,7 +44,7 @@ public class WatcherEntity extends PathAwareEntity {
         if (watched) {
             stareTicks += 10;
             this.setTarget(null);
-            this.getNavigation().stop();
+            if (fleeCooldown <= 0) this.getNavigation().stop();
             this.getLookControl().lookAt(player, 30.0F, 30.0F);
 
             // The longer the player stares, the more aggressively the Watcher retreats.
