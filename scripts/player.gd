@@ -11,6 +11,9 @@ var flashlight: SpotLight3D
 var interaction_ray: RayCast3D
 var noise_level := 0.0
 var crouching := false
+var is_hidden := false
+var controls_locked := false
+var _noise_tick := 0.0
 var gravity := 9.8
 
 func _ready() -> void:
@@ -45,6 +48,8 @@ func _ready() -> void:
 	camera.add_child(interaction_ray)
 
 func _input(event: InputEvent) -> void:
+	if controls_locked:
+		return
 	if event is InputEventMouseButton and event.pressed and not get_tree().paused:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -56,7 +61,10 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_E:
-				_interact()
+				if is_hidden:
+					leave_hiding()
+				else:
+					_interact()
 			KEY_F:
 				GameState.toggle_flashlight()
 			KEY_C:
@@ -72,6 +80,9 @@ func _process(delta: float) -> void:
 	if flashlight.visible and GameState.battery < 12.0:
 		flashlight.visible = randf() > (0.22 + 0.5 * (1.0 - GameState.battery / 12.0))
 
+	if is_hidden:
+		GameState.set_hint("E — Выйти из укрытия")
+		return
 	interaction_ray.force_raycast_update()
 	if interaction_ray.is_colliding():
 		var target := interaction_ray.get_collider()
@@ -82,6 +93,10 @@ func _process(delta: float) -> void:
 	GameState.set_hint("")
 
 func _physics_process(delta: float) -> void:
+	if controls_locked or is_hidden:
+		velocity = Vector3.ZERO
+		noise_level = 0.0
+		return
 	var input_vector := Vector2.ZERO
 	if Input.is_key_pressed(KEY_A):
 		input_vector.x -= 1.0
@@ -107,13 +122,30 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	if crouching:
-		noise_level = 0.035 if input_vector.length() > 0.0 else 0.0
+		noise_level = 0.025 if input_vector.length() > 0.0 else 0.0
 	elif sprinting:
-		noise_level = 0.95
+		noise_level = 1.0
 	elif input_vector.length() > 0.0:
-		noise_level = 0.28
+		noise_level = 0.34
 	else:
 		noise_level = 0.0
+
+	_noise_tick += delta
+	if noise_level > 0.0 and _noise_tick >= 0.42:
+		_noise_tick = 0.0
+		GameState.emit_noise(global_position, noise_level, "шаги")
+
+func enter_hiding() -> void:
+	is_hidden = true
+	velocity = Vector3.ZERO
+	noise_level = 0.0
+	GameState.show_message("Ты затаился. Не двигайся и не издавай звуков.")
+	GameState.set_hint("E — Выйти из укрытия")
+
+func leave_hiding() -> void:
+	is_hidden = false
+	GameState.show_message("Ты покинул укрытие.")
+	GameState.set_hint("")
 
 func _interact() -> void:
 	interaction_ray.force_raycast_update()
@@ -125,6 +157,8 @@ func _interact() -> void:
 			GameState.show_message("Здесь нечего использовать.")
 
 func on_caught() -> void:
+	if is_hidden or controls_locked:
+		return
 	var game := get_tree().get_first_node_in_group("game")
 	if game != null and game.has_method("player_caught"):
 		game.player_caught()
