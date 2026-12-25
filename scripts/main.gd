@@ -2,6 +2,7 @@ extends Node3D
 
 const WorldScript = preload("res://scripts/world_builder.gd")
 const PlayerScript = preload("res://scripts/player.gd")
+const AmbientMusicScript = preload("res://scripts/ambient_music.gd")
 
 var world
 var player: CharacterBody3D
@@ -12,6 +13,7 @@ var battery_label: Label
 var battery_bar: ProgressBar
 var hint_label: Label
 var message_label: Label
+var transition_overlay: ColorRect
 var running := false
 var transition_in_progress := false
 var caught_lock := false
@@ -24,6 +26,10 @@ func _ready() -> void:
 	GameState.hint_updated.connect(_on_hint_updated)
 	GameState.chapter_finished.connect(_on_chapter_finished)
 	_create_hud()
+	_create_transition_overlay()
+	var ambient_music = AmbientMusicScript.new()
+	ambient_music.name = "OriginalAmbientDrone"
+	add_child(ambient_music)
 	_show_main_menu()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -302,8 +308,27 @@ func _on_chapter_finished(chapter_number: int) -> void:
 	transition_in_progress = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GameState.set_hint("")
-	await get_tree().create_timer(2.8).timeout
-	if chapter_number < 3:
+
+	if chapter_number == 1:
+		if player != null:
+			player.controls_locked = true
+		GameState.show_message("Юзя: Влад! Быстро, садись на «Ящера»!")
+		await get_tree().create_timer(2.2).timeout
+		GameState.emit_noise(player.global_position if player != null else Vector3.ZERO, 1.0, "велосипед и калитка")
+		GameState.show_message("За спиной Степан ударил когтями по калитке. Юзя даже не обернулась.")
+		if world != null:
+			var bicycle = world.get_node_or_null("YuziBicycle")
+			if bicycle != null:
+				var bike_tween := create_tween()
+				bike_tween.tween_property(bicycle, "position", bicycle.position + Vector3(0, 0, -7), 2.0)
+		await get_tree().create_timer(2.0).timeout
+		await _fade_screen(1.0, 0.9)
+		GameState.begin_chapter(2)
+		_build_chapter()
+		GameState.show_message("СТАРАЯ ШКОЛА — поездка оборвалась у школьных ворот.")
+		await _fade_screen(0.0, 1.1)
+	elif chapter_number < 3:
+		await get_tree().create_timer(2.8).timeout
 		GameState.begin_chapter(chapter_number + 1)
 		_build_chapter()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -311,6 +336,23 @@ func _on_chapter_finished(chapter_number: int) -> void:
 		GameState.save_game()
 		_show_ending()
 	transition_in_progress = false
+
+func _create_transition_overlay() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "CinematicFade"
+	layer.layer = 20
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	transition_overlay = ColorRect.new()
+	transition_overlay.color = Color(0, 0, 0, 0)
+	transition_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	transition_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(transition_overlay)
+
+func _fade_screen(alpha: float, duration: float) -> void:
+	var tween := create_tween()
+	tween.tween_property(transition_overlay, "color", Color(0, 0, 0, alpha), duration)
+	await tween.finished
 
 func _show_journal() -> void:
 	_remove_overlay()
