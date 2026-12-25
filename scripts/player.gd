@@ -11,6 +11,11 @@ const MOUSE_SENSITIVITY := 0.0022
 
 var camera: Camera3D
 var flashlight: SpotLight3D
+var viewmodel_root: Node3D
+var _viewmodel_base_position: Vector3 = Vector3(0.34, -0.31, -0.44)
+var _viewmodel_base_rotation: Vector3 = Vector3.ZERO
+var _viewmodel_bob_time: float = 0.0
+var _flashlight_lens_material: StandardMaterial3D
 var interaction_ray: RayCast3D
 var noise_level := 0.0
 var movement_state := "ТИХО"
@@ -45,8 +50,99 @@ func _ready() -> void:
 	camera.current = true
 	add_child(camera)
 
+	_create_flashlight_viewmodel()
+
+	interaction_ray = RayCast3D.new()
+	interaction_ray.target_position = Vector3(0, 0, -3.2)
+	interaction_ray.collision_mask = 1
+	interaction_ray.collide_with_areas = true
+	interaction_ray.enabled = true
+	camera.add_child(interaction_ray)
+
+func _create_flashlight_viewmodel() -> void:
+	viewmodel_root = Node3D.new()
+	viewmodel_root.name = "FlashlightViewModel"
+	viewmodel_root.position = _viewmodel_base_position
+	viewmodel_root.rotation = _viewmodel_base_rotation
+	camera.add_child(viewmodel_root)
+
+	var sleeve_mesh := CapsuleMesh.new()
+	sleeve_mesh.radius = 0.105
+	sleeve_mesh.height = 0.66
+	sleeve_mesh.radial_segments = 12
+	sleeve_mesh.rings = 4
+	var sleeve_material := StandardMaterial3D.new()
+	sleeve_material.albedo_color = Color(0.105, 0.12, 0.13)
+	sleeve_material.roughness = 0.94
+	_add_viewmodel_part("ArmSleeve", sleeve_mesh, sleeve_material, Vector3(0.08, -0.16, 0.12), Vector3(-22, 0, 30))
+
+	var cuff_mesh := CylinderMesh.new()
+	cuff_mesh.top_radius = 0.108
+	cuff_mesh.bottom_radius = 0.108
+	cuff_mesh.height = 0.075
+	cuff_mesh.radial_segments = 12
+	var cuff_material := StandardMaterial3D.new()
+	cuff_material.albedo_color = Color(0.045, 0.052, 0.058)
+	cuff_material.roughness = 0.88
+	_add_viewmodel_part("SleeveCuff", cuff_mesh, cuff_material, Vector3(-0.065, 0.085, -0.035), Vector3(-22, 0, 30))
+
+	var hand_mesh := SphereMesh.new()
+	hand_mesh.radius = 0.09
+	hand_mesh.height = 0.18
+	hand_mesh.radial_segments = 12
+	hand_mesh.rings = 6
+	var hand_material := StandardMaterial3D.new()
+	hand_material.albedo_color = Color(0.43, 0.30, 0.24)
+	hand_material.roughness = 0.82
+	_add_viewmodel_part("HandPalm", hand_mesh, hand_material, Vector3(-0.13, 0.13, -0.16), Vector3(-12, 0, -8), Vector3(1.0, 0.82, 1.2))
+
+	var finger_mesh := CapsuleMesh.new()
+	finger_mesh.radius = 0.024
+	finger_mesh.height = 0.13
+	finger_mesh.radial_segments = 8
+	finger_mesh.rings = 3
+	for finger_index in range(3):
+		var finger_x := -0.075 - float(finger_index) * 0.045
+		_add_viewmodel_part("GripFinger" + str(finger_index + 1), finger_mesh, hand_material, Vector3(finger_x, 0.085, -0.255), Vector3(78, 0, -8))
+
+	var flashlight_body_mesh := CylinderMesh.new()
+	flashlight_body_mesh.top_radius = 0.043
+	flashlight_body_mesh.bottom_radius = 0.047
+	flashlight_body_mesh.height = 0.39
+	flashlight_body_mesh.radial_segments = 16
+	var flashlight_body_material := StandardMaterial3D.new()
+	flashlight_body_material.albedo_color = Color(0.055, 0.065, 0.072)
+	flashlight_body_material.metallic = 0.72
+	flashlight_body_material.roughness = 0.34
+	_add_viewmodel_part("FlashlightBody", flashlight_body_mesh, flashlight_body_material, Vector3(-0.13, 0.14, -0.37), Vector3(90, 0, 0))
+
+	var bezel_mesh := CylinderMesh.new()
+	bezel_mesh.top_radius = 0.067
+	bezel_mesh.bottom_radius = 0.067
+	bezel_mesh.height = 0.055
+	bezel_mesh.radial_segments = 20
+	var bezel_material := StandardMaterial3D.new()
+	bezel_material.albedo_color = Color(0.12, 0.14, 0.15)
+	bezel_material.metallic = 0.86
+	bezel_material.roughness = 0.25
+	_add_viewmodel_part("FlashlightBezel", bezel_mesh, bezel_material, Vector3(-0.13, 0.14, -0.555), Vector3(90, 0, 0))
+
+	var lens_mesh := CylinderMesh.new()
+	lens_mesh.top_radius = 0.051
+	lens_mesh.bottom_radius = 0.051
+	lens_mesh.height = 0.012
+	lens_mesh.radial_segments = 20
+	_flashlight_lens_material = StandardMaterial3D.new()
+	_flashlight_lens_material.albedo_color = Color(0.44, 0.53, 0.60)
+	_flashlight_lens_material.roughness = 0.16
+	_flashlight_lens_material.emission_enabled = false
+	_flashlight_lens_material.emission = Color(0.72, 0.86, 1.0)
+	_flashlight_lens_material.emission_energy_multiplier = 1.8
+	_add_viewmodel_part("FlashlightLens", lens_mesh, _flashlight_lens_material, Vector3(-0.13, 0.14, -0.59), Vector3(90, 0, 0))
+
 	flashlight = SpotLight3D.new()
-	flashlight.position = Vector3(0.18, -0.08, -0.12)
+	flashlight.name = "FlashlightBeam"
+	flashlight.position = Vector3(-0.13, 0.14, -0.615)
 	flashlight.rotation_degrees = Vector3(-3, 0, 0)
 	flashlight.light_color = Color(0.86, 0.91, 1.0)
 	flashlight.light_energy = 9.5
@@ -59,14 +155,53 @@ func _ready() -> void:
 	flashlight.shadow_bias = 0.045
 	flashlight.shadow_normal_bias = 1.25
 	flashlight.shadow_blur = 1.2
-	camera.add_child(flashlight)
+	viewmodel_root.add_child(flashlight)
 
-	interaction_ray = RayCast3D.new()
-	interaction_ray.target_position = Vector3(0, 0, -3.2)
-	interaction_ray.collision_mask = 1
-	interaction_ray.collide_with_areas = true
-	interaction_ray.enabled = true
-	camera.add_child(interaction_ray)
+
+func _add_viewmodel_part(node_name: String, mesh: Mesh, material: Material, local_position: Vector3, local_rotation_degrees: Vector3 = Vector3.ZERO, part_scale: Vector3 = Vector3.ONE) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.name = node_name
+	part.mesh = mesh
+	part.material_override = material
+	part.position = local_position
+	part.rotation_degrees = local_rotation_degrees
+	part.scale = part_scale
+	viewmodel_root.add_child(part)
+	return part
+
+
+func _update_viewmodel_animation(delta: float) -> void:
+	if viewmodel_root == null:
+		return
+
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	var moving := is_on_floor() and horizontal_speed > 0.2 and not is_hidden and not controls_locked
+	var target_position := _viewmodel_base_position
+	var target_rotation := _viewmodel_base_rotation
+
+	if moving:
+		var sprinting := horizontal_speed > WALK_SPEED + 0.8
+		var bob_speed := 12.0 if sprinting else (5.5 if crouching else 8.0)
+		var bob_amount := 0.024 if sprinting else (0.005 if crouching else 0.010)
+		_viewmodel_bob_time += delta * bob_speed
+		var vertical_bob := absf(sin(_viewmodel_bob_time)) * bob_amount
+		target_position += Vector3(
+			sin(_viewmodel_bob_time * 0.5) * bob_amount * 0.65,
+			vertical_bob,
+			sin(_viewmodel_bob_time) * bob_amount * 0.12
+		)
+		target_rotation += Vector3(
+			sin(_viewmodel_bob_time) * (0.035 if sprinting else 0.014),
+			sin(_viewmodel_bob_time * 0.5) * 0.012,
+			sin(_viewmodel_bob_time * 0.5) * (0.045 if sprinting else 0.018)
+		)
+	elif not is_on_floor():
+		target_position.y += clampf(velocity.y * 0.003, -0.018, 0.018)
+
+	var blend := 1.0 - exp(-delta * (18.0 if moving else 12.0))
+	viewmodel_root.position = viewmodel_root.position.lerp(target_position, blend)
+	viewmodel_root.rotation = viewmodel_root.rotation.lerp(target_rotation, blend)
+
 
 func _input(event: InputEvent) -> void:
 	if controls_locked:
@@ -97,11 +232,16 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if camera != null:
 		camera.position.y = move_toward(camera.position.y, _target_camera_height, delta * 3.8)
+	_update_viewmodel_animation(delta)
+	if viewmodel_root != null:
+		viewmodel_root.visible = not is_hidden
 
 	GameState.drain_battery(delta)
 	flashlight.visible = GameState.flashlight_on and GameState.battery > 0.0
 	if flashlight.visible and GameState.battery < 12.0:
 		flashlight.visible = randf() > (0.22 + 0.5 * (1.0 - GameState.battery / 12.0))
+	if _flashlight_lens_material != null:
+		_flashlight_lens_material.emission_enabled = flashlight.visible
 
 	if is_hidden:
 		GameState.set_hint("E — Выйти из укрытия")
