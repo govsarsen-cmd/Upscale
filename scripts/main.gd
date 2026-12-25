@@ -11,12 +11,35 @@ var overlay_layer: CanvasLayer
 var objective_label: Label
 var battery_label: Label
 var battery_bar: ProgressBar
+var noise_bar: ProgressBar
+var noise_label: Label
+var noise_fill_style: StyleBoxFlat
 var hint_label: Label
 var message_label: Label
 var transition_overlay: ColorRect
 var running := false
 var transition_in_progress := false
 var caught_lock := false
+
+func _process(_delta: float) -> void:
+	if noise_bar == null or noise_label == null:
+		return
+	if not running or player == null or not is_instance_valid(player):
+		noise_bar.value = 0.0
+		noise_label.text = "УРОВЕНЬ ШУМА  ·  ТИХО"
+		noise_fill_style.bg_color = Color(0.18, 0.48, 0.3)
+		return
+
+	var level := clampf(float(player.get("noise_level")), 0.0, 1.0)
+	var state := str(player.get("movement_state"))
+	noise_bar.value = level
+	noise_label.text = "УРОВЕНЬ ШУМА  ·  " + state
+	if level >= 0.68:
+		noise_fill_style.bg_color = Color(0.72, 0.12, 0.12)
+	elif level >= 0.12:
+		noise_fill_style.bg_color = Color(0.78, 0.43, 0.12)
+	else:
+		noise_fill_style.bg_color = Color(0.18, 0.48, 0.3)
 
 func _ready() -> void:
 	add_to_group("game")
@@ -63,7 +86,7 @@ func _create_hud() -> void:
 	hud_layer.add_child(root)
 
 	objective_label = Label.new()
-	objective_label.position = Vector2(26, 22)
+	objective_label.position = Vector2(26, 52)
 	objective_label.size = Vector2(670, 68)
 	objective_label.add_theme_font_size_override("font_size", 20)
 	objective_label.add_theme_color_override("font_color", Color(0.88, 0.89, 0.84))
@@ -91,6 +114,46 @@ func _create_hud() -> void:
 	battery_bar.max_value = 100
 	battery_bar.show_percentage = false
 	root.add_child(battery_bar)
+
+	noise_label = Label.new()
+	noise_label.anchor_left = 0.5
+	noise_label.anchor_right = 0.5
+	noise_label.offset_left = -150
+	noise_label.offset_right = 150
+	noise_label.offset_top = 3
+	noise_label.offset_bottom = 24
+	noise_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	noise_label.add_theme_font_size_override("font_size", 14)
+	noise_label.add_theme_color_override("font_color", Color(0.86, 0.87, 0.82))
+	noise_label.text = "УРОВЕНЬ ШУМА  ·  ТИХО"
+	root.add_child(noise_label)
+
+	noise_bar = ProgressBar.new()
+	noise_bar.anchor_left = 0.5
+	noise_bar.anchor_right = 0.5
+	noise_bar.offset_left = -135
+	noise_bar.offset_right = 135
+	noise_bar.offset_top = 27
+	noise_bar.offset_bottom = 43
+	noise_bar.min_value = 0.0
+	noise_bar.max_value = 1.0
+	noise_bar.value = 0.0
+	noise_bar.show_percentage = false
+	var noise_background := StyleBoxFlat.new()
+	noise_background.bg_color = Color(0.025, 0.032, 0.04, 0.88)
+	noise_background.corner_radius_top_left = 3
+	noise_background.corner_radius_top_right = 3
+	noise_background.corner_radius_bottom_left = 3
+	noise_background.corner_radius_bottom_right = 3
+	noise_bar.add_theme_stylebox_override("background", noise_background)
+	noise_fill_style = StyleBoxFlat.new()
+	noise_fill_style.bg_color = Color(0.18, 0.48, 0.3)
+	noise_fill_style.corner_radius_top_left = 3
+	noise_fill_style.corner_radius_top_right = 3
+	noise_fill_style.corner_radius_bottom_left = 3
+	noise_fill_style.corner_radius_bottom_right = 3
+	noise_bar.add_theme_stylebox_override("fill", noise_fill_style)
+	root.add_child(noise_bar)
 
 	hint_label = Label.new()
 	hint_label.anchor_left = 0.0
@@ -362,6 +425,36 @@ func _fade_screen(alpha: float, duration: float) -> void:
 func _run_headless_smoke_test() -> void:
 	_start_chapter_one()
 	await get_tree().process_frame
+
+	if noise_bar == null or noise_label == null:
+		push_error("The top noise indicator is missing from the HUD.")
+		get_tree().quit(1)
+		return
+	if not player.has_method("_try_jump") or not player.has_method("_toggle_crouch"):
+		push_error("Jump or crouch controls are missing.")
+		get_tree().quit(1)
+		return
+	player.call("_toggle_crouch")
+	if not bool(player.get("crouching")):
+		push_error("The crouch toggle did not activate.")
+		get_tree().quit(1)
+		return
+	var crouch_shape := player.get("_body_capsule") as CapsuleShape3D
+	if crouch_shape == null or crouch_shape.height >= 1.2:
+		push_error("Crouching does not reduce the player collision capsule.")
+		get_tree().quit(1)
+		return
+	player.call("_toggle_crouch")
+	await get_tree().physics_frame
+	if not bool(player.call("_try_jump")):
+		push_error("The player could not jump while standing on the ground.")
+		get_tree().quit(1)
+		return
+	if float(player.velocity.y) <= 0.0:
+		push_error("Jump did not apply upward velocity.")
+		get_tree().quit(1)
+		return
+	player.velocity.y = 0.0
 
 	var required_nodes := [
 		"inspect_sign",
