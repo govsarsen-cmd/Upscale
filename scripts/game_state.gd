@@ -74,6 +74,9 @@ func reset_progress() -> void:
 func begin_chapter(chapter_number: int) -> void:
 	chapter = clampi(chapter_number, 1, 3)
 	objective_index = 0
+	last_noise_position = Vector3.ZERO
+	last_noise_strength = 0.0
+	last_noise_source = ""
 	saved_player_position = Vector3.ZERO
 	save_game(false)
 	objective_updated.emit(current_objective_text())
