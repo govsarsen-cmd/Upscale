@@ -57,8 +57,8 @@ func _build_village() -> void:
 	_add_static_box("Broken fence", Vector3(7, 0.8, -4), Vector3(0.25, 1.6, 12), Color(0.19, 0.12, 0.08))
 	_add_interactable("inspect_sign", "Осмотреть знак", Vector3(0, 0, 20), Color(0.55, 0.42, 0.2))
 	_add_interactable("enter_grandpa_house", "Осмотреть дом деда", Vector3(-8, 0, -6.5), Color(0.55, 0.42, 0.2))
-	_add_interactable("read_grandpa_note", "Прочитать записку", Vector3(-3.5, 0, -14), Color(0.75, 0.68, 0.45))
-	_add_interactable("search_old_yard", "Обыскать двор", Vector3(12, 0, 7), Color(0.42, 0.38, 0.27))
+	_add_interactable("read_grandpa_note", "Прочитать записку", Vector3(-1.5, 0, -14), Color(0.75, 0.68, 0.45))
+	_add_interactable("search_old_yard", "Обыскать двор", Vector3(11, 0, 10), Color(0.42, 0.38, 0.27))
 	_add_yuzi_bicycle(Vector3(0, 0, -31))
 	_add_interactable("meet_yuzi", "Подойти к бабушке Юзе", Vector3(0, 0, -29), Color(0.65, 0.44, 0.23))
 	_add_interactable("battery_village_1", "Поднять батарейку", Vector3(-18, 0, 9), Color(0.25, 0.65, 0.35))
@@ -88,9 +88,9 @@ func _build_school() -> void:
 	_add_point_light(Vector3(-7, 4.1, -22), Color(0.58, 0.66, 0.78), 0.7, 8.0)
 
 	_add_interactable("find_school_key", "Поднять ключ со стола", Vector3(5, 0, -10), Color(0.72, 0.62, 0.3))
-	_add_interactable("hide_from_stepan", "Спрятаться в шкафу", Vector3(-8.8, 0, -18), Color(0.25, 0.48, 0.45))
-	_add_interactable("meet_fiona", "Осмотреть игрушечную BMW", Vector3(5, 0, -15), Color(0.55, 0.035, 0.055))
-	_add_interactable("escape_school", "Открыть задний выход", Vector3(0, 0, -28), Color(0.3, 0.5, 0.35))
+	_add_interactable("hide_from_stepan", "Спрятаться в шкафу", Vector3(-6.5, 0, -18), Color(0.25, 0.48, 0.45))
+	_add_interactable("meet_fiona", "Осмотреть игрушечную BMW", Vector3(7.2, 0, -16), Color(0.55, 0.035, 0.055))
+	_add_interactable("escape_school", "Открыть задний выход", Vector3(0, 0, -25.5), Color(0.3, 0.5, 0.35))
 	_add_interactable("battery_school_1", "Поднять батарейку", Vector3(-8, 0, -23), Color(0.25, 0.65, 0.35))
 	_add_interactable("battery_school_2", "Поднять батарейку", Vector3(9, 0, -23), Color(0.25, 0.65, 0.35))
 
@@ -118,11 +118,11 @@ func _build_hospital() -> void:
 	for z in [8.0, -2.0, -12.0, -22.0]:
 		_add_point_light(Vector3(0, 4.3, z), Color(0.65, 0.72, 0.67), 0.65, 8.0)
 
-	_add_interactable("leave_ward", "Выйти из палаты", Vector3(0, 0, 10), Color(0.4, 0.46, 0.4))
+	_add_interactable("leave_ward", "Выйти из палаты", Vector3(3.2, 0, 10), Color(0.4, 0.46, 0.4))
 	_add_interactable("follow_grandpa_phantom", "Осмотреть старую фотографию", Vector3(2.4, 0, -3), Color(0.5, 0.55, 0.65))
 	_add_interactable("find_pig_record", "Прочитать медицинскую запись", Vector3(3.6, 0, -23), Color(0.72, 0.68, 0.52))
 	_add_interactable("reach_yuzi_phantom", "Подойти к силуэту у двери", Vector3(-2.5, 0, -17), Color(0.55, 0.48, 0.42))
-	_add_interactable("open_archive", "Открыть архив", Vector3(0, 0, -30), Color(0.32, 0.42, 0.36))
+	_add_interactable("open_archive", "Открыть архив", Vector3(2.2, 0, -27.5), Color(0.32, 0.42, 0.36))
 	_add_interactable("battery_hospital_1", "Поднять батарейку", Vector3(-4.5, 0, -7), Color(0.25, 0.65, 0.35))
 	_add_interactable("battery_hospital_2", "Поднять батарейку", Vector3(4.5, 0, 1), Color(0.25, 0.65, 0.35))
 
