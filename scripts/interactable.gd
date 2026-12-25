@@ -9,6 +9,11 @@ func interact(actor: Node = null) -> void:
 	if _consumed:
 		return
 
+	if action_id == "read_house_note":
+		GameState.collect_note(prompt_text, note_text)
+		_consume()
+		return
+
 	if action_id.begins_with("battery_"):
 		GameState.collect_battery(action_id, 30.0)
 		_consume()
