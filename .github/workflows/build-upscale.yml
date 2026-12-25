@@ -83,7 +83,8 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
             -DVCPKG_TARGET_TRIPLET=x64-windows `
             -DFLOWSCALE_BUILD_TESTS=ON `
-            -DFLOWSCALE_WITH_NEURAL=OFF
+            -DFLOWSCALE_WITH_NEURAL=OFF `
+            -DCMAKE_EXE_LINKER_FLAGS=/MANIFEST:NO
 
       - name: Build FlowScale
         shell: pwsh
