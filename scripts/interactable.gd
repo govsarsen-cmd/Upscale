@@ -40,7 +40,7 @@ func interact(actor: Node = null) -> void:
 		"find_pig_record":
 			GameState.collect_note("Медицинская запись", "В журнале повторяется одно слово: ТЕШЕВЛЕ.")
 		"open_archive":
-			_open_archive_door()
+			await _open_archive_door()
 			GameState.collect_note("Архив Тешевле", "В папке указано, что Влад числился пациентом этой больницы задолго до приезда в деревню.")
 			GameState.show_message("Тяжёлая дверь архива медленно открывается.")
 		GameState.complete_action(action_id)
@@ -52,3 +52,4 @@ func _open_archive_door() -> void:
 	var door_tween := create_tween()
 	door_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	door_tween.tween_property(pivot, "rotation", Vector3(0, -PI * 0.48, 0), 1.1)
+	await door_tween.finished
