@@ -25,7 +25,7 @@ func _ready() -> void:
 	_build_model()
 
 func _physics_process(delta: float) -> void:
-	if GameState.chapter == 1 and GameState.objective_index >= 2:
+	if GameState.chapter == 1 and GameState.objective_index >= 3:
 		active = true
 	if not active:
 		velocity = Vector3.ZERO
@@ -95,7 +95,20 @@ func _build_model() -> void:
 	for i in range(5):
 		var stripe_color := red if i % 2 == 0 else shirt
 		_add_box("Jersey stripe " + str(i), Vector3(-0.2 + i * 0.1, 1.2, -0.17), Vector3(0.07, 0.61, 0.025), stripe_color)
-	_add_box("Number 10", Vector3(0, 1.19, 0.17), Vector3(0.18, 0.2, 0.02), _material(Color(0.9, 0.88, 0.72)))
+	var jersey_name := Label3D.new()
+	jersey_name.text = "MESSI"
+	jersey_name.position = Vector3(0, 1.42, -0.205)
+	jersey_name.font_size = 30
+	jersey_name.pixel_size = 0.008
+	jersey_name.modulate = Color(0.93, 0.9, 0.75)
+	add_child(jersey_name)
+	var jersey_number := Label3D.new()
+	jersey_number.text = "10"
+	jersey_number.position = Vector3(0, 1.1, -0.205)
+	jersey_number.font_size = 42
+	jersey_number.pixel_size = 0.008
+	jersey_number.modulate = Color(0.93, 0.9, 0.75)
+	add_child(jersey_number)
 
 	_add_capsule("Left arm", Vector3(-0.49, 1.16, 0), 0.105, 1.12, skin)
 	_add_capsule("Right arm", Vector3(0.49, 1.16, 0), 0.105, 1.12, skin)
