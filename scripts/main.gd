@@ -508,7 +508,7 @@ func _run_headless_smoke_test() -> void:
 		push_error("The modular first-chapter village map expansion is missing.")
 		get_tree().quit(1)
 		return
-	if get_tree().get_nodes_in_group("chapter_one_map_route").size() < 8:
+	if get_tree().get_nodes_in_group("chapter_one_map_route").size() < 13:
 		push_error("The first-chapter village route network is incomplete.")
 		get_tree().quit(1)
 		return
@@ -519,6 +519,11 @@ func _run_headless_smoke_test() -> void:
 	for landmark_name in ["AbandonedBusStop", "OldVillageWell", "West_AbandonedHouse", "East_AbandonedHouse", "South_AbandonedHouse", "OldFarmYard"]:
 		if village_expansion.get_node_or_null(landmark_name) == null:
 			push_error("The first-chapter map landmark is missing: " + landmark_name)
+			get_tree().quit(1)
+			return
+	for route_name in ["Path_To_GrandpaHouse", "Path_To_OldYard", "Path_To_BatteryCache", "Path_To_AbandonedWell", "Path_To_EmptyCottage", "Path_To_CottagePorch", "Path_To_Barn", "Path_To_YuziBicycle", "Path_To_BusStop", "Path_To_WestHouse", "Path_To_EastHouse", "Path_To_SouthHouse", "Path_To_FarmYard"]:
+		if village_expansion.get_node_or_null(route_name) == null:
+			push_error("The first-chapter footpath is missing: " + route_name)
 			get_tree().quit(1)
 			return
 	var graphics_environment := graphics_environment_node.environment
