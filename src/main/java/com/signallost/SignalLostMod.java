@@ -1,5 +1,7 @@
 package com.signallost;
 
+import com.signallost.entity.ModEntities;
+import com.signallost.entity.WatcherEntity;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.block.Block;
@@ -23,15 +25,14 @@ public class SignalLostMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        ModEntities.initialize();
         ServerLifecycleEvents.SERVER_STARTED.register(SignalLostMod::onServerStarted);
     }
 
     private static void onServerStarted(MinecraftServer server) {
         ServerWorld world = server.getOverworld();
         IntroState state = world.getPersistentStateManager().getOrCreate(IntroState::new, STATE_ID);
-        if (state.generated) {
-            return;
-        }
+        if (!state.generated) {
 
         BlockPos oldSpawn = world.getSpawnPos();
         int houseX = oldSpawn.getX() + 10;
@@ -53,7 +54,34 @@ public class SignalLostMod implements ModInitializer {
 
         world.setSpawnPos(new BlockPos(houseX + 3, floorY + 1, houseZ + 8), 180.0F);
         state.generated = true;
-        state.markDirty();
+            state.markDirty();
+        }
+
+        // Separate flag upgrades already-generated worlds from mod v1.0.
+        if (!state.watcherSpawned && spawnWatcher(world, world.getSpawnPos())) {
+            state.watcherSpawned = true;
+            state.markDirty();
+        }
+    }
+
+    private static boolean spawnWatcher(ServerWorld world, BlockPos playerSpawn) {
+        int houseX = playerSpawn.getX() - 3;
+        int houseZ = playerSpawn.getZ() - 8;
+        int watcherX = houseX + 3;
+        int watcherZ = houseZ - 12;
+
+        BlockPos ground = world.getTopPosition(
+                Heightmap.Type.MOTION_BLOCKING,
+                new BlockPos(watcherX, 0, watcherZ)
+        );
+
+        WatcherEntity watcher = new WatcherEntity(ModEntities.WATCHER, world);
+        watcher.refreshPositionAndAngles(
+                watcherX + 0.5D, ground.getY(), watcherZ + 0.5D, 0.0F, 0.0F
+        );
+        watcher.setPersistent();
+        watcher.setInvulnerable(true);
+        return world.spawnEntity(watcher);
     }
 
     private static int findSurfaceY(ServerWorld world, int centerX, int centerZ, int radius) {
@@ -203,6 +231,7 @@ public class SignalLostMod implements ModInitializer {
 
     private static final class IntroState extends PersistentState {
         private boolean generated;
+        private boolean watcherSpawned;
 
         private IntroState() {
             super(STATE_ID);
@@ -211,11 +240,13 @@ public class SignalLostMod implements ModInitializer {
         @Override
         public void fromTag(NbtCompound tag) {
             this.generated = tag.getBoolean("generated");
+            this.watcherSpawned = tag.getBoolean("watcherSpawned");
         }
 
         @Override
         public NbtCompound writeNbt(NbtCompound tag) {
             tag.putBoolean("generated", this.generated);
+            tag.putBoolean("watcherSpawned", this.watcherSpawned);
             return tag;
         }
     }
