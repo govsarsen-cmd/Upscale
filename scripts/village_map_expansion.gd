@@ -156,35 +156,80 @@ func _build_outskirts_houses() -> void:
 
 
 func _build_distant_house(house_name: String, origin: Vector3, wall_material: Material, roof_material: Material, sign_text: String) -> void:
-	var house := StaticBody3D.new()
+	var house := Node3D.new()
 	house.name = house_name
 	house.position = origin
 	house.add_to_group("chapter_one_map_landmark")
 	add_child(house)
-	var house_collision := CollisionShape3D.new()
-	house_collision.name = "SealedHouseCollision"
-	var house_shape := BoxShape3D.new()
-	house_shape.size = Vector3(7.4, 4.0, 6.4)
-	house_collision.shape = house_shape
-	house_collision.position = Vector3(0.0, 2.0, 0.0)
-	house.add_child(house_collision)
 
-	_box_on(house, "House_Walls", Vector3(0.0, 2.0, 0.0), Vector3(7.4, 4.0, 6.4), wall_material)
-	_box_on(house, "House_FrontDoor", Vector3(0.0, 1.05, 3.24), Vector3(1.0, 2.1, 0.12), _wood_dark_material)
-	_box_on(house, "House_FrontWindow_Left", Vector3(-2.0, 2.45, 3.27), Vector3(1.15, 1.05, 0.08), _glass_material)
-	_box_on(house, "House_FrontWindow_Right", Vector3(2.0, 2.45, 3.27), Vector3(1.15, 1.05, 0.08), _glass_material)
-	_box_on(house, "House_WindowSill_Left", Vector3(-2.0, 1.88, 3.34), Vector3(1.42, 0.10, 0.18), _wood_dark_material)
-	_box_on(house, "House_WindowSill_Right", Vector3(2.0, 1.88, 3.34), Vector3(1.42, 0.10, 0.18), _wood_dark_material)
-	var left_roof := _box_on(house, "House_Roof_Left", Vector3(-1.68, 4.28, 0.0), Vector3(4.0, 0.20, 6.9), roof_material)
-	left_roof.rotation_degrees.z = 27.0
-	var right_roof := _box_on(house, "House_Roof_Right", Vector3(1.68, 4.28, 0.0), Vector3(4.0, 0.20, 6.9), roof_material)
-	right_roof.rotation_degrees.z = -27.0
-	_box_on(house, "House_Chimney", Vector3(-2.35, 4.72, -1.7), Vector3(0.48, 1.2, 0.5), _stone_material)
-	_box_on(house, "House_PorchCanopy", Vector3(0.0, 2.45, 3.9), Vector3(2.4, 0.13, 1.35), _wood_dark_material)
-	_cylinder_on(house, "House_PorchPost_Left", Vector3(-1.0, 1.2, 4.35), 0.055, 0.065, 2.4, _wood_dark_material)
-	_cylinder_on(house, "House_PorchPost_Right", Vector3(1.0, 1.2, 4.35), 0.055, 0.065, 2.4, _wood_dark_material)
+	# Raised stone foundation and four separate wall sections leave a real doorway and windows.
+	_box_on(house, "House_Foundation", Vector3(0.0, 0.18, 0.0), Vector3(7.8, 0.36, 6.8), _stone_material)
+	_add_box_collision(house, "House_FoundationCollision", Vector3(0.0, 0.18, 0.0), Vector3(7.8, 0.36, 6.8))
+	var wall_height := 3.45
+	var wall_y := 0.36 + wall_height * 0.5
+	var front_z := 3.22
+	var side_width := 2.45
+	_box_on(house, "House_BackWall", Vector3(0.0, wall_y, -3.22), Vector3(7.4, wall_height, 0.22), wall_material)
+	_box_on(house, "House_LeftWall", Vector3(-3.62, wall_y, 0.0), Vector3(0.22, wall_height, 6.5), wall_material)
+	_box_on(house, "House_RightWall", Vector3(3.62, wall_y, 0.0), Vector3(0.22, wall_height, 6.5), wall_material)
+	_box_on(house, "House_FrontWall_Left", Vector3(-2.475, wall_y, front_z), Vector3(2.45, wall_height, 0.22), wall_material)
+	_box_on(house, "House_FrontWall_Right", Vector3(2.475, wall_y, front_z), Vector3(2.45, wall_height, 0.22), wall_material)
+	_box_on(house, "House_FrontLintel", Vector3(0.0, 3.12, front_z), Vector3(2.5, 0.52, 0.22), wall_material)
+
+	# Physical wall sections match the visible openings; the doorway stays traversable.
+	_add_box_collision(house, "House_BackCollision", Vector3(0.0, wall_y, -3.22), Vector3(7.4, wall_height, 0.22))
+	_add_box_collision(house, "House_LeftCollision", Vector3(-3.62, wall_y, 0.0), Vector3(0.22, wall_height, 6.5))
+	_add_box_collision(house, "House_RightCollision", Vector3(3.62, wall_y, 0.0), Vector3(0.22, wall_height, 6.5))
+	_add_box_collision(house, "House_FrontLeftCollision", Vector3(-2.475, wall_y, front_z), Vector3(2.45, wall_height, 0.22))
+	_add_box_collision(house, "House_FrontRightCollision", Vector3(2.475, wall_y, front_z), Vector3(2.45, wall_height, 0.22))
+	_add_box_collision(house, "House_FrontLintelCollision", Vector3(0.0, 3.12, front_z), Vector3(2.5, 0.52, 0.22))
+
+	# Recessed entrance, frame, threshold and a visibly warped plank door.
+	_box_on(house, "House_DoorShadow", Vector3(0.0, 1.48, 3.105), Vector3(1.48, 2.48, 0.035), _wood_dark_material)
+	_box_on(house, "House_FrontDoor", Vector3(0.0, 1.48, 3.02), Vector3(1.18, 2.28, 0.10), _wood_material, Vector3(0.0, 0.0, -1.5))
+	_box_on(house, "House_DoorPlank_01", Vector3(-0.34, 1.48, 2.955), Vector3(0.025, 2.05, 0.025), _wood_dark_material)
+	_box_on(house, "House_DoorPlank_02", Vector3(0.02, 1.48, 2.955), Vector3(0.025, 2.05, 0.025), _wood_dark_material)
+	_box_on(house, "House_DoorBrace_Top", Vector3(0.0, 2.15, 2.94), Vector3(1.05, 0.10, 0.06), _wood_dark_material)
+	_box_on(house, "House_DoorBrace_Bottom", Vector3(0.0, 0.82, 2.94), Vector3(1.05, 0.10, 0.06), _wood_dark_material)
+	_box_on(house, "House_DoorFrame_Left", Vector3(-0.72, 1.5, 3.28), Vector3(0.14, 2.55, 0.16), _wood_dark_material)
+	_box_on(house, "House_DoorFrame_Right", Vector3(0.72, 1.5, 3.28), Vector3(0.14, 2.55, 0.16), _wood_dark_material)
+	_box_on(house, "House_DoorFrame_Top", Vector3(0.0, 2.78, 3.28), Vector3(1.58, 0.14, 0.16), _wood_dark_material)
+	_box_on(house, "House_Threshold", Vector3(0.0, 0.39, 3.42), Vector3(1.65, 0.14, 0.42), _stone_material)
+
+	# Window recesses are dark, with deep wooden frames and crossbars.
+	for window_x in [-2.25, 2.25]:
+		_box_on(house, "House_WindowRecess_" + str(window_x), Vector3(window_x, 2.25, 3.105), Vector3(1.25, 1.05, 0.035), _wood_dark_material)
+		_box_on(house, "House_WindowGlass_" + str(window_x), Vector3(window_x, 2.25, 3.075), Vector3(0.96, 0.76, 0.025), _glass_material)
+		_box_on(house, "House_WindowFrame_Top_" + str(window_x), Vector3(window_x, 2.82, 3.25), Vector3(1.42, 0.12, 0.18), _wood_dark_material)
+		_box_on(house, "House_WindowFrame_Bottom_" + str(window_x), Vector3(window_x, 1.68, 3.25), Vector3(1.42, 0.12, 0.18), _wood_dark_material)
+		_box_on(house, "House_WindowFrame_Left_" + str(window_x), Vector3(window_x - 0.65, 2.25, 3.25), Vector3(0.12, 1.22, 0.18), _wood_dark_material)
+		_box_on(house, "House_WindowFrame_Right_" + str(window_x), Vector3(window_x + 0.65, 2.25, 3.25), Vector3(0.12, 1.22, 0.18), _wood_dark_material)
+		_box_on(house, "House_WindowCross_" + str(window_x), Vector3(window_x, 2.25, 3.03), Vector3(0.055, 0.82, 0.035), _wood_material)
+		_box_on(house, "House_WindowSill_" + str(window_x), Vector3(window_x, 1.61, 3.34), Vector3(1.55, 0.12, 0.28), _wood_material)
+
+	# Two sloped roof planes form a readable pitched roof instead of a flat slab.
+	var left_roof := _box_on(house, "House_Roof_Left", Vector3(-1.82, 4.08, 0.0), Vector3(4.35, 0.24, 7.25), roof_material)
+	left_roof.rotation_degrees.z = 29.0
+	var right_roof := _box_on(house, "House_Roof_Right", Vector3(1.82, 4.08, 0.0), Vector3(4.35, 0.24, 7.25), roof_material)
+	right_roof.rotation_degrees.z = -29.0
+	_box_on(house, "House_RidgeBeam", Vector3(0.0, 5.12, 0.0), Vector3(0.22, 0.22, 7.35), _wood_dark_material)
+	for beam_index in range(5):
+		var z := -2.8 + float(beam_index) * 1.4
+		var left_beam := _box_on(house, "House_RoofBeam_Left_" + str(beam_index), Vector3(-1.82, 4.10, z), Vector3(4.35, 0.08, 0.09), _wood_dark_material)
+		left_beam.rotation_degrees.z = 29.0
+		var right_beam := _box_on(house, "House_RoofBeam_Right_" + str(beam_index), Vector3(1.82, 4.10, z), Vector3(4.35, 0.08, 0.09), _wood_dark_material)
+		right_beam.rotation_degrees.z = -29.0
+
+	# Porch, warped support posts, broken shutter and chimney add a lived-in silhouette.
+	_box_on(house, "House_PorchCanopy", Vector3(0.0, 2.86, 4.05), Vector3(3.0, 0.16, 1.55), _roof_material, Vector3(0.0, 0.0, -3.0))
+	_cylinder_on(house, "House_PorchPost_Left", Vector3(-1.28, 1.52, 4.58), 0.07, 0.09, 2.9, _wood_dark_material)
+	_cylinder_on(house, "House_PorchPost_Right", Vector3(1.28, 1.52, 4.58), 0.07, 0.09, 2.9, _wood_dark_material)
+	_box_on(house, "House_PorchStep", Vector3(0.0, 0.42, 4.35), Vector3(2.2, 0.18, 0.62), _stone_material)
+	_box_on(house, "House_Shutter_Left", Vector3(-2.95, 2.22, 3.36), Vector3(0.34, 0.88, 0.12), _wood_material, Vector3(0.0, 0.0, 12.0))
+	_box_on(house, "House_Chimney", Vector3(-2.45, 4.62, -1.7), Vector3(0.5, 1.2, 0.55), _stone_material)
+	_box_on(house, "House_ChimneyCap", Vector3(-2.45, 5.25, -1.7), Vector3(0.72, 0.12, 0.72), _wood_dark_material)
 	if not sign_text.is_empty():
-		_label_on(house, "House_NumberPlate", sign_text, Vector3(0.0, 2.95, 3.34), 24, Color(0.55, 0.50, 0.40))
+		_label_on(house, "House_NumberPlate", sign_text, Vector3(0.0, 2.95, 3.40), 24, Color(0.55, 0.50, 0.40))
 
 
 func _build_farm_yard() -> void:
