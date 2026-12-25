@@ -497,9 +497,9 @@ func _add_grandpa_house_exterior() -> void:
 		_add_static_box("GrandpaFacade_BackSiding_" + str(row_index), Vector3(-8.0, plank_y, -16.02), Vector3(9.25, 0.075, 0.07), timber_worn, false)
 
 	# Broken stone plinth stones are separated so the base is not one featureless slab.
-	for stone_index in range(6):
-		var left_x := -12.25 + float(stone_index) * 0.92
-		var right_x := -5.75 + float(stone_index) * 0.92
+	for stone_index in range(4):
+		var left_x := -12.32 + float(stone_index) * 0.95
+		var right_x := -6.66 + float(stone_index) * 0.95
 		_add_static_box("GrandpaFoundation_FrontLeft_" + str(stone_index), Vector3(left_x, 0.19, -8.18), Vector3(0.82, 0.34, 0.38), stone, false)
 		_add_static_box("GrandpaFoundation_FrontRight_" + str(stone_index), Vector3(right_x, 0.19, -8.18), Vector3(0.82, 0.34, 0.38), stone, false)
 
