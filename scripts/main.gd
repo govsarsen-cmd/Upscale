@@ -435,6 +435,15 @@ func _run_headless_smoke_test() -> void:
 		push_error("Yuzi's rider animation pivot is missing.")
 		get_tree().quit(1)
 		return
+	if not world.has_method("begin_yuzi_departure"):
+		push_error("The bicycle departure animation is missing.")
+		get_tree().quit(1)
+		return
+	var bike_wheels: Array = world.get("_bike_wheels")
+	if bike_wheels.size() != 2:
+		push_error("The bicycle must have two separately animated wheels.")
+		get_tree().quit(1)
+		return
 
 	world.get_node("search_old_yard").interact(player)
 	if GameState.current_objective_id() != "meet_yuzi":
