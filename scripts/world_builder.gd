@@ -519,6 +519,43 @@ func _add_grandpa_house_exterior() -> void:
 	_add_static_box("GrandpaHouse_Chimney", Vector3(-11.15, 6.36, -13.6), Vector3(0.78, 2.10, 0.78), stone, false)
 	_add_static_box("GrandpaHouse_ChimneyCap", Vector3(-11.15, 7.48, -13.6), Vector3(0.96, 0.16, 0.96), timber_dark, false)
 
+	# Interior ceiling framing is visible from the doorway and visually breaks up the dark roof plane.
+	for beam_index in range(3):
+		var beam_z := -14.45 + float(beam_index) * 2.45
+		_add_static_box("GrandpaInterior_CeilingBeam_" + str(beam_index), Vector3(-8.0, 4.78, beam_z), Vector3(9.20, 0.17, 0.22), timber_dark, false)
+
+	# Heavy, faded curtains frame both front windows without covering the glass completely.
+	var curtain := _material(Color(0.12, 0.105, 0.085), 1.0)
+	var curtain_rod := _material(Color(0.10, 0.085, 0.065), 0.74, 0.45)
+	for window_x in [-10.9, -5.1]:
+		_add_static_box("GrandpaInterior_CurtainRod_" + str(window_x), Vector3(window_x, 3.55, -7.86), Vector3(1.48, 0.055, 0.07), curtain_rod, false)
+		_add_static_box("GrandpaInterior_CurtainLeft_" + str(window_x), Vector3(window_x - 0.49, 2.84, -7.86), Vector3(0.24, 1.12, 0.10), curtain, false)
+		_add_static_box("GrandpaInterior_CurtainRight_" + str(window_x), Vector3(window_x + 0.49, 2.84, -7.86), Vector3(0.24, 1.12, 0.10), curtain, false)
+		_add_static_box("GrandpaInterior_CurtainFoldLeft_" + str(window_x), Vector3(window_x - 0.49, 2.84, -7.79), Vector3(0.045, 1.02, 0.035), curtain_rod, false)
+		_add_static_box("GrandpaInterior_CurtainFoldRight_" + str(window_x), Vector3(window_x + 0.49, 2.84, -7.79), Vector3(0.045, 1.02, 0.035), curtain_rod, false)
+
+	# An old framed family portrait anchors the rear wall and gives the room a lived-in story.
+	_add_static_box("GrandpaInterior_FamilyPhoto_Frame", Vector3(-8.0, 3.18, -15.62), Vector3(0.82, 0.96, 0.10), timber_dark, false)
+	_add_static_box("GrandpaInterior_FamilyPhoto_Canvas", Vector3(-8.0, 3.18, -15.55), Vector3(0.66, 0.80, 0.035), _material(Color(0.29, 0.27, 0.22), 0.98), false)
+	_add_static_box("GrandpaInterior_FamilyPhoto_Figure", Vector3(-8.0, 3.12, -15.52), Vector3(0.18, 0.48, 0.025), _material(Color(0.10, 0.095, 0.08), 0.98), false)
+	_add_static_box("GrandpaInterior_FamilyPhoto_Head", Vector3(-8.0, 3.47, -15.51), Vector3(0.20, 0.20, 0.025), _material(Color(0.38, 0.32, 0.25), 0.98), false)
+
+	# A single warm pendant light improves room readability; no realtime shadow is cast.
+	_add_static_box("GrandpaInterior_LampCord", Vector3(-8.0, 4.48, -12.0), Vector3(0.035, 0.56, 0.035), curtain_rod, false)
+	_add_static_box("GrandpaInterior_LampShade", Vector3(-8.0, 4.16, -12.0), Vector3(0.42, 0.18, 0.42), timber_dark, false)
+	var lamp_bulb := _material(Color(0.95, 0.60, 0.28), 0.32)
+	lamp_bulb.emission_enabled = true
+	lamp_bulb.emission = Color(0.95, 0.43, 0.13)
+	lamp_bulb.emission_energy_multiplier = 0.65
+	_add_static_box("GrandpaInterior_LampBulb", Vector3(-8.0, 4.04, -12.0), Vector3(0.12, 0.12, 0.12), lamp_bulb, false)
+	_add_point_light(Vector3(-8.0, 3.95, -12.0), Color(1.0, 0.69, 0.43), 0.58, 6.2)
+
+	# Fine floorboard seams add scale without adding collision bodies.
+	var floor_seam := _material(Color(0.055, 0.043, 0.032), 1.0)
+	for seam_index in range(8):
+		var seam_z := -15.25 + float(seam_index) * 0.88
+		_add_static_box("GrandpaInterior_FloorSeam_" + str(seam_index), Vector3(-8.0, 0.018, seam_z), Vector3(9.15, 0.018, 0.025), floor_seam, false)
+
 
 func _add_open_house(label: String, position: Vector3, size: Vector3, color: Color) -> void:
 	var wall := color
@@ -1501,9 +1538,13 @@ func _add_weathered_window(side: float, wood_dark: Material, wood_mid: Material,
 	_add_box_mesh(self, "Window shutter", Vector3(window_x - side * 0.78, 2.85, -7.73), Vector3(0.32, 1.12, 0.13), wood_mid)
 
 func _add_weathered_plank(plank_index: int, wood_mid: Material) -> void:
-	var plank_y: float = 0.55 + float(plank_index) * 0.46
-	var plank_x: float = -8.0 + sin(float(plank_index) * 1.9) * 0.06
-	_add_box_mesh(self, "Warped exterior board " + str(plank_index), Vector3(plank_x, plank_y, -7.79), Vector3(0.07, 0.39, 0.035), wood_mid)
+	# Timber battens are distributed across the solid facade sections, never over the door or glass.
+	var facade_x_positions: Array[float] = [-12.52, -12.05, -9.88, -9.35, -6.65, -6.12, -3.95, -3.48, -12.28]
+	var plank_x: float = facade_x_positions[plank_index % facade_x_positions.size()]
+	var plank_height: float = 4.62 if plank_index != 8 else 3.75
+	var plank_y: float = 2.48 if plank_index != 8 else 1.92
+	var board := _add_box_mesh(self, "Warped exterior board " + str(plank_index), Vector3(plank_x, plank_y, -7.91), Vector3(0.085, plank_height, 0.055), wood_mid)
+	board.rotation_degrees.z = float((plank_index % 3) - 1) * 1.2
 
 func _add_village_lamps() -> void:
 	var iron := _material(Color(0.035, 0.043, 0.055), 0.58, 0.65)
