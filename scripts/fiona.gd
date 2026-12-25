@@ -11,8 +11,13 @@ func interact(_actor: Node = null) -> void:
 		GameState.show_message("Фиона не сводит с тебя глаз. Сейчас лучше не приближаться.")
 		return
 	GameState.collect_note("Фиона", "Девочка говорит, что игрушечная BMW привезла её сюда сама. На руле выгравирован номер палаты из больницы.")
+	var game := get_tree().get_first_node_in_group("game")
+	if game != null:
+		var world := game.get_node_or_null("World")
+		if world != null and world.has_method("open_school_exit"):
+			world.call("open_school_exit")
 	GameState.complete_action("meet_fiona")
-	GameState.show_message("Фиона тихо произносит: «Задний выход. Не оглядывайся».")
+	GameState.show_message("Фиона тихо произносит: «Я открыла заднюю дверь. Не оглядывайся».")
 
 func _ready() -> void:
 	add_to_group("fiona")
