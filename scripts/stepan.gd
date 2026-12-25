@@ -21,12 +21,14 @@ func _ready() -> void:
 	_build_model()
 
 func _physics_process(delta: float) -> void:
+	if GameState.chapter == 1 and GameState.objective_index >= 2:
+		active = true
 	if not active:
 		velocity = Vector3.ZERO
 		return
 
 	if target == null:
-		target = get_tree().get_first_node_in_group("player")
+		target = get_tree().get_first_node_in_group("player") as Node3D
 	if target == null:
 		return
 
@@ -66,6 +68,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	if distance < 1.45 and _search_timer > 0.0:
+		_search_timer = 0.0
 		target.call("on_caught")
 
 func _build_model() -> void:
