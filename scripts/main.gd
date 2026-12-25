@@ -441,6 +441,16 @@ func _fade_screen(alpha: float, duration: float) -> void:
 	tween.tween_property(transition_overlay, "color", Color(0, 0, 0, alpha), duration)
 	await tween.finished
 
+func _smoke_enter_trigger(trigger_id: String) -> void:
+	var trigger := world.get_node_or_null(trigger_id) as Area3D
+	if trigger == null or player == null:
+		push_error("Smoke test could not find quest trigger: " + trigger_id)
+		get_tree().quit(1)
+		return
+	player.velocity = Vector3.ZERO
+	player.global_position = trigger.global_position
+	await get_tree().physics_frame
+
 func _run_headless_smoke_test() -> void:
 	_start_chapter_one()
 	await get_tree().process_frame
@@ -528,13 +538,13 @@ func _run_headless_smoke_test() -> void:
 		push_error("The village sign did not unlock the house-entry objective.")
 		get_tree().quit(1)
 		return
-	world.activate_quest_trigger("enter_grandpa_house", player, world.get_node("enter_grandpa_house"), "smoke-test house entry")
+	await _smoke_enter_trigger("enter_grandpa_house")
 	if GameState.current_objective_id() != "read_grandpa_note":
 		push_error("Walking through the grandfather house doorway did not advance the quest.")
 		get_tree().quit(1)
 		return
 	world.get_node("read_grandpa_note").interact(player)
-	world.activate_quest_trigger("search_old_yard", player, world.get_node("search_old_yard"), "smoke-test yard search")
+	await _smoke_enter_trigger("search_old_yard")
 	if GameState.current_objective_id() != "meet_yuzi":
 		push_error("Entering the old yard quest zone did not unlock the rescue objective.")
 		get_tree().quit(1)
@@ -666,7 +676,7 @@ func _run_headless_smoke_test() -> void:
 		push_error("Chapter two did not advance to the escape objective after meeting Fiona.")
 		get_tree().quit(1)
 		return
-	world.activate_quest_trigger("escape_school", player, world.get_node("escape_school"), "smoke-test school exit")
+	await _smoke_enter_trigger("escape_school")
 	await get_tree().create_timer(3.4).timeout
 	if GameState.chapter != 3 or world == null or player == null:
 		push_error("The chapter two exit did not transition into chapter three.")
@@ -688,10 +698,10 @@ func _run_headless_smoke_test() -> void:
 		push_error("Chapter three must create all four hospital phantoms.")
 		get_tree().quit(1)
 		return
-	world.activate_quest_trigger("leave_ward", player, world.get_node("leave_ward"), "smoke-test ward exit")
-	world.activate_quest_trigger("follow_grandpa_phantom", player, world.get_node("follow_grandpa_phantom"), "smoke-test grandpa phantom")
+	await _smoke_enter_trigger("leave_ward")
+	await _smoke_enter_trigger("follow_grandpa_phantom")
 	world.get_node("find_pig_record").interact(player)
-	world.activate_quest_trigger("reach_yuzi_phantom", player, world.get_node("reach_yuzi_phantom"), "smoke-test Yuzi phantom")
+	await _smoke_enter_trigger("reach_yuzi_phantom")
 	await world.get_node("open_archive").interact(player)
 	if not GameState.is_chapter_complete():
 		push_error("Chapter three objective chain did not complete.")
