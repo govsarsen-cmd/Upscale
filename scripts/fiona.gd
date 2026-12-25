@@ -4,6 +4,15 @@ class_name Fiona
 var target: Node3D
 var speed := 4.0
 var _patrol_angle := 0.0
+var prompt_text := "Поговорить с Фионой"
+
+func interact(_actor: Node = null) -> void:
+	if GameState.chapter != 2 or GameState.current_objective_id() != "meet_fiona":
+		GameState.show_message("Фиона не сводит с тебя глаз. Сейчас лучше не приближаться.")
+		return
+	GameState.collect_note("Фиона", "Девочка говорит, что игрушечная BMW привезла её сюда сама. На руле выгравирован номер палаты из больницы.")
+	GameState.complete_action("meet_fiona")
+	GameState.show_message("Фиона тихо произносит: «Задний выход. Не оглядывайся».")
 
 func _ready() -> void:
 	add_to_group("fiona")
