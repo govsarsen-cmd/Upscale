@@ -558,12 +558,6 @@ func _run_headless_smoke_test() -> void:
 		push_error("The village sign did not unlock the house-entry objective.")
 		get_tree().quit(1)
 		return
-	await _smoke_enter_trigger("enter_grandpa_house")
-	if GameState.current_objective_id() != "read_grandpa_note":
-		push_error("Walking through the grandfather house doorway did not advance the quest.")
-		get_tree().quit(1)
-		return
-	world.get_node("read_grandpa_note").interact(player)
 	player.global_position = grandpa_door_sensor.global_position
 	await get_tree().physics_frame
 	await get_tree().create_timer(0.65).timeout
@@ -573,9 +567,10 @@ func _run_headless_smoke_test() -> void:
 		return
 	await _smoke_enter_trigger("enter_grandpa_house")
 	if GameState.current_objective_id() != "read_grandpa_note":
-		push_error("The doorway trigger should only complete after the player crosses inside.")
+		push_error("Walking through the grandfather house doorway did not advance the quest.")
 		get_tree().quit(1)
 		return
+	world.get_node("read_grandpa_note").interact(player)
 	await _smoke_enter_trigger("search_old_yard")
 	if GameState.current_objective_id() != "meet_yuzi":
 		push_error("Entering the old yard quest zone did not unlock the rescue objective.")
