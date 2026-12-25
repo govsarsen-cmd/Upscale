@@ -383,9 +383,22 @@ func _run_headless_smoke_test() -> void:
 		return
 	player.leave_hiding()
 
-	for action_id in ["inspect_sign", "enter_grandpa_house", "read_grandpa_note", "search_old_yard"]:
+	for action_id in ["inspect_sign", "enter_grandpa_house", "read_grandpa_note"]:
 		world.get_node(action_id).interact(player)
 
+	await get_tree().physics_frame
+	var stepan = world.get_node_or_null("Stepan")
+	if stepan == null:
+		push_error("Stepan was not created in chapter one.")
+		get_tree().quit(1)
+		return
+	GameState.emit_noise(player.global_position, 1.0, "smoke-test noise")
+	if float(stepan.get("_search_timer")) <= 0.0:
+		push_error("Stepan did not react to a loud sound event.")
+		get_tree().quit(1)
+		return
+
+	world.get_node("search_old_yard").interact(player)
 	if GameState.current_objective_id() != "meet_yuzi":
 		push_error("Chapter one objective chain did not reach the rescue.")
 		get_tree().quit(1)
