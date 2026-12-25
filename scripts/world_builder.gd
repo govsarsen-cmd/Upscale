@@ -185,7 +185,7 @@ func _add_static_box(label: String, position: Vector3, size: Vector3, color: Col
 	return root
 
 func _add_interactable(action_id: String, prompt: String, position: Vector3, color: Color) -> void:
-	if action_id.begins_with("battery_") and GameState.collected_items.has(action_id):
+	if (action_id.begins_with("battery_") or action_id.begins_with("noise_")) and GameState.collected_items.has(action_id):
 		return
 	var item = InteractableScript.new()
 	item.name = action_id
@@ -243,7 +243,7 @@ func _add_point_light(position: Vector3, color: Color, energy: float, radius: fl
 
 func _add_yuzi_bicycle(position: Vector3) -> void:
 	var display := Node3D.new()
-	display.name = "Yuzi and bicycle Yashcher"
+	display.name = "YuziBicycle"
 	display.position = position
 	add_child(display)
 	var metal := _material(Color(0.11, 0.13, 0.12))
@@ -261,7 +261,13 @@ func _add_yuzi_bicycle(position: Vector3) -> void:
 		display.add_child(wheel)
 	_add_display_box(display, Vector3(0, 0.8, 0), Vector3(0.12, 0.1, 1.25), metal)
 	_add_display_box(display, Vector3(0, 1.15, 0.12), Vector3(0.42, 0.55, 0.38), cloth)
+	_add_display_box(display, Vector3(0, 0.58, 0.02), Vector3(0.65, 0.09, 0.26), metal)
+	_add_display_box(display, Vector3(0, 1.54, -0.35), Vector3(0.72, 0.08, 0.08), metal)
 	_add_display_sphere(display, Vector3(0, 1.65, 0.08), 0.24, skin)
+	_add_display_sphere(display, Vector3(0, 1.83, 0.08), 0.26, _material(Color(0.58, 0.57, 0.52)))
+	_add_display_box(display, Vector3(-0.3, 1.25, -0.1), Vector3(0.12, 0.55, 0.12), cloth)
+	_add_display_box(display, Vector3(0.3, 1.25, -0.1), Vector3(0.12, 0.55, 0.12), cloth)
+	_add_display_box(display, Vector3(0, 2.03, 0.08), Vector3(0.35, 0.08, 0.3), _material(Color(0.35, 0.34, 0.3)))
 	_add_display_box(display, Vector3(0, 0.9, -0.4), Vector3(0.65, 0.08, 0.08), metal)
 
 func _add_phantom(name_text: String, dialogue_text: String, position: Vector3) -> void:
