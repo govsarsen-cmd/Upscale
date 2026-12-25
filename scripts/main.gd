@@ -498,7 +498,7 @@ func _run_headless_smoke_test() -> void:
 		push_error("The first-person flashlight viewmodel or attached beam is missing.")
 		get_tree().quit(1)
 		return
-	for part_name in ["ArmSleeve", "HandPalm", "FlashlightBody", "FlashlightLens"]:
+	for part_name in ["ArmSleeve", "HandPalm", "GripFinger1", "GripFinger2", "GripFinger3", "GripFinger4", "GripThumb", "FlashlightBody", "FlashlightBezel", "FlashlightInnerRing", "FlashlightLens", "FlashlightPowerSwitch"]:
 		if player.viewmodel_root.get_node_or_null(part_name) == null:
 			push_error("The first-person flashlight viewmodel part is missing: " + part_name)
 			get_tree().quit(1)
