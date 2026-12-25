@@ -243,23 +243,41 @@ func _add_interactable(action_id: String, prompt: String, position: Vector3, col
 	item.add_child(marker)
 
 func _add_tree(position: Vector3) -> void:
+	var bark := _material(Color(0.075, 0.055, 0.045), 0.99)
+	var bark_highlight := _material(Color(0.14, 0.09, 0.06), 0.99)
+	var leaves := _material(Color(0.018, 0.042, 0.034), 1.0)
+	var leaves_dead := _material(Color(0.075, 0.083, 0.06), 1.0)
+
 	var trunk := MeshInstance3D.new()
 	var trunk_mesh := CylinderMesh.new()
-	trunk_mesh.top_radius = 0.18
-	trunk_mesh.bottom_radius = 0.3
-	trunk_mesh.height = 2.8
+	trunk_mesh.top_radius = 0.11
+	trunk_mesh.bottom_radius = 0.31
+	trunk_mesh.height = 4.2
 	trunk.mesh = trunk_mesh
-	trunk.position = position + Vector3(0, 1.4, 0)
-	trunk.material_override = _material(Color(0.16, 0.11, 0.08))
+	trunk.position = position + Vector3(0, 2.1, 0)
+	trunk.rotation.z = sin(position.x * 0.2) * 0.1
+	trunk.material_override = bark
 	add_child(trunk)
-	var crown := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 1.8
-	sphere.height = 3.6
-	crown.mesh = sphere
-	crown.position = position + Vector3(0, 3.2, 0)
-	crown.material_override = _material(Color(0.045, 0.09, 0.065))
-	add_child(crown)
+
+	for branch_index in range(4):
+		var side := -1.0 if branch_index % 2 == 0 else 1.0
+		var branch_y := 1.8 + float(branch_index) * 0.47
+		var branch_start := position + Vector3(0, branch_y, 0)
+		var branch_end := position + Vector3(side * (0.9 + float(branch_index) * 0.16), branch_y + 0.9, sin(float(branch_index) * 4.0) * 0.5)
+		_add_rod(self, branch_start, branch_end, 0.075 - float(branch_index) * 0.008, bark_highlight)
+		var crown := _add_ellipsoid_to(self, "Irregular dark foliage", branch_end + Vector3(0, 0.45, 0), Vector3(1.0, 0.85, 0.85), leaves)
+		crown.rotation.z = side * 0.12
+
+	for crown_index in range(5):
+		var offset := Vector3(
+			sin(float(crown_index) * 5.2) * 1.05,
+			3.5 + cos(float(crown_index) * 2.7) * 0.8,
+			cos(float(crown_index) * 4.1) * 0.9
+		)
+		var crown_material: Material = leaves_dead if crown_index == 2 else leaves
+		var crown_size := Vector3(1.0, 1.1, 1.0) * (1.0 if crown_index == 0 else 0.78)
+		var crown_mesh := _add_ellipsoid_to(self, "Broken canopy mass", position + offset, crown_size, crown_material)
+		crown_mesh.rotation.y = float(crown_index) * 0.6
 
 func _add_point_light(position: Vector3, color: Color, energy: float, radius: float) -> void:
 	var light := OmniLight3D.new()
