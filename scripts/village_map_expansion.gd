@@ -25,6 +25,7 @@ func build() -> void:
 	_build_outskirts_houses()
 	_build_farm_yard()
 	_build_forest_boundary()
+	_build_surface_microdetails()
 
 
 func _create_materials() -> void:
@@ -454,6 +455,42 @@ func _build_forest_boundary() -> void:
 		if brush_index % 3 == 0:
 			var sapling := _cylinder("DeadSapling_" + str(brush_index), Vector3(x + 0.45, 0.72, z - 0.35), 0.025, 0.06, 1.4, dead_branch_material)
 			sapling.rotation.z = 0.18
+
+
+func _build_surface_microdetails() -> void:
+	# Reusable, restrained material variation gives timber, stone and metal more depth.
+	var timber_light := _material(Color(0.25, 0.17, 0.105), 0.96)
+	var timber_dark := _material(Color(0.075, 0.058, 0.043), 0.99)
+	var stone_chip := _material(Color(0.105, 0.115, 0.105), 0.98)
+	var rust := _material(Color(0.16, 0.075, 0.035), 0.72, 0.38)
+	# Thin facade battens and exposed framing break up the primitive wall silhouettes.
+	for house_name in ["West_AbandonedHouse", "East_AbandonedHouse", "South_AbandonedHouse"]:
+		var house := get_node_or_null(house_name) as Node3D
+		if house == null:
+			continue
+		for plank_index in range(9):
+			var plank_x := -3.0 + float(plank_index) * 0.75
+			var plank := _box_on(house, "Facade_WornBatten_" + str(plank_index), Vector3(plank_x, 1.95, 3.345), Vector3(0.045, 2.75, 0.035), timber_dark if plank_index % 3 == 0 else timber_light)
+			plank.rotation.z = float((plank_index % 3) - 1) * 0.012
+		_box_on(house, "Facade_CornerBrace_Left", Vector3(-3.48, 1.95, 3.37), Vector3(0.13, 3.0, 0.08), timber_dark, Vector3(0.0, 0.0, -2.0))
+		_box_on(house, "Facade_CornerBrace_Right", Vector3(3.48, 1.95, 3.37), Vector3(0.13, 3.0, 0.08), timber_dark, Vector3(0.0, 0.0, 2.0))
+		# Roof seams are narrow strips, not extra collision geometry.
+		for seam_index in range(7):
+			var seam_z := -3.0 + float(seam_index) * 1.0
+			var left_seam := _box_on(house, "Roof_WornSeam_L_" + str(seam_index), Vector3(-1.82, 4.22, seam_z), Vector3(4.05, 0.025, 0.035), timber_dark)
+			left_seam.rotation.z = deg_to_rad(29.0)
+			var right_seam := _box_on(house, "Roof_WornSeam_R_" + str(seam_index), Vector3(1.82, 4.22, seam_z), Vector3(4.05, 0.025, 0.035), timber_dark)
+			right_seam.rotation.z = deg_to_rad(-29.0)
+	# Small stone chips and rusty fasteners add readable scale to the well and roadside props.
+	var well := get_node_or_null("OldVillageWell") as Node3D
+	if well != null:
+		for chip_index in range(10):
+			var angle := TAU * float(chip_index) / 10.0
+			var chip := _ellipsoid("Well_StoneChip_" + str(chip_index), Vector3(-20.0 + cos(angle) * 0.86, 0.47 + float(chip_index % 2) * 0.04, -2.0 + sin(angle) * 0.86), Vector3(0.075, 0.035, 0.045), stone_chip)
+			chip.rotation.y = angle
+	for post_index in range(7):
+		var z_pos := 34.0 - float(post_index) * 11.0
+		_cylinder("Road_ReflectorRustBolt_" + str(post_index), Vector3(3.15, 0.43, z_pos), 0.045, 0.045, 0.025, rust)
 
 
 func _add_box_collision(parent: StaticBody3D, node_name: String, position: Vector3, size: Vector3) -> void:
