@@ -842,6 +842,13 @@ func _run_headless_smoke_test() -> void:
 		push_error("Stepan's stalking leg cycle did not animate.")
 		get_tree().quit(1)
 		return
+	stepan_animator.play_action(&"attack", 0.58)
+	stepan_animator.call("_process", 0.12)
+	var attacking_arm := stepan.get_node("LeftLongArm") as Node3D
+	if absf(attacking_arm.rotation.z) < 0.10:
+		push_error("Stepan's attack animation did not spread his arms.")
+		get_tree().quit(1)
+		return
 	if stepan.find_child("Torn football jersey", true, false) == null:
 		push_error("Stepan is missing his torn football jersey.")
 		get_tree().quit(1)
@@ -1017,8 +1024,11 @@ func _run_headless_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 	var human_phantom := hospital_phantoms[0] as Node3D
-	var phantom_animator := human_phantom.get_node_or_null("AnimationPack") as TeshevleAnimationPack if human_phantom != null else null
-	var phantom_body := human_phantom.get_node_or_null("PhantomBody") as Node3D if human_phantom != null else null
+	var phantom_animator: TeshevleAnimationPack = null
+	var phantom_body: Node3D = null
+	if human_phantom != null:
+		phantom_animator = human_phantom.get_node_or_null("AnimationPack") as TeshevleAnimationPack
+		phantom_body = human_phantom.get_node_or_null("PhantomBody") as Node3D
 	if human_phantom == null or phantom_animator == null or phantom_body == null:
 		push_error("Hospital phantoms are missing the shared floating animation component or rig.")
 		get_tree().quit(1)
