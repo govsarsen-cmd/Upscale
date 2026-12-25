@@ -222,7 +222,6 @@ func _build_village() -> void:
 	_add_point_light(Vector3(-8, 3.8, -12), Color(0.82, 0.58, 0.34), 0.32, 7.0)
 
 	_add_building("Пустой дом", Vector3(14, 2.3, -25), Vector3(9, 4.6, 8), Color(0.19, 0.2, 0.18))
-	_add_static_box("Cottage roof", Vector3(14, 4.8, -25), Vector3(10, 0.45, 9), Color(0.1, 0.075, 0.07), false)
 	_add_building("Сарай", Vector3(17, 2.5, 3), Vector3(9, 5, 10), Color(0.16, 0.13, 0.11))
 
 	for tree_pos in [Vector3(-20, 0, -15), Vector3(-23, 0, 1), Vector3(23, 0, -17), Vector3(27, 0, 10), Vector3(-16, 0, 23), Vector3(18, 0, -39), Vector3(-19, 0, -38)]:
@@ -415,6 +414,35 @@ func _add_building(label: String, position: Vector3, size: Vector3, color: Color
 	_add_building_piece(house, "PorchPostRight", Vector3(1.28, 1.72, half_z + 1.42), Vector3(0.12, 2.8, 0.12), timber_material, false)
 	_add_building_piece(house, "Chimney", Vector3(-half_x * 0.55, wall_height + 1.1, -half_z * 0.25), Vector3(0.62, 1.8, 0.62), stone_material, false)
 	_add_building_piece(house, "ChimneyCap", Vector3(-half_x * 0.55, wall_height + 2.05, -half_z * 0.25), Vector3(0.82, 0.16, 0.82), timber_material, false)
+
+	# Give both secondary buildings usable interiors rather than hollow shells.
+	if label == "Пустой дом":
+		_add_building_piece(house, "Interior_DustyRug", Vector3(0.15, 0.50, -0.55), Vector3(2.8, 0.035, 2.1), _material(Color(0.16, 0.105, 0.075), 1.0), false)
+		_add_building_piece(house, "Interior_BedFrame", Vector3(2.65, 0.78, -1.35), Vector3(1.55, 0.55, 2.45), timber_material, true)
+		_add_building_piece(house, "Interior_BedMattress", Vector3(2.65, 1.10, -1.35), Vector3(1.42, 0.16, 2.3), _material(Color(0.24, 0.22, 0.19), 1.0), false)
+		_add_building_piece(house, "Interior_BedPillow", Vector3(2.65, 1.22, -2.2), Vector3(0.78, 0.12, 0.46), _material(Color(0.31, 0.29, 0.25), 1.0), false)
+		_add_building_piece(house, "Interior_Wardrobe", Vector3(-3.05, 1.55, -1.55), Vector3(0.72, 2.3, 1.45), timber_material, true)
+		_add_building_piece(house, "Interior_WardrobeDoor", Vector3(-2.62, 1.55, -1.55), Vector3(0.08, 2.12, 1.28), wall_material, false)
+		_add_building_piece(house, "Interior_Desk", Vector3(-1.85, 0.95, 1.25), Vector3(1.65, 0.14, 0.82), timber_material, true)
+		_add_building_piece(house, "Interior_DeskLegLeft", Vector3(-2.48, 0.66, 1.25), Vector3(0.12, 0.62, 0.68), timber_material, true)
+		_add_building_piece(house, "Interior_DeskLegRight", Vector3(-1.22, 0.66, 1.25), Vector3(0.12, 0.62, 0.68), timber_material, true)
+		_add_building_piece(house, "Interior_OpenBook", Vector3(-1.85, 1.05, 1.22), Vector3(0.48, 0.045, 0.34), stone_material, false)
+		_add_building_piece(house, "Interior_FallenChair", Vector3(0.0, 0.55, 2.05), Vector3(0.72, 0.14, 0.72), timber_material, false)
+		_add_building_piece(house, "Interior_CeilingBeam", Vector3(0.0, wall_height - 0.25, 0.0), Vector3(size.x - 0.5, 0.16, 0.18), timber_material, false)
+	else:
+		_add_building_piece(house, "Barn_Workbench", Vector3(-2.55, 0.92, -1.85), Vector3(2.2, 0.16, 0.9), timber_material, true)
+		_add_building_piece(house, "Barn_WorkbenchLegA", Vector3(-3.35, 0.55, -1.85), Vector3(0.14, 0.72, 0.72), timber_material, true)
+		_add_building_piece(house, "Barn_WorkbenchLegB", Vector3(-1.75, 0.55, -1.85), Vector3(0.14, 0.72, 0.72), timber_material, true)
+		_add_building_piece(house, "Barn_StorageShelf", Vector3(3.35, 1.45, -1.2), Vector3(0.48, 2.45, 2.5), timber_material, true)
+		for shelf_y in [0.72, 1.48, 2.24]:
+			_add_building_piece(house, "Barn_ShelfBoard_" + str(shelf_y), Vector3(3.05, shelf_y, -1.2), Vector3(0.08, 0.09, 2.35), timber_material, false)
+		for bale_index in range(3):
+			var bale_z := -0.2 + float(bale_index) * 1.15
+			_add_building_piece(house, "Barn_HayBale_" + str(bale_index), Vector3(-2.9, 0.62, bale_z), Vector3(1.05, 0.9, 0.85), _material(Color(0.29, 0.23, 0.12), 1.0), true)
+		_add_building_piece(house, "Barn_ToolRack", Vector3(0.0, 1.65, -4.15), Vector3(3.2, 0.12, 0.12), timber_material, false)
+		for tool_index in range(3):
+			var tool_x := -1.0 + float(tool_index) * 1.0
+			_add_building_piece(house, "Barn_HangingTool_" + str(tool_index), Vector3(tool_x, 1.05, -4.1), Vector3(0.09, 1.1, 0.08), stone_material, false)
 
 
 func _add_gabled_roof(label: String, origin: Vector3, footprint: Vector2, wall_top: float, roof_color: Color, parent: Node3D = null) -> void:
