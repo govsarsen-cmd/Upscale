@@ -732,6 +732,8 @@ func player_caught() -> void:
 	caught_player.velocity = Vector3.ZERO
 	caught_player.is_hidden = false
 	caught_player.noise_level = 0.0
+	caught_player.movement_state = "ТИХО"
+	caught_player._jump_key_was_down = false
 	if caught_player.crouching:
 		caught_player.crouching = false
 		caught_player.call("_apply_stance")
