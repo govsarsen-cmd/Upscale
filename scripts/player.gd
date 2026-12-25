@@ -130,14 +130,18 @@ func _physics_process(delta: float) -> void:
 	var direction := (global_transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
 
 	var jump_key_down := Input.is_key_pressed(KEY_SPACE)
-	if jump_key_down and not _jump_key_was_down:
-		_try_jump()
+	var jump_pressed := jump_key_down and not _jump_key_was_down
 	_jump_key_was_down = jump_key_down
 
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	elif velocity.y < 0.0:
 		velocity.y = 0.0
+
+	# Apply the jump only after grounding has been resolved, or the floor branch
+	# would zero the jump velocity in the same physics frame.
+	if jump_pressed:
+		_try_jump()
 
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
