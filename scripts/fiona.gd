@@ -19,9 +19,10 @@ func _ready() -> void:
 	var body_shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.42
-	capsule.height = 1.45
+	# The collider reaches the face so the player's eye-level interaction ray can hit Fiona.
+	capsule.height = 2.0
 	body_shape.shape = capsule
-	body_shape.position.y = 0.72
+	body_shape.position.y = 1.0
 	add_child(body_shape)
 	_build_toy_bmw_and_figure()
 
