@@ -8,6 +8,7 @@ const InteractableScript = preload("res://scripts/interactable.gd")
 
 var player_spawn := Vector3(0, 0, 18)
 var _grunge_texture: NoiseTexture2D
+var _surface_normal_texture: NoiseTexture2D
 var _chapter_one_visuals := false
 var _village_bike: Node3D
 var _yuzi_rider_pivot: Node3D
@@ -56,51 +57,159 @@ func build(chapter_number: int) -> void:
 			_build_hospital()
 
 func _add_environment(chapter_number: int) -> void:
+	_create_surface_textures()
 	var world_environment := WorldEnvironment.new()
+	world_environment.name = "CinematicWorldEnvironment"
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.008, 0.012, 0.021) if chapter_number == 1 else Color(0.018, 0.023, 0.035)
+
+	# Procedural night sky: the moonlight direction is shared with the sky shader.
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.008, 0.014, 0.035)
+	sky_material.sky_horizon_color = Color(0.045, 0.065, 0.105) if chapter_number == 1 else Color(0.065, 0.075, 0.09)
+	sky_material.ground_bottom_color = Color(0.008, 0.009, 0.013)
+	sky_material.ground_horizon_color = Color(0.025, 0.032, 0.045)
+	sky_material.sky_curve = 0.22
+	sky_material.ground_curve = 0.12
+	sky_material.energy_multiplier = 0.42
+	sky_material.use_debanding = true
+	var sky := Sky.new()
+	sky.sky_material = sky_material
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = sky
+	environment.background_energy_multiplier = 0.58
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.20, 0.24, 0.34) if chapter_number == 1 else Color(0.28, 0.31, 0.38)
-	environment.ambient_light_energy = 0.27 if chapter_number == 1 else 0.45
-	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.fog_enabled = true
-	environment.fog_light_color = Color(0.075, 0.09, 0.13) if chapter_number == 1 else Color(0.11, 0.13, 0.17)
-	environment.fog_density = 0.034 if chapter_number == 1 else 0.027
-	environment.fog_sky_affect = 0.2
+	environment.ambient_light_color = Color(0.19, 0.24, 0.37) if chapter_number == 1 else Color(0.24, 0.29, 0.34)
+	environment.ambient_light_energy = 0.22 if chapter_number == 1 else (0.28 if chapter_number == 2 else 0.20)
+	environment.ambient_light_sky_contribution = 0.42
+
+	# Filmic contrast and controlled highlights preserve detail in flashlight beams.
+	environment.tonemap_mode = Environment.TONE_MAPPER_AGX
+	environment.tonemap_agx_contrast = 1.12
+	environment.tonemap_agx_white = 15.0
 	environment.adjustment_enabled = true
-	environment.adjustment_brightness = 0.91 if chapter_number == 1 else 1.0
-	environment.adjustment_contrast = 1.16 if chapter_number == 1 else 1.0
-	environment.adjustment_saturation = 0.66 if chapter_number == 1 else 1.0
+	environment.adjustment_brightness = 0.94 if chapter_number == 1 else (0.98 if chapter_number == 2 else 0.92)
+	environment.adjustment_contrast = 1.20 if chapter_number == 1 else 1.13
+	environment.adjustment_saturation = 0.70 if chapter_number == 1 else (0.76 if chapter_number == 2 else 0.58)
+
+	# Forward+ screen-space effects: restrained SSAO and a small amount of indirect bounce.
+	environment.ssao_enabled = true
+	environment.ssao_radius = 1.35
+	environment.ssao_intensity = 1.45
+	environment.ssao_power = 1.32
+	environment.ssao_detail = 0.38
+	environment.ssao_sharpness = 0.88
+	environment.ssil_enabled = true
+	environment.ssil_radius = 2.6
+	environment.ssil_intensity = 0.32
+	environment.ssil_sharpness = 0.92
+
+	# Reflections are restricted to the wet village road and hospital floor scenes.
+	environment.ssr_enabled = chapter_number == 1 or chapter_number == 3
+	environment.ssr_max_steps = 32
+	environment.ssr_fade_in = 0.12
+	environment.ssr_fade_out = 2.5
+	environment.ssr_depth_tolerance = 0.22
+
+	# Glow makes practical lamps and the flashlight bloom softly, not as neon blobs.
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.42
+	environment.glow_strength = 0.78
+	environment.glow_bloom = 0.055
+	environment.glow_hdr_threshold = 1.22
+	environment.glow_hdr_scale = 1.35
+
+	# Cheap distance fog plus low-density volumetric fog for visible light shafts.
+	environment.fog_enabled = true
+	environment.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	environment.fog_light_color = Color(0.09, 0.12, 0.20) if chapter_number == 1 else (Color(0.12, 0.14, 0.16) if chapter_number == 2 else Color(0.10, 0.14, 0.15))
+	environment.fog_light_energy = 0.72
+	environment.fog_density = 0.010 if chapter_number == 1 else 0.008
+	environment.fog_sky_affect = 0.32
+	environment.fog_height = 0.0
+	environment.fog_height_density = 0.018
+	environment.volumetric_fog_enabled = true
+	environment.volumetric_fog_density = 0.0065 if chapter_number == 1 else (0.0045 if chapter_number == 2 else 0.0055)
+	environment.volumetric_fog_albedo = Color(0.40, 0.47, 0.63) if chapter_number == 1 else Color(0.47, 0.53, 0.54)
+	environment.volumetric_fog_emission = Color(0.018, 0.022, 0.038)
+	environment.volumetric_fog_emission_energy = 0.28
+	environment.volumetric_fog_anisotropy = 0.32
+	environment.volumetric_fog_length = 48.0 if chapter_number == 1 else 36.0
+	environment.volumetric_fog_detail_spread = 2.4
+	environment.volumetric_fog_gi_inject = 0.0
+	environment.volumetric_fog_temporal_reprojection_enabled = true
+	environment.volumetric_fog_temporal_reprojection_amount = 0.88
+
 	world_environment.environment = environment
 	add_child(world_environment)
-
-	if chapter_number == 1:
-		_chapter_one_visuals = true
-		var noise := FastNoiseLite.new()
-		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
-		noise.frequency = 0.035
-		noise.fractal_octaves = 4
-		noise.fractal_gain = 0.52
-		_grunge_texture = NoiseTexture2D.new()
-		_grunge_texture.width = 256
-		_grunge_texture.height = 256
-		_grunge_texture.seamless = true
-		_grunge_texture.noise = noise
 
 	var moon := DirectionalLight3D.new()
 	moon.name = "ColdMoonlight"
 	moon.rotation_degrees = Vector3(-38, -32, 0)
-	moon.light_color = Color(0.42, 0.52, 0.76)
-	moon.light_energy = 0.42 if chapter_number == 1 else (0.34 if chapter_number == 2 else 0.18)
+	moon.light_color = Color(0.46, 0.56, 0.82)
+	moon.light_energy = 0.48 if chapter_number == 1 else (0.40 if chapter_number == 2 else 0.28)
+	moon.light_angular_distance = 0.32
+	moon.light_volumetric_fog_energy = 0.72
 	moon.shadow_enabled = true
-	moon.directional_shadow_max_distance = 65.0
+	moon.shadow_opacity = 0.82
+	moon.shadow_bias = 0.035
+	moon.shadow_normal_bias = 1.45
+	moon.shadow_blur = 1.35
+	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	moon.directional_shadow_blend_splits = true
+	moon.directional_shadow_max_distance = 58.0
+	moon.directional_shadow_split_1 = 0.08
+	moon.directional_shadow_split_2 = 0.22
+	moon.directional_shadow_split_3 = 0.48
 	add_child(moon)
+
+	# A dim, broad fill keeps silhouettes readable without flattening the night.
+	var fill := DirectionalLight3D.new()
+	fill.name = "ColdSkyFill"
+	fill.rotation_degrees = Vector3(-18, 148, 0)
+	fill.light_color = Color(0.18, 0.25, 0.42)
+	fill.light_energy = 0.075 if chapter_number == 1 else 0.10
+	fill.shadow_enabled = false
+	fill.light_volumetric_fog_energy = 0.18
+	add_child(fill)
+
+func _create_surface_textures() -> void:
+	var color_noise := FastNoiseLite.new()
+	color_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	color_noise.frequency = 0.055
+	color_noise.fractal_octaves = 4
+	color_noise.fractal_gain = 0.48
+	color_noise.fractal_lacunarity = 2.1
+
+	_grunge_texture = NoiseTexture2D.new()
+	_grunge_texture.width = 512
+	_grunge_texture.height = 512
+	_grunge_texture.seamless = true
+	_grunge_texture.generate_mipmaps = true
+	_grunge_texture.noise = color_noise
+	var grunge_gradient := Gradient.new()
+	grunge_gradient.set_color(0, Color(0.62, 0.62, 0.62))
+	grunge_gradient.set_color(1, Color(1.0, 1.0, 1.0))
+	_grunge_texture.color_ramp = grunge_gradient
+
+	var normal_noise := FastNoiseLite.new()
+	normal_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	normal_noise.frequency = 0.12
+	normal_noise.fractal_octaves = 3
+	normal_noise.fractal_gain = 0.55
+	_surface_normal_texture = NoiseTexture2D.new()
+	_surface_normal_texture.width = 256
+	_surface_normal_texture.height = 256
+	_surface_normal_texture.seamless = true
+	_surface_normal_texture.generate_mipmaps = true
+	_surface_normal_texture.as_normal_map = true
+	_surface_normal_texture.bump_strength = 0.8
+	_surface_normal_texture.noise = normal_noise
+	_chapter_one_visuals = true
 
 func _build_village() -> void:
 	player_spawn = Vector3(0, 0, 25)
 	_add_static_box("Village ground", Vector3(0, -0.55, 0), Vector3(110, 1, 110), Color(0.10, 0.13, 0.105))
-	_add_static_box("Old road", Vector3(0, 0.02, -1), Vector3(5.5, 0.12, 88), Color(0.16, 0.16, 0.15))
+	_add_static_box("Old road", Vector3(0, 0.02, -1), Vector3(5.5, 0.12, 88), Color(0.16, 0.16, 0.15), true, 0.48, 0.08)
 	_add_static_box("Roadside mud", Vector3(-4.3, -0.44, 0), Vector3(3.2, 0.12, 82), Color(0.095, 0.085, 0.075), false)
 
 	_add_open_house("Дом деда", Vector3(-8, 2.5, -12), Vector3(10, 5, 8), Color(0.24, 0.22, 0.19))
@@ -165,7 +274,7 @@ func _add_open_house(label: String, position: Vector3, size: Vector3, color: Col
 func _build_school() -> void:
 	player_spawn = Vector3(0, 0, 17)
 	_add_static_box("School courtyard", Vector3(0, -0.55, 0), Vector3(70, 1, 70), Color(0.12, 0.13, 0.14))
-	_add_static_box("School floor", Vector3(0, -0.04, -15), Vector3(24, 0.25, 24), Color(0.17, 0.16, 0.14))
+	_add_static_box("School floor", Vector3(0, -0.04, -15), Vector3(24, 0.25, 24), Color(0.17, 0.16, 0.14), true, 0.72, 0.04)
 	# Leave a real passage in the rear wall; the exit trigger is beyond it.
 	_add_static_box("School back wall left", Vector3(-6.875, 3.2, -27), Vector3(10.25, 6.5, 0.6), Color(0.25, 0.24, 0.22))
 	_add_static_box("School back wall right", Vector3(6.875, 3.2, -27), Vector3(10.25, 6.5, 0.6), Color(0.25, 0.24, 0.22))
@@ -181,8 +290,9 @@ func _build_school() -> void:
 	_add_static_box("Teacher desk", Vector3(5, 0.65, -12), Vector3(2.6, 1.2, 1.3), Color(0.27, 0.19, 0.12))
 	_add_static_box("Classroom desks", Vector3(5, 0.55, -19), Vector3(1.8, 1.0, 1.1), Color(0.25, 0.18, 0.12))
 	_add_static_box("School yard fence", Vector3(0, 1.2, 27), Vector3(50, 2.4, 0.3), Color(0.12, 0.13, 0.14))
-	_add_point_light(Vector3(0, 4.7, -15), Color(0.72, 0.72, 0.58), 1.3, 10.0)
-	_add_point_light(Vector3(-7, 4.1, -22), Color(0.58, 0.66, 0.78), 0.7, 8.0)
+	_add_ceiling_fixture(Vector3(0, 6.1, -15), Color(0.78, 0.82, 0.68), 1.15, 11.0)
+	_add_ceiling_fixture(Vector3(-7, 5.95, -22), Color(0.58, 0.68, 0.82), 0.62, 8.0)
+	_add_ceiling_fixture(Vector3(7, 5.95, -9), Color(0.73, 0.78, 0.67), 0.48, 7.0)
 
 	_add_interactable("find_school_key", "Поднять ключ со стола", Vector3(5, 0, -12.0), Color(0.72, 0.62, 0.3))
 	_add_interactable("hide_from_stepan", "Спрятаться в шкафу", Vector3(-6.5, 0, -18), Color(0.25, 0.48, 0.45))
@@ -201,7 +311,7 @@ func _build_school() -> void:
 
 func _build_hospital() -> void:
 	player_spawn = Vector3(0, 0, 17)
-	_add_static_box("Hospital floor", Vector3(0, -0.55, 0), Vector3(38, 1, 75), Color(0.19, 0.2, 0.2))
+	_add_static_box("Hospital floor", Vector3(0, -0.55, 0), Vector3(38, 1, 75), Color(0.19, 0.2, 0.2), true, 0.28, 0.12)
 	_add_static_box("Left corridor wall", Vector3(-7, 2.5, -5), Vector3(0.5, 5, 55), Color(0.3, 0.31, 0.3))
 	_add_static_box("Right corridor wall", Vector3(7, 2.5, -5), Vector3(0.5, 5, 55), Color(0.3, 0.31, 0.3))
 	_add_static_box("Hospital ceiling", Vector3(0, 5.1, -5), Vector3(14, 0.35, 55), Color(0.22, 0.23, 0.22))
@@ -214,7 +324,7 @@ func _build_hospital() -> void:
 	_add_static_box("Nurse station", Vector3(3.8, 0.7, -9), Vector3(2.2, 1.3, 1.0), Color(0.29, 0.28, 0.25))
 	_add_static_box("Archive desk", Vector3(3.6, 0.65, -25), Vector3(2.5, 1.2, 1.3), Color(0.24, 0.18, 0.13))
 	for z in [8.0, -2.0, -12.0, -22.0]:
-		_add_point_light(Vector3(0, 4.3, z), Color(0.65, 0.72, 0.67), 0.65, 8.0)
+		_add_ceiling_fixture(Vector3(0, 4.85, z), Color(0.66, 0.82, 0.76), 0.56, 8.5)
 
 	_add_quest_trigger("leave_ward", Vector3(3.2, 0, 10), Vector3(3.0, 2.8, 3.0), "Ты вышел из палаты. В коридоре мигает аварийная лампа.")
 	_add_quest_trigger("follow_grandpa_phantom", Vector3(0, 0, -2), Vector3(4.2, 2.8, 4.2), "Фантом деда растворяется, оставляя после себя холодный след.")
@@ -234,7 +344,7 @@ func _add_building(label: String, position: Vector3, size: Vector3, color: Color
 	_add_static_box(label, position, size, color)
 	_add_static_box(label + " doorway shadow", position + Vector3(0, -0.9, size.z * 0.51), Vector3(1.4, 2.4, 0.15), Color(0.045, 0.04, 0.04), false)
 
-func _add_static_box(label: String, position: Vector3, size: Vector3, color: Color, solid: bool = true) -> Node3D:
+func _add_static_box(label: String, position: Vector3, size: Vector3, color: Color, solid: bool = true, roughness: float = 0.92, metallic: float = 0.0) -> Node3D:
 	var root: Node3D = StaticBody3D.new() if solid else Node3D.new()
 	root.name = label
 	root.position = position
@@ -244,7 +354,7 @@ func _add_static_box(label: String, position: Vector3, size: Vector3, color: Col
 	var box := BoxMesh.new()
 	box.size = size
 	mesh.mesh = box
-	mesh.material_override = _material(color)
+	mesh.material_override = _material(color, roughness, metallic)
 	root.add_child(mesh)
 
 	if solid:
@@ -543,8 +653,31 @@ func _add_point_light(position: Vector3, color: Color, energy: float, radius: fl
 	light.light_color = color
 	light.light_energy = energy
 	light.omni_range = radius
-	light.shadow_enabled = false
+	light.shadow_enabled = energy >= 1.0
+	light.shadow_blur = 1.4
+	light.light_volumetric_fog_energy = 0.28
 	add_child(light)
+
+func _add_ceiling_fixture(position: Vector3, color: Color, energy: float, radius: float) -> void:
+	var fixture := Node3D.new()
+	fixture.name = "Old fluorescent ceiling fixture"
+	fixture.position = position
+	add_child(fixture)
+	var housing := _material(Color(0.075, 0.085, 0.085), 0.72, 0.48)
+	var diffuser := _material(Color(0.72, 0.77, 0.69), 0.36)
+	diffuser.emission_enabled = true
+	diffuser.emission = color
+	diffuser.emission_energy_multiplier = 1.45
+	_add_box_mesh(fixture, "Fluorescent metal housing", Vector3.ZERO, Vector3(1.25, 0.12, 0.44), housing)
+	_add_box_mesh(fixture, "Fluorescent glowing diffuser", Vector3(0, -0.075, 0), Vector3(1.08, 0.025, 0.31), diffuser)
+	var light := OmniLight3D.new()
+	light.position = Vector3(0, -0.16, 0)
+	light.light_color = color
+	light.light_energy = energy
+	light.omni_range = radius
+	light.shadow_enabled = false
+	light.light_volumetric_fog_energy = 0.55
+	fixture.add_child(light)
 
 func _add_yuzi_bicycle(position: Vector3) -> void:
 	var display := Node3D.new()
@@ -903,7 +1036,11 @@ func _material(color: Color, roughness: float = 0.92, metallic: float = 0.0) -> 
 	material.albedo_color = color
 	material.roughness = roughness
 	material.metallic = metallic
-	if _chapter_one_visuals and _grunge_texture != null and roughness > 0.8:
+	if _grunge_texture != null and roughness >= 0.9:
 		material.albedo_texture = _grunge_texture
-		material.uv1_scale = Vector3(3.0, 3.0, 3.0)
+		material.uv1_scale = Vector3(4.2, 4.2, 4.2)
+		if _surface_normal_texture != null:
+			material.normal_enabled = true
+			material.normal_texture = _surface_normal_texture
+			material.normal_scale = 0.22
 	return material
