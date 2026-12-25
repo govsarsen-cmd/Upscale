@@ -1417,11 +1417,26 @@ func _material(color: Color, roughness: float = 0.92, metallic: float = 0.0) -> 
 	material.albedo_color = color
 	material.roughness = roughness
 	material.metallic = metallic
-	if _grunge_texture != null and roughness >= 0.9:
-		material.albedo_texture = _grunge_texture
-		material.uv1_scale = Vector3(2.8, 2.8, 2.8)
-		if _surface_normal_texture != null:
-			material.normal_enabled = true
-			material.normal_texture = _surface_normal_texture
-			material.normal_scale = 0.28
+	var selected_texture: Texture2D = _grunge_texture
+	var texture_scale := Vector3(2.8, 2.8, 2.8)
+	if metallic >= 0.3 and _metal_texture != null:
+		selected_texture = _metal_texture
+		texture_scale = Vector3(1.2, 1.2, 1.2)
+	elif roughness >= 0.9:
+		if color.r > color.g * 1.18 and color.g > color.b * 1.12 and _wood_texture != null:
+			selected_texture = _wood_texture
+			texture_scale = Vector3(1.65, 1.65, 1.65)
+		elif color.get_luminance() < 0.20 and _floor_texture != null:
+			selected_texture = _floor_texture
+			texture_scale = Vector3(2.2, 2.2, 2.2)
+		elif _wall_texture != null:
+			selected_texture = _wall_texture
+			texture_scale = Vector3(2.8, 2.8, 2.8)
+	if selected_texture != null:
+		material.albedo_texture = selected_texture
+		material.uv1_scale = texture_scale
+	if _surface_normal_texture != null and roughness >= 0.88:
+		material.normal_enabled = true
+		material.normal_texture = _surface_normal_texture
+		material.normal_scale = 0.18 if metallic >= 0.3 else 0.24
 	return material
