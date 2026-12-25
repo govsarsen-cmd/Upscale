@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "signallost",
+  "version": "${version}",
+  "name": "SIGNAL LOST",
+  "description": "A first-person analog horror introduction for Minecraft 1.16.5.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.signallost.SignalLostMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.11.3",
+    "minecraft": "1.16.5",
+    "fabric": "*"
+  }
+}
