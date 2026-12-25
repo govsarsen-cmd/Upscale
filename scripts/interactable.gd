@@ -39,6 +39,7 @@ func interact(actor: Node = null) -> void:
 			return
 		"find_pig_record":
 			GameState.collect_note("Медицинская запись", "В журнале повторяется одно слово: ТЕШЕВЛЕ.")
+			queue_free()
 		"open_archive":
 			await _open_archive_door()
 			GameState.collect_note("Архив Тешевле", "В папке указано, что Влад числился пациентом этой больницы задолго до приезда в деревню.")
