@@ -692,7 +692,7 @@ func _run_headless_smoke_test() -> void:
 	world.activate_quest_trigger("follow_grandpa_phantom", player, world.get_node("follow_grandpa_phantom"), "smoke-test grandpa phantom")
 	world.get_node("find_pig_record").interact(player)
 	world.activate_quest_trigger("reach_yuzi_phantom", player, world.get_node("reach_yuzi_phantom"), "smoke-test Yuzi phantom")
-	world.get_node("open_archive").interact(player)
+	await world.get_node("open_archive").interact(player)
 	if not GameState.is_chapter_complete():
 		push_error("Chapter three objective chain did not complete.")
 		get_tree().quit(1)
