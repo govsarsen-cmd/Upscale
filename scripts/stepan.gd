@@ -8,6 +8,11 @@ var target: Node3D
 var _search_timer := 0.0
 var _home_position := Vector3.ZERO
 var _last_heard_position := Vector3.ZERO
+var _model_time := 0.0
+var _head: Node3D
+var _torso: Node3D
+var _left_arm: Node3D
+var _right_arm: Node3D
 
 func _ready() -> void:
 	add_to_group("stepan")
@@ -17,14 +22,27 @@ func _ready() -> void:
 		GameState.noise_emitted.connect(_on_noise_heard)
 	if not GameState.objective_updated.is_connected(_on_objective_updated):
 		GameState.objective_updated.connect(_on_objective_updated)
+
 	var body_shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.38
-	capsule.height = 2.15
+	capsule.radius = 0.34
+	capsule.height = 2.55
 	body_shape.shape = capsule
-	body_shape.position.y = 1.08
+	body_shape.position.y = 1.26
 	add_child(body_shape)
 	_build_model()
+
+func _process(delta: float) -> void:
+	_model_time += delta
+	if _head != null:
+		_head.rotation.z = sin(_model_time * 0.72) * 0.035
+		_head.rotation.x = sin(_model_time * 0.43) * 0.025
+	if _torso != null:
+		_torso.rotation.z = sin(_model_time * 0.58) * 0.018
+	if _left_arm != null:
+		_left_arm.rotation.z = -0.12 + sin(_model_time * 0.8) * 0.045
+	if _right_arm != null:
+		_right_arm.rotation.z = 0.16 + sin(_model_time * 0.8 + 1.4) * 0.055
 
 func _physics_process(delta: float) -> void:
 	if GameState.chapter == 1 and GameState.objective_index >= 3:
@@ -87,50 +105,134 @@ func _on_noise_heard(sound_position: Vector3, strength: float, _source: String) 
 	_search_timer = 5.5 if strength >= 0.75 else 3.8
 
 func _build_model() -> void:
-	var skin := _material(Color(0.48, 0.43, 0.39))
-	var shirt := _material(Color(0.10, 0.18, 0.42))
-	var red := _material(Color(0.48, 0.07, 0.10))
-	var dark := _material(Color(0.045, 0.04, 0.045))
+	var skin := _material(Color(0.39, 0.34, 0.31), 0.96)
+	var skin_light := _material(Color(0.52, 0.44, 0.39), 0.97)
+	var skin_shadow := _material(Color(0.12, 0.095, 0.09), 1.0)
+	var jersey_blue := _material(Color(0.055, 0.11, 0.27), 0.96)
+	var jersey_red := _material(Color(0.43, 0.035, 0.055), 0.95)
+	var jersey_dark := _material(Color(0.018, 0.027, 0.07), 1.0)
+	var dirty_white := _material(Color(0.68, 0.62, 0.48), 0.98)
+	var hair := _material(Color(0.012, 0.011, 0.014), 0.88)
+	var claw := _material(Color(0.055, 0.048, 0.045), 0.9)
+	var stain := _material(Color(0.16, 0.025, 0.03), 0.98)
 
-	_add_capsule("Torso", Vector3(0, 1.18, 0), 0.32, 0.9, shirt)
-	_add_capsule("Long neck", Vector3(0, 1.78, 0), 0.14, 0.42, skin)
-	_add_capsule("Elongated head", Vector3(0, 2.14, 0), 0.25, 0.76, skin)
-	_add_box("Short hair", Vector3(0, 2.48, 0), Vector3(0.48, 0.13, 0.48), dark)
-	_add_box("Mouth slit", Vector3(0, 2.02, -0.235), Vector3(0.16, 0.025, 0.025), dark)
+	# Narrow torso and neck create a silhouette noticeably taller than Vlad.
+	_torso = Node3D.new()
+	_torso.name = "CrookedTorso"
+	_torso.position = Vector3(0, 1.32, 0)
+	add_child(_torso)
+	_add_capsule_to(_torso, "Torn football jersey", Vector3(0, 0, 0), 0.265, 0.98, jersey_blue)
+	_add_ellipsoid_to(_torso, "Left collapsed shoulder", Vector3(-0.26, 0.35, 0), Vector3(0.25, 0.18, 0.26), jersey_dark)
+	_add_ellipsoid_to(_torso, "Right collapsed shoulder", Vector3(0.26, 0.35, 0), Vector3(0.25, 0.18, 0.26), jersey_blue)
+	_add_box_to(_torso, "Red jersey stripe 1", Vector3(-0.17, 0.02, -0.245), Vector3(0.055, 0.72, 0.018), jersey_red)
+	_add_box_to(_torso, "Red jersey stripe 2", Vector3(-0.04, 0.02, -0.257), Vector3(0.055, 0.72, 0.018), jersey_red)
+	_add_box_to(_torso, "Red jersey stripe 3", Vector3(0.09, 0.02, -0.257), Vector3(0.055, 0.72, 0.018), jersey_red)
+	_add_box_to(_torso, "Red jersey stripe 4", Vector3(0.21, 0.02, -0.235), Vector3(0.045, 0.72, 0.018), jersey_red)
+	_add_box_to(_torso, "Stretched collar", Vector3(0, 0.47, -0.05), Vector3(0.2, 0.055, 0.3), jersey_dark)
+	_add_box_to(_torso, "Ripped hem left", Vector3(-0.18, -0.49, -0.05), Vector3(0.16, 0.21, 0.27), jersey_red)
+	_add_box_to(_torso, "Ripped hem center", Vector3(0.02, -0.53, -0.06), Vector3(0.13, 0.29, 0.24), jersey_blue)
+	_add_box_to(_torso, "Ripped hem right", Vector3(0.2, -0.45, 0.02), Vector3(0.12, 0.18, 0.24), jersey_dark)
+	_add_box_to(_torso, "Dark tear across chest", Vector3(-0.08, 0.12, -0.268), Vector3(0.19, 0.035, 0.018), jersey_dark)
+	_add_box_to(_torso, "Old stain on shirt", Vector3(0.15, -0.08, -0.269), Vector3(0.1, 0.15, 0.012), stain)
 
-	for i in range(5):
-		var stripe_color := red if i % 2 == 0 else shirt
-		_add_box("Jersey stripe " + str(i), Vector3(-0.2 + i * 0.1, 1.2, -0.17), Vector3(0.07, 0.61, 0.025), stripe_color)
 	var jersey_name := Label3D.new()
 	jersey_name.text = "MESSI"
-	jersey_name.position = Vector3(0, 1.42, -0.205)
+	jersey_name.position = Vector3(0, 0.25, -0.285)
 	jersey_name.font_size = 30
 	jersey_name.pixel_size = 0.008
-	jersey_name.modulate = Color(0.93, 0.9, 0.75)
-	add_child(jersey_name)
+	jersey_name.modulate = dirty_white.albedo_color
+	_torso.add_child(jersey_name)
 	var jersey_number := Label3D.new()
 	jersey_number.text = "10"
-	jersey_number.position = Vector3(0, 1.1, -0.205)
+	jersey_number.position = Vector3(0, -0.12, -0.29)
 	jersey_number.font_size = 42
 	jersey_number.pixel_size = 0.008
-	jersey_number.modulate = Color(0.93, 0.9, 0.75)
-	add_child(jersey_number)
+	jersey_number.modulate = dirty_white.albedo_color
+	_torso.add_child(jersey_number)
 
-	_add_capsule("Left arm", Vector3(-0.49, 1.16, 0), 0.105, 1.12, skin)
-	_add_capsule("Right arm", Vector3(0.49, 1.16, 0), 0.105, 1.12, skin)
-	_add_capsule("Left leg", Vector3(-0.17, 0.42, 0), 0.13, 0.82, dark)
-	_add_capsule("Right leg", Vector3(0.17, 0.42, 0), 0.13, 0.82, dark)
-	for side in [-1.0, 1.0]:
-		for finger in range(3):
-			_add_box("Claw", Vector3(side * 0.49 + (finger - 1) * 0.07, 0.57, -0.06), Vector3(0.035, 0.24, 0.045), dark)
+	# The neck is too long and bends forward, as if it cannot support the head.
+	_add_capsule("Long exposed neck", Vector3(0, 2.02, 0.02), 0.12, 0.55, skin)
+	_add_ellipsoid("Throat tendon left", Vector3(-0.085, 1.99, -0.1), Vector3(0.035, 0.33, 0.045), skin_light)
+	_add_ellipsoid("Throat tendon right", Vector3(0.085, 1.99, -0.1), Vector3(0.035, 0.33, 0.045), skin_shadow)
 
-func _material(color: Color) -> StandardMaterial3D:
+	_head = Node3D.new()
+	_head.name = "BlindElongatedHead"
+	_head.position = Vector3(0.025, 2.47, -0.055)
+	_head.rotation_degrees = Vector3(8, 0, -4)
+	add_child(_head)
+	_add_capsule_to(_head, "Long skull", Vector3(0, 0.12, 0), 0.205, 0.82, skin)
+	_add_ellipsoid_to(_head, "Narrow jaw", Vector3(0, -0.17, -0.04), Vector3(0.17, 0.23, 0.18), skin_light)
+	_add_ellipsoid_to(_head, "Left cheek bone", Vector3(-0.17, -0.02, -0.11), Vector3(0.075, 0.16, 0.1), skin)
+	_add_ellipsoid_to(_head, "Right cheek bone", Vector3(0.17, -0.02, -0.11), Vector3(0.075, 0.16, 0.1), skin)
+	_add_ellipsoid_to(_head, "Long nose bridge", Vector3(0, 0.02, -0.205), Vector3(0.055, 0.24, 0.09), skin_light)
+	_add_ellipsoid_to(_head, "Nose tip", Vector3(0, -0.13, -0.26), Vector3(0.075, 0.07, 0.09), skin)
+	_add_ellipsoid_to(_head, "Left nostril", Vector3(-0.045, -0.17, -0.316), Vector3(0.025, 0.018, 0.012), skin_shadow)
+	_add_ellipsoid_to(_head, "Right nostril", Vector3(0.045, -0.17, -0.316), Vector3(0.025, 0.018, 0.012), skin_shadow)
+
+	# Empty, deep eye sockets. No eyeballs or pupils are ever created.
+	_add_ellipsoid_to(_head, "Left empty eye socket", Vector3(-0.105, 0.12, -0.181), Vector3(0.078, 0.11, 0.032), skin_shadow)
+	_add_ellipsoid_to(_head, "Right empty eye socket", Vector3(0.105, 0.12, -0.181), Vector3(0.078, 0.11, 0.032), skin_shadow)
+	_add_ellipsoid_to(_head, "Left socket ridge", Vector3(-0.105, 0.23, -0.17), Vector3(0.095, 0.035, 0.045), skin_light)
+	_add_ellipsoid_to(_head, "Right socket ridge", Vector3(0.105, 0.23, -0.17), Vector3(0.095, 0.035, 0.045), skin_light)
+	_add_box_to(_head, "Vertical mouth cavity", Vector3(0, -0.255, -0.225), Vector3(0.135, 0.075, 0.035), skin_shadow)
+	_add_box_to(_head, "Upper broken teeth", Vector3(0, -0.226, -0.247), Vector3(0.1, 0.018, 0.012), dirty_white)
+	for tooth_index in range(4):
+		_add_box_to(_head, "Uneven tooth " + str(tooth_index), Vector3(-0.043 + tooth_index * 0.029, -0.275, -0.25), Vector3(0.014, 0.025, 0.012), dirty_white)
+
+	# Tight cropped hair with small irregular locks.
+	_add_ellipsoid_to(_head, "Short black crop", Vector3(0, 0.47, 0.015), Vector3(0.22, 0.105, 0.22), hair)
+	for lock_index in range(7):
+		var lock_x := -0.17 + float(lock_index) * 0.055
+		_add_ellipsoid_to(_head, "Uneven hair lock " + str(lock_index), Vector3(lock_x, 0.43 + sin(float(lock_index)) * 0.025, -0.015), Vector3(0.045, 0.095, 0.07), hair)
+
+	# Arms are unusually long, with exposed joints and hands almost at the knees.
+	_left_arm = Node3D.new()
+	_left_arm.name = "LeftLongArm"
+	_left_arm.position = Vector3(-0.36, 1.63, 0)
+	add_child(_left_arm)
+	_add_capsule_to(_left_arm, "Left upper arm", Vector3(-0.05, -0.38, 0), 0.085, 0.78, skin)
+	_add_ellipsoid_to(_left_arm, "Left elbow", Vector3(-0.06, -0.77, -0.01), Vector3(0.09, 0.12, 0.1), skin_shadow)
+	_add_capsule_to(_left_arm, "Left forearm", Vector3(-0.08, -1.03, -0.015), 0.065, 0.66, skin_light)
+	_add_ellipsoid_to(_left_arm, "Left wrist", Vector3(-0.08, -1.36, -0.02), Vector3(0.07, 0.1, 0.075), skin)
+	_add_hand(_left_arm, Vector3(-0.08, -1.49, -0.04), skin, claw, -1.0)
+
+	_right_arm = Node3D.new()
+	_right_arm.name = "RightLongArm"
+	_right_arm.position = Vector3(0.36, 1.62, 0)
+	add_child(_right_arm)
+	_add_capsule_to(_right_arm, "Right upper arm", Vector3(0.04, -0.4, 0), 0.085, 0.82, skin)
+	_add_ellipsoid_to(_right_arm, "Right elbow", Vector3(0.05, -0.82, 0.01), Vector3(0.09, 0.12, 0.1), skin_shadow)
+	_add_capsule_to(_right_arm, "Right forearm", Vector3(0.07, -1.1, 0), 0.062, 0.72, skin_light)
+	_add_ellipsoid_to(_right_arm, "Right wrist", Vector3(0.07, -1.45, -0.02), Vector3(0.07, 0.1, 0.075), skin)
+	_add_hand(_right_arm, Vector3(0.07, -1.58, -0.045), skin, claw, 1.0)
+
+	# Thin, slightly inward-turned legs.
+	_add_capsule("Left thigh", Vector3(-0.15, 0.68, 0.025), 0.095, 0.72, jersey_dark)
+	_add_capsule("Right thigh", Vector3(0.15, 0.68, 0.025), 0.095, 0.72, jersey_dark)
+	_add_capsule("Left shin", Vector3(-0.17, 0.25, -0.015), 0.062, 0.52, skin_shadow)
+	_add_capsule("Right shin", Vector3(0.17, 0.25, -0.015), 0.062, 0.52, skin_shadow)
+	_add_ellipsoid("Left bare foot", Vector3(-0.17, 0.075, -0.095), Vector3(0.11, 0.075, 0.22), claw)
+	_add_ellipsoid("Right bare foot", Vector3(0.17, 0.075, -0.095), Vector3(0.11, 0.075, 0.22), claw)
+
+func _add_hand(parent: Node3D, palm_position: Vector3, skin: Material, claw: Material, direction: float) -> void:
+	_add_ellipsoid_to(parent, "Knuckled palm", palm_position, Vector3(0.105, 0.15, 0.07), skin)
+	for finger in range(4):
+		var offset_x := (float(finger) - 1.5) * 0.052
+		var length := 0.22 + (0.025 if finger == 1 else 0.0)
+		var finger_position := palm_position + Vector3(offset_x, -length * 0.52, -0.015)
+		_add_capsule_to(parent, "Long finger " + str(finger), finger_position, 0.022, length, skin_light)
+		_add_cone_to(parent, "Black hooked claw " + str(finger), finger_position + Vector3(0, -length * 0.62, -0.012), 0.035, 0.11, claw, direction)
+	var thumb_position := palm_position + Vector3(-0.105 * direction, -0.035, -0.03)
+	_add_capsule_to(parent, "Thumb", thumb_position, 0.027, 0.19, skin)
+	_add_cone_to(parent, "Thumb claw", thumb_position + Vector3(-0.02 * direction, -0.09, -0.015), 0.03, 0.09, claw, direction)
+
+func _material(color: Color, roughness: float = 0.92) -> StandardMaterial3D:
 	var result := StandardMaterial3D.new()
 	result.albedo_color = color
-	result.roughness = 0.92
+	result.roughness = roughness
 	return result
 
-func _add_box(label: String, position: Vector3, size: Vector3, material: Material) -> void:
+func _add_box(label: String, position: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
 	mesh.name = label
 	var box := BoxMesh.new()
@@ -139,8 +241,23 @@ func _add_box(label: String, position: Vector3, size: Vector3, material: Materia
 	mesh.material_override = material
 	mesh.position = position
 	add_child(mesh)
+	return mesh
 
-func _add_capsule(label: String, position: Vector3, radius: float, height: float, material: Material) -> void:
+func _add_box_to(parent: Node3D, label: String, position: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
+	var mesh := MeshInstance3D.new()
+	mesh.name = label
+	var box := BoxMesh.new()
+	box.size = size
+	mesh.mesh = box
+	mesh.material_override = material
+	mesh.position = position
+	parent.add_child(mesh)
+	return mesh
+
+func _add_capsule(label: String, position: Vector3, radius: float, height: float, material: Material) -> MeshInstance3D:
+	return _add_capsule_to(self, label, position, radius, height, material)
+
+func _add_capsule_to(parent: Node3D, label: String, position: Vector3, radius: float, height: float, material: Material) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
 	mesh.name = label
 	var capsule := CapsuleMesh.new()
@@ -149,4 +266,36 @@ func _add_capsule(label: String, position: Vector3, radius: float, height: float
 	mesh.mesh = capsule
 	mesh.material_override = material
 	mesh.position = position
-	add_child(mesh)
+	parent.add_child(mesh)
+	return mesh
+
+func _add_ellipsoid(label: String, position: Vector3, scale_value: Vector3, material: Material) -> MeshInstance3D:
+	return _add_ellipsoid_to(self, label, position, scale_value, material)
+
+func _add_ellipsoid_to(parent: Node3D, label: String, position: Vector3, scale_value: Vector3, material: Material) -> MeshInstance3D:
+	var mesh := MeshInstance3D.new()
+	mesh.name = label
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.5
+	sphere.height = 1.0
+	mesh.mesh = sphere
+	mesh.scale = scale_value
+	mesh.material_override = material
+	mesh.position = position
+	parent.add_child(mesh)
+	return mesh
+
+func _add_cone_to(parent: Node3D, label: String, position: Vector3, radius: float, height: float, material: Material, bend: float) -> MeshInstance3D:
+	var mesh := MeshInstance3D.new()
+	mesh.name = label
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.002
+	cone.bottom_radius = radius
+	cone.height = height
+	mesh.mesh = cone
+	mesh.material_override = material
+	mesh.position = position
+	mesh.rotation.z = deg_to_rad(180.0 if bend < 0.0 else -180.0)
+	mesh.rotation.x = deg_to_rad(14.0 * bend)
+	parent.add_child(mesh)
+	return mesh
