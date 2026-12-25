@@ -503,6 +503,24 @@ func _run_headless_smoke_test() -> void:
 			push_error("The first-person flashlight viewmodel part is missing: " + part_name)
 			get_tree().quit(1)
 			return
+	var village_expansion := world.get_node_or_null("VillageMapExpansion")
+	if village_expansion == null:
+		push_error("The modular first-chapter village map expansion is missing.")
+		get_tree().quit(1)
+		return
+	if get_tree().get_nodes_in_group("chapter_one_map_route").size() < 8:
+		push_error("The first-chapter village route network is incomplete.")
+		get_tree().quit(1)
+		return
+	if get_tree().get_nodes_in_group("chapter_one_map_landmark").size() < 6:
+		push_error("The first-chapter village landmarks are incomplete.")
+		get_tree().quit(1)
+		return
+	for landmark_name in ["AbandonedBusStop", "OldVillageWell", "West_AbandonedHouse", "East_AbandonedHouse", "South_AbandonedHouse", "OldFarmYard"]:
+		if village_expansion.get_node_or_null(landmark_name) == null:
+			push_error("The first-chapter map landmark is missing: " + landmark_name)
+			get_tree().quit(1)
+			return
 	var graphics_environment := graphics_environment_node.environment
 	if graphics_environment.background_mode != Environment.BG_SKY or not graphics_environment.ssao_enabled or graphics_environment.ssil_enabled or not graphics_environment.glow_enabled or not graphics_environment.volumetric_fog_enabled or graphics_environment.ssr_enabled:
 		push_error("The village Forward+ environment does not match the optimized sky, SSAO, Glow and fog profile.")
