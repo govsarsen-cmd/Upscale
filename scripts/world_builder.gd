@@ -193,7 +193,9 @@ func _build_hospital() -> void:
 	_add_static_box("Right corridor wall", Vector3(7, 2.5, -5), Vector3(0.5, 5, 55), Color(0.3, 0.31, 0.3))
 	_add_static_box("Hospital ceiling", Vector3(0, 5.1, -5), Vector3(14, 0.35, 55), Color(0.22, 0.23, 0.22))
 	_add_static_box("Ward wall", Vector3(-2.5, 2, 12), Vector3(9, 4, 0.3), Color(0.28, 0.29, 0.28))
-	_add_static_box("Archive door frame", Vector3(0, 2, -29), Vector3(3.2, 4, 0.35), Color(0.2, 0.21, 0.2))
+	_add_static_box("Archive left door jamb", Vector3(-1.45, 2, -29), Vector3(0.3, 4, 0.35), Color(0.2, 0.21, 0.2))
+	_add_static_box("Archive right door jamb", Vector3(1.45, 2, -29), Vector3(0.3, 4, 0.35), Color(0.2, 0.21, 0.2))
+	_add_static_box("Archive door header", Vector3(0, 3.85, -29), Vector3(3.2, 0.3, 0.35), Color(0.2, 0.21, 0.2))
 	_add_static_box("Hospital bed", Vector3(-3.4, 0.55, 14), Vector3(2.2, 0.35, 3.5), Color(0.55, 0.57, 0.53))
 	_add_static_box("Bed pillow", Vector3(-3.4, 0.82, 15.1), Vector3(1.5, 0.25, 0.8), Color(0.7, 0.7, 0.64))
 	_add_static_box("Nurse station", Vector3(3.8, 0.7, -9), Vector3(2.2, 1.3, 1.0), Color(0.29, 0.28, 0.25))
@@ -392,9 +394,15 @@ func _build_interactable_prop(item: Node3D, action_id: String, color: Color) -> 
 			for line_index in range(6):
 				_add_box_mesh(prop, "Medical record line " + str(line_index), Vector3(-0.015, 1.39, -0.27 + float(line_index) * 0.1), Vector3(0.42, 0.006, 0.012), ink)
 		"open_archive":
-			var archive_pivot := Node3D.new()
+			var archive_pivot := StaticBody3D.new()
 			archive_pivot.name = "ArchiveDoorPivot"
 			archive_pivot.position = Vector3(-3.2, 0, -1.45)
+			var archive_collision := CollisionShape3D.new()
+			var archive_shape := BoxShape3D.new()
+			archive_shape.size = Vector3(2.0, 2.7, 0.16)
+			archive_collision.shape = archive_shape
+			archive_collision.position = Vector3(1.0, 1.35, 0)
+			archive_pivot.add_child(archive_collision)
 			prop.add_child(archive_pivot)
 			_add_box_mesh(archive_pivot, "Archive heavy door", Vector3(1.0, 1.35, 0), Vector3(2.0, 2.7, 0.16), _material(Color(0.11, 0.13, 0.13), 0.72, 0.55))
 			_add_box_mesh(archive_pivot, "Archive door reinforcement", Vector3(1.0, 1.35, -0.095), Vector3(1.65, 2.38, 0.035), dark)
