@@ -220,6 +220,13 @@ func _update_character(delta: float) -> void:
 		&"float":
 			torso_position.y += sin(_time * 1.35) * 0.055
 			torso_rotation.z += sin(_time * 0.58) * 0.025
+		&"drive":
+			torso_position.y += sin(_time * 7.0) * 0.006
+			torso_rotation.z += sin(_time * 2.6) * 0.018
+			head_rotation.y += sin(_time * 0.62) * 0.035
+			left_arm_rotation.z += sin(_time * 2.0) * 0.012
+			right_arm_rotation.z += sin(_time * 2.0 + 0.3) * 0.012
+			head_rotation.x += sin(_time * 0.9) * 0.012
 		&"help":
 			head_rotation.x += sin(_time * 2.8) * 0.045
 			torso_rotation.z += sin(_time * 1.6) * 0.018
