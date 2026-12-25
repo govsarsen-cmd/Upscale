@@ -7,6 +7,7 @@ var trigger_distance := 3.2
 var triggered := false
 
 func _ready() -> void:
+	add_to_group("hospital_phantoms")
 	_build_silhouette()
 
 func _process(_delta: float) -> void:
