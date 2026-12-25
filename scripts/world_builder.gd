@@ -426,17 +426,6 @@ func _add_hospital_photo() -> void:
 	_add_box_mesh(self, "Grandpa hospital photograph", Vector3(2.35, 2.0, -3.12), Vector3(1.02, 0.77, 0.035), photograph)
 	_add_box_mesh(self, "Photograph silhouette", Vector3(2.35, 1.98, -3.09), Vector3(0.22, 0.56, 0.018), dark)
 
-func _add_box_mesh(parent: Node3D, label: String, position: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
-	var mesh := MeshInstance3D.new()
-	mesh.name = label
-	var box := BoxMesh.new()
-	box.size = size
-	mesh.mesh = box
-	mesh.position = position
-	mesh.material_override = material
-	parent.add_child(mesh)
-	return mesh
-
 
 
 func _add_tree(position: Vector3) -> void:
@@ -654,7 +643,7 @@ func _add_capsule_to(parent: Node3D, label: String, position: Vector3, radius: f
 	parent.add_child(mesh)
 	return mesh
 
-func _add_box_mesh(parent: Node3D, label: String, position: Vector3, size: Vector3, material: Material) -> void:
+func _add_box_mesh(parent: Node3D, label: String, position: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
 	mesh.name = label
 	var box := BoxMesh.new()
@@ -663,6 +652,7 @@ func _add_box_mesh(parent: Node3D, label: String, position: Vector3, size: Vecto
 	mesh.position = position
 	mesh.material_override = material
 	parent.add_child(mesh)
+	return mesh
 
 func skin_shadow_material() -> StandardMaterial3D:
 	return _material(Color(0.12, 0.075, 0.07), 0.98)
