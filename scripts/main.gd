@@ -549,6 +549,20 @@ func _run_headless_smoke_test() -> void:
 			push_error("A village house lore note is missing its interaction: " + str(note_check["note"]))
 			get_tree().quit(1)
 			return
+	for door_check in [
+		{"house": "West_AbandonedHouse", "pivot": "HouseFrontDoorPivot", "interaction": "HouseFrontDoorInteraction"},
+		{"house": "East_AbandonedHouse", "pivot": "HouseFrontDoorPivot", "interaction": "HouseFrontDoorInteraction"},
+		{"house": "South_AbandonedHouse", "pivot": "HouseFrontDoorPivot", "interaction": "HouseFrontDoorInteraction"},
+		{"house": "West_AbandonedHouse", "pivot": "CabinetDoorLeftPivot", "interaction": "CabinetDoorLeftInteraction"},
+		{"house": "West_AbandonedHouse", "pivot": "CabinetDoorRightPivot", "interaction": "CabinetDoorRightInteraction"}
+	]:
+		var door_house: Node3D = village_expansion.get_node_or_null(str(door_check["house"])) as Node3D
+		var door_pivot: AnimatableBody3D = door_house.get_node_or_null(str(door_check["pivot"])) as AnimatableBody3D if door_house != null else null
+		var door_interaction: Area3D = door_house.get_node_or_null(str(door_check["interaction"])) as Area3D if door_house != null else null
+		if door_pivot == null or door_pivot.get_node_or_null("CollisionShape3D") == null or door_interaction == null or not door_interaction.has_method("interact"):
+			push_error("A village hinged door is missing its collision or interaction: " + str(door_check["pivot"]))
+			get_tree().quit(1)
+			return
 	for route_name in ["Path_To_GrandpaHouse", "Path_To_OldYard", "Path_To_BatteryCache", "Path_To_AbandonedWell", "Path_To_EmptyCottage", "Path_To_CottagePorch", "Path_To_Barn", "Path_To_BarnFront", "Path_BarnLane", "Path_To_YuziBicycle", "Path_To_BusStop", "Path_To_WestHouse", "Path_To_EastHouse", "Path_To_SouthHouse", "Path_To_FarmYard"]:
 		if village_expansion.get_node_or_null(route_name) == null:
 			push_error("The first-chapter footpath is missing: " + route_name)
