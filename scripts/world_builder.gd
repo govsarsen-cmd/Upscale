@@ -34,6 +34,17 @@ func begin_yuzi_departure() -> void:
 	_bike_departing = true
 	GameState.show_message("Юзя наклоняется к рулю. «Держись крепче!»")
 
+func open_school_exit() -> void:
+	var door := get_node_or_null("SchoolExitDoorPivot") as AnimatableBody3D
+	if door == null or bool(door.get_meta("opening", false)):
+		return
+	door.set_meta("opening", true)
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(door, "rotation:y", PI * 0.5, 1.15)
+	await tween.finished
+	GameState.show_message("Задняя дверь школы скрипит и остаётся открытой.")
+
 func build(chapter_number: int) -> void:
 	_add_environment(chapter_number)
 	match chapter_number:
@@ -455,9 +466,21 @@ func _add_school_exit_frame() -> void:
 	_add_box_mesh(self, "Rear exit left frame", Vector3(-1.82, 2.0, -26.65), Vector3(0.18, 4.0, 0.28), frame_material)
 	_add_box_mesh(self, "Rear exit right frame", Vector3(1.82, 2.0, -26.65), Vector3(0.18, 4.0, 0.28), frame_material)
 	_add_box_mesh(self, "Rear exit header", Vector3(0, 3.95, -26.65), Vector3(3.8, 0.18, 0.28), frame_material)
-	var open_door := _add_box_mesh(self, "Rear exit door hanging open", Vector3(-1.15, 1.8, -26.85), Vector3(2.0, 3.6, 0.12), _material(Color(0.12, 0.09, 0.07), 0.94))
-	open_door.rotation.y = PI / 2.0
-	_add_box_mesh(self, "Rear exit door handle", Vector3(-1.15, 1.8, -27.82), Vector3(0.08, 0.22, 0.05), _material(Color(0.32, 0.29, 0.22), 0.5, 0.6))
+
+	# The rear door blocks the opening until Fiona tells the player to leave.
+	var door_pivot := AnimatableBody3D.new()
+	door_pivot.name = "SchoolExitDoorPivot"
+	door_pivot.position = Vector3(-1.75, 0, -26.65)
+	var door_collision := CollisionShape3D.new()
+	var door_shape := BoxShape3D.new()
+	door_shape.size = Vector3(3.5, 3.8, 0.14)
+	door_collision.shape = door_shape
+	door_collision.position = Vector3(1.75, 1.9, 0)
+	door_pivot.add_child(door_collision)
+	self.add_child(door_pivot)
+	_add_box_mesh(door_pivot, "Rear exit heavy door", Vector3(1.75, 1.9, 0), Vector3(3.5, 3.8, 0.14), _material(Color(0.12, 0.09, 0.07), 0.94))
+	_add_box_mesh(door_pivot, "Rear exit metal handle", Vector3(3.18, 1.85, -0.09), Vector3(0.08, 0.28, 0.06), _material(Color(0.32, 0.29, 0.22), 0.5, 0.6))
+
 	var exit_label := Label3D.new()
 	exit_label.name = "Rear exit sign"
 	exit_label.text = "ВЫХОД"
