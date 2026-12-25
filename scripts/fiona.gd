@@ -5,6 +5,8 @@ var target: Node3D
 var speed := 4.0
 var _patrol_angle := 0.0
 var _helped_player := false
+var _footstep_timer := 0.0
+var _scare_cooldown := 0.0
 var prompt_text := "Поговорить с Фионой"
 
 func interact(_actor: Node = null) -> void:
@@ -35,6 +37,8 @@ func _ready() -> void:
 	_build_toy_bmw_and_figure()
 
 func _physics_process(delta: float) -> void:
+	if _scare_cooldown > 0.0:
+		_scare_cooldown = maxf(0.0, _scare_cooldown - delta)
 	if _helped_player:
 		velocity = Vector3.ZERO
 		return
@@ -72,8 +76,34 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 	move_and_slide()
-	if distance < 1.55:
+
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	if horizontal_speed > 0.8:
+		_footstep_timer -= delta
+		if _footstep_timer <= 0.0:
+			_footstep_timer = 0.56
+			var sound_director := get_tree().get_first_node_in_group("sound_director")
+			if sound_director != null:
+				sound_director.call("play_footstep", global_position, false)
+	else:
+		_footstep_timer = 0.0
+
+	if distance < 1.55 and _scare_cooldown <= 0.0:
+		_start_fiona_scare()
 		target.call("on_caught")
+
+func _start_fiona_scare() -> void:
+	if _scare_cooldown > 0.0:
+		return
+	_scare_cooldown = 4.5
+	velocity = Vector3.ZERO
+	GameState.show_message("ФИОНА ВНЕЗАПНО ОКАЗАЛАСЬ ПРЯМО ПЕРЕД ТОБОЙ!")
+	var sound_director := get_tree().get_first_node_in_group("sound_director")
+	if sound_director != null:
+		sound_director.call("play_fiona_screamer", global_position)
+	var game := get_tree().get_first_node_in_group("game")
+	if game != null and game.has_method("trigger_scare_flash"):
+		game.call("trigger_scare_flash", Color(0.18, 0.015, 0.12))
 
 func _build_toy_bmw_and_figure() -> void:
 	var car_red := _mat(Color(0.55, 0.035, 0.055))
