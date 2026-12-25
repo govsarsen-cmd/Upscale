@@ -4,6 +4,7 @@ const SAMPLE_RATE: int = 22050
 
 var _clips: Dictionary = {}
 var _rustle_timer: float = 6.0
+var _music_duck_tween: Tween
 
 func _ready() -> void:
 	add_to_group("sound_director")
@@ -26,10 +27,23 @@ func tick_ambience(delta: float, focus: Node3D, enabled: bool) -> void:
 	play_rustle(focus.global_position + offset)
 
 func play_stepan_screamer(position: Vector3) -> void:
+	_duck_music_for_scare()
 	_play_3d("stepan_scream", position, -1.5, 42.0, randf_range(0.96, 1.04))
 
 func play_fiona_screamer(position: Vector3) -> void:
+	_duck_music_for_scare()
 	_play_3d("fiona_scream", position, -2.0, 36.0, randf_range(0.97, 1.03))
+
+func _duck_music_for_scare() -> void:
+	var music := get_parent().get_node_or_null("OriginalAmbientDrone") as AudioStreamPlayer
+	if music == null:
+		return
+	if _music_duck_tween != null and _music_duck_tween.is_running():
+		_music_duck_tween.kill()
+	_music_duck_tween = create_tween()
+	_music_duck_tween.tween_property(music, "volume_db", -29.0, 0.08)
+	_music_duck_tween.tween_interval(0.55)
+	_music_duck_tween.tween_property(music, "volume_db", -19.0, 1.15)
 
 func play_rustle(position: Vector3, intensity: float = 1.0) -> void:
 	_play_3d("rustle", position, -15.0 + (1.0 - clampf(intensity, 0.0, 1.0)) * 5.0, 18.0, randf_range(0.88, 1.12))
