@@ -664,6 +664,11 @@ func _run_headless_smoke_test() -> void:
 		push_error("The rear exit does not have a walk-through quest trigger.")
 		get_tree().quit(1)
 		return
+	var school_exit_door := world.get_node("SchoolExitDoorPivot") as AnimatableBody3D
+	if school_exit_door == null or absf(school_exit_door.rotation.y) > 0.01:
+		push_error("The school exit door must exist and start closed.")
+		get_tree().quit(1)
+		return
 	if world.get_node_or_null("Stepan") == null or world.get_node_or_null("Fiona") == null:
 		push_error("Chapter two enemies were not created.")
 		get_tree().quit(1)
@@ -697,6 +702,11 @@ func _run_headless_smoke_test() -> void:
 	fiona_character.interact(player)
 	if GameState.current_objective_id() != "escape_school":
 		push_error("Chapter two did not advance to the escape objective after meeting Fiona.")
+		get_tree().quit(1)
+		return
+	await get_tree().create_timer(1.3).timeout
+	if school_exit_door.rotation.y < 1.4:
+		push_error("Fiona did not open the physical school exit door.")
 		get_tree().quit(1)
 		return
 	await _smoke_enter_trigger("escape_school")
