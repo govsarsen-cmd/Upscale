@@ -484,10 +484,12 @@ func _smoke_enter_trigger(trigger_id: String) -> void:
 		return
 	player.velocity = Vector3.ZERO
 	player.global_position = trigger.global_position
-	# Physics overlaps are committed after the physics step; the world scans them on the idle frame.
-	await get_tree().physics_frame
-	await get_tree().process_frame
-	await get_tree().physics_frame
+	# Allow the physics server to update overlap lists and World._process to consume them.
+	await get_tree().create_timer(0.12).timeout
+	if not trigger.overlaps_body(player):
+		push_error("Smoke test player did not overlap quest trigger: " + trigger_id)
+		get_tree().quit(1)
+		return
 
 func _run_headless_smoke_test() -> void:
 	_start_chapter_one()
