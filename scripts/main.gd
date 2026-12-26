@@ -577,10 +577,25 @@ func _run_headless_smoke_test() -> void:
 		{"house": "West_AbandonedHouse", "pivot": "CabinetDoorRightPivot", "interaction": "CabinetDoorRightInteraction"}
 	]:
 		var door_house: Node3D = village_expansion.get_node_or_null(str(door_check["house"])) as Node3D
-		var door_pivot: AnimatableBody3D = door_house.get_node_or_null(str(door_check["pivot"])) as AnimatableBody3D if door_house != null else null
-		var door_interaction: Area3D = door_house.get_node_or_null(str(door_check["interaction"])) as Area3D if door_house != null else null
-		if door_pivot == null or door_pivot.get_node_or_null("CollisionShape3D") == null or door_interaction == null or not door_interaction.has_method("interact"):
-			push_error("A village hinged door is missing its collision or interaction: " + str(door_check["pivot"]))
+		if door_house == null:
+			push_error("A village door test could not find its house: " + str(door_check["house"]))
+			get_tree().quit(1)
+			return
+		var pivot_name: String = str(door_check["pivot"])
+		var interaction_name: String = str(door_check["interaction"])
+		var door_pivot := door_house.find_child(pivot_name, true, false) as AnimatableBody3D
+		if door_pivot == null:
+			push_error("A village house is missing door pivot '%s' in '%s'." % [pivot_name, door_house.name])
+			get_tree().quit(1)
+			return
+		var door_collision := door_pivot.find_child("CollisionShape3D", true, false) as CollisionShape3D
+		if door_collision == null:
+			push_error("Village door pivot '%s' has no collision shape." % pivot_name)
+			get_tree().quit(1)
+			return
+		var door_interaction := door_house.find_child(interaction_name, true, false) as Area3D
+		if door_interaction == null or not door_interaction.has_method("interact"):
+			push_error("Village door '%s' has no working interaction node '%s'." % [pivot_name, interaction_name])
 			get_tree().quit(1)
 			return
 	for route_name in ["Path_To_GrandpaHouse", "Path_To_OldYard", "Path_To_BatteryCache", "Path_To_AbandonedWell", "Path_To_EmptyCottage", "Path_To_CottagePorch", "Path_To_Barn", "Path_To_BarnFront", "Path_BarnLane", "Path_To_YuziBicycle", "Path_To_BusStop", "Path_To_WestHouse", "Path_To_EastHouse", "Path_To_SouthHouse", "Path_To_FarmYard"]:
