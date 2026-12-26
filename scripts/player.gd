@@ -45,6 +45,9 @@ var _footstep_audio_timer := 0.0
 
 func _ready() -> void:
 	add_to_group("player")
+	# Quest Area3D volumes and world props use collision layer 1.
+	collision_layer = 1
+	collision_mask = 1
 	_body_collision = CollisionShape3D.new()
 	_body_capsule = CapsuleShape3D.new()
 	_body_capsule.radius = 0.35
