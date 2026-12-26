@@ -829,7 +829,7 @@ func _add_building_piece(parent: Node3D, label: String, local_position: Vector3,
 	return mesh
 
 
-func _add_static_box(label: String, position: Vector3, size: Vector3, color: Color, solid: bool = true, roughness: float = 0.92, metallic: float = 0.0) -> Node3D:
+func _add_static_box(label: String, position: Vector3, size: Vector3, material_or_color: Variant, solid: bool = true, roughness: float = 0.92, metallic: float = 0.0) -> Node3D:
 	var root: Node3D = StaticBody3D.new() if solid else Node3D.new()
 	root.name = label
 	root.position = position
@@ -839,7 +839,19 @@ func _add_static_box(label: String, position: Vector3, size: Vector3, color: Col
 	var box := BoxMesh.new()
 	box.size = size
 	mesh.mesh = box
-	mesh.material_override = _material(color, roughness, metallic)
+
+	# House detailing can pass either a reusable Material or a plain Color.
+	# Resolve both forms here so existing colour-based builders remain compatible.
+	var resolved_material: Material = null
+	if typeof(material_or_color) == TYPE_OBJECT:
+		resolved_material = material_or_color as Material
+	elif typeof(material_or_color) == TYPE_COLOR:
+		var base_color: Color = material_or_color
+		resolved_material = _material(base_color, roughness, metallic)
+	if resolved_material == null:
+		push_error("Static box '%s' received an unsupported material value." % label)
+		resolved_material = _material(Color.MAGENTA)
+	mesh.material_override = resolved_material
 	root.add_child(mesh)
 
 	if solid:
@@ -1558,12 +1570,13 @@ func _add_weathered_window(side: float, wood_dark: Material, wood_mid: Material,
 	_add_box_mesh(self, "Grandpa window horizontal mullion", Vector3(window_x, 2.70, -7.86), Vector3(1.20, 0.055, 0.06), wood_mid)
 
 	# Two separate louvered shutters give each window depth and a believable silhouette.
-	for shutter_side in [-1.0, 1.0]:
-		var shutter_x := window_x + shutter_side * 0.88
+	for shutter_side_value in [-1.0, 1.0]:
+		var shutter_side: float = float(shutter_side_value)
+		var shutter_x: float = window_x + shutter_side * 0.88
 		var shutter := _add_box_mesh(self, "Grandpa window shutter " + str(side) + "_" + str(shutter_side), Vector3(shutter_x, 2.70, -7.875), Vector3(0.30, 1.48, 0.11), wood_dark)
 		shutter.rotation_degrees.z = 4.0 * shutter_side
 		for slat_index in range(5):
-			var slat_y := 2.13 + float(slat_index) * 0.285
+			var slat_y: float = 2.13 + float(slat_index) * 0.285
 			_add_box_mesh(self, "Grandpa shutter slat " + str(side) + "_" + str(shutter_side) + "_" + str(slat_index), Vector3(shutter_x, slat_y, -7.79), Vector3(0.33, 0.055, 0.045), wood_mid)
 
 func _add_weathered_plank(plank_index: int, wood_mid: Material) -> void:
