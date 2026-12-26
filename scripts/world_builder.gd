@@ -536,12 +536,15 @@ func _add_grandpa_house_exterior() -> void:
 	# Heavy, faded curtains frame both front windows without covering the glass completely.
 	var curtain := _material(Color(0.12, 0.105, 0.085), 1.0)
 	var curtain_rod := _material(Color(0.10, 0.085, 0.065), 0.74, 0.45)
-	for window_x in [-10.9, -5.1]:
-		_add_static_box("GrandpaInterior_CurtainRod_" + str(window_x), Vector3(window_x, 3.55, -7.86), Vector3(1.48, 0.055, 0.07), curtain_rod, false)
-		_add_static_box("GrandpaInterior_CurtainLeft_" + str(window_x), Vector3(window_x - 0.49, 2.84, -7.86), Vector3(0.24, 1.12, 0.10), curtain, false)
-		_add_static_box("GrandpaInterior_CurtainRight_" + str(window_x), Vector3(window_x + 0.49, 2.84, -7.86), Vector3(0.24, 1.12, 0.10), curtain, false)
-		_add_static_box("GrandpaInterior_CurtainFoldLeft_" + str(window_x), Vector3(window_x - 0.49, 2.84, -7.79), Vector3(0.045, 1.02, 0.035), curtain_rod, false)
-		_add_static_box("GrandpaInterior_CurtainFoldRight_" + str(window_x), Vector3(window_x + 0.49, 2.84, -7.79), Vector3(0.045, 1.02, 0.035), curtain_rod, false)
+	var curtain_window_positions: Array[float] = [-10.9, -5.1]
+	for curtain_index in range(curtain_window_positions.size()):
+		var window_x: float = curtain_window_positions[curtain_index]
+		var curtain_suffix: String = str(curtain_index)
+		_add_static_box("GrandpaInterior_CurtainRod_" + curtain_suffix, Vector3(window_x, 3.55, -7.86), Vector3(1.48, 0.055, 0.07), curtain_rod, false)
+		_add_static_box("GrandpaInterior_CurtainLeft_" + curtain_suffix, Vector3(window_x - 0.49, 2.84, -7.86), Vector3(0.24, 1.12, 0.10), curtain, false)
+		_add_static_box("GrandpaInterior_CurtainRight_" + curtain_suffix, Vector3(window_x + 0.49, 2.84, -7.86), Vector3(0.24, 1.12, 0.10), curtain, false)
+		_add_static_box("GrandpaInterior_CurtainFoldLeft_" + curtain_suffix, Vector3(window_x - 0.49, 2.84, -7.79), Vector3(0.045, 1.02, 0.035), curtain_rod, false)
+		_add_static_box("GrandpaInterior_CurtainFoldRight_" + curtain_suffix, Vector3(window_x + 0.49, 2.84, -7.79), Vector3(0.045, 1.02, 0.035), curtain_rod, false)
 
 	# An old framed family portrait anchors the rear wall and gives the room a lived-in story.
 	_add_static_box("GrandpaInterior_FamilyPhoto_Frame", Vector3(-8.0, 3.18, -15.62), Vector3(0.82, 0.96, 0.10), timber_dark, false)

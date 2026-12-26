@@ -727,7 +727,7 @@ func _run_headless_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 	# New house architecture must exist without replacing any quest or door nodes.
-	for visual_name in ["GrandpaHouse_FrontGable", "GrandpaHouse_BackGable", "GrandpaRoof_LeftDetails", "GrandpaRoof_RightDetails", "GrandpaDoor_TransomFill", "GrandpaPorch_Canopy", "GrandpaHouse_Chimney", "GrandpaInterior_FamilyPhoto_Frame", "GrandpaInterior_LampBulb", "GrandpaInterior_CurtainLeft_-10.9", "GrandpaInterior_CeilingBeam_0"]:
+	for visual_name in ["GrandpaHouse_FrontGable", "GrandpaHouse_BackGable", "GrandpaRoof_LeftDetails", "GrandpaRoof_RightDetails", "GrandpaDoor_TransomFill", "GrandpaPorch_Canopy", "GrandpaHouse_Chimney", "GrandpaInterior_FamilyPhoto_Frame", "GrandpaInterior_LampBulb", "GrandpaInterior_CurtainLeft_0", "GrandpaInterior_CeilingBeam_0"]:
 		if world.find_child(visual_name, true, false) == null:
 			push_error("Grandfather house architectural detail is missing: " + visual_name)
 			get_tree().quit(1)
