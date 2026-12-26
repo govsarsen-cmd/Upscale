@@ -787,8 +787,8 @@ func _run_headless_smoke_test() -> void:
 	player.global_position = grandpa_door_sensor.global_position
 	await get_tree().physics_frame
 	await get_tree().create_timer(0.65).timeout
-	if grandpa_door.rotation.y < 1.4:
-		push_error("The grandfather door did not open when the player approached.")
+	if grandpa_door.rotation.y > -1.4:
+		push_error("The grandfather door did not swing outward when the player approached.")
 		get_tree().quit(1)
 		return
 	await _smoke_enter_trigger("enter_grandpa_house")

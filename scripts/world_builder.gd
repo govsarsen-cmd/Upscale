@@ -1556,7 +1556,8 @@ func _on_grandpa_door_sensor_entered(body: Node3D, door: AnimatableBody3D) -> vo
 	door.set_meta("opening", true)
 	var tween := create_tween()
 	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(door, "rotation:y", PI * 0.5, 0.55)
+	# Swing outward, away from the interior quest trigger and clear of the doorway.
+	tween.tween_property(door, "rotation:y", -PI * 0.5, 0.55)
 	GameState.show_message("Старая дверь медленно отходит от косяка.")
 
 func _add_weathered_window(side: float, wood_dark: Material, wood_mid: Material, glass: Material) -> void:
