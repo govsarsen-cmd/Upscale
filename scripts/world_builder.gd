@@ -893,10 +893,12 @@ func _add_quest_trigger(action_id: String, position: Vector3, size: Vector3, mes
 	var trigger := Area3D.new()
 	trigger.name = action_id
 	trigger.position = position
-	trigger.collision_layer = 0
+	# Quest triggers live on their own layer; they detect the player (layer 1)
+	# without becoming targets for the first-person interaction ray.
+	trigger.collision_layer = 2
 	trigger.collision_mask = 1
 	trigger.monitoring = true
-	trigger.monitorable = false
+	trigger.monitorable = true
 	trigger.set_meta("quest_action", action_id)
 	trigger.set_meta("quest_message", message)
 	_quest_triggers.append(trigger)
