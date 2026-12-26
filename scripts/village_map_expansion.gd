@@ -406,6 +406,7 @@ func _add_hinged_door(house: StaticBody3D, door_name: String, hinge_position: Ve
 	panel.position = Vector3(width * 0.5, height * 0.5, 0.0)
 	pivot.add_child(panel)
 	var panel_collision := CollisionShape3D.new()
+	panel_collision.name = "DoorCollisionShape"
 	var panel_shape := BoxShape3D.new()
 	panel_shape.size = panel_mesh.size
 	panel_collision.shape = panel_shape

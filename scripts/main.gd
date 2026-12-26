@@ -588,7 +588,7 @@ func _run_headless_smoke_test() -> void:
 			push_error("A village house is missing door pivot '%s' in '%s'." % [pivot_name, door_house.name])
 			get_tree().quit(1)
 			return
-		var door_collision := door_pivot.find_child("CollisionShape3D", true, false) as CollisionShape3D
+		var door_collision := door_pivot.find_child("DoorCollisionShape", true, false) as CollisionShape3D
 		if door_collision == null:
 			push_error("Village door pivot '%s' has no collision shape." % pivot_name)
 			get_tree().quit(1)
