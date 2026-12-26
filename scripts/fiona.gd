@@ -81,9 +81,9 @@ func _process(delta: float) -> void:
 	if _steering_wheel != null:
 		_steering_wheel.rotation.z = -_steering_angle * 1.8 + sin(_vehicle_time * 5.0) * 0.008
 
+	var driving_intensity: float = clampf(absf(forward_speed) / VEHICLE_MAX_SPEED, 0.0, 1.0)
 	if _vehicle_body_pivot != null:
-		var driving_intensity := clampf(absf(forward_speed) / VEHICLE_MAX_SPEED, 0.0, 1.0)
-		var suspension_bob := sin(_vehicle_time * 11.0) * 0.009 * driving_intensity
+		var suspension_bob: float = sin(_vehicle_time * 11.0) * 0.009 * driving_intensity
 		_vehicle_body_pivot.position.y = _vehicle_body_base_position.y + suspension_bob
 		_vehicle_body_pivot.rotation.z = -_steering_angle * 0.12 * driving_intensity
 		_vehicle_body_pivot.rotation.x = sin(_vehicle_time * 6.0) * 0.006 * driving_intensity
