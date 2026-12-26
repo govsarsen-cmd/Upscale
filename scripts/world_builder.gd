@@ -1573,15 +1573,17 @@ func _add_weathered_window(side: float, wood_dark: Material, wood_mid: Material,
 	_add_box_mesh(self, "Grandpa window vertical mullion", Vector3(window_x, 2.70, -7.865), Vector3(0.055, 1.58, 0.06), wood_mid)
 	_add_box_mesh(self, "Grandpa window horizontal mullion", Vector3(window_x, 2.70, -7.86), Vector3(1.20, 0.055, 0.06), wood_mid)
 
-	# Two separate louvered shutters give each window depth and a believable silhouette.
-	for shutter_side_value in [-1.0, 1.0]:
-		var shutter_side: float = float(shutter_side_value)
+	# Stable left/right names keep smoke tests and scene lookups independent of float formatting.
+	var window_suffix: String = "Left" if side < 0.0 else "Right"
+	for shutter_index in range(2):
+		var shutter_side: float = -1.0 if shutter_index == 0 else 1.0
+		var shutter_suffix: String = "Left" if shutter_index == 0 else "Right"
 		var shutter_x: float = window_x + shutter_side * 0.88
-		var shutter := _add_box_mesh(self, "Grandpa window shutter " + str(side) + "_" + str(shutter_side), Vector3(shutter_x, 2.70, -7.875), Vector3(0.30, 1.48, 0.11), wood_dark)
+		var shutter := _add_box_mesh(self, "Grandpa window shutter " + window_suffix + " " + shutter_suffix, Vector3(shutter_x, 2.70, -7.875), Vector3(0.30, 1.48, 0.11), wood_dark)
 		shutter.rotation_degrees.z = 4.0 * shutter_side
 		for slat_index in range(5):
 			var slat_y: float = 2.13 + float(slat_index) * 0.285
-			_add_box_mesh(self, "Grandpa shutter slat " + str(side) + "_" + str(shutter_side) + "_" + str(slat_index), Vector3(shutter_x, slat_y, -7.79), Vector3(0.33, 0.055, 0.045), wood_mid)
+			_add_box_mesh(self, "Grandpa shutter slat " + window_suffix + "_" + shutter_suffix + "_" + str(slat_index), Vector3(shutter_x, slat_y, -7.79), Vector3(0.33, 0.055, 0.045), wood_mid)
 
 func _add_weathered_plank(plank_index: int, wood_mid: Material) -> void:
 	# Timber battens are distributed across the solid facade sections, never over the door or glass.

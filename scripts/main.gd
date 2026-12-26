@@ -757,7 +757,7 @@ func _run_headless_smoke_test() -> void:
 		push_error("The grandfather house door must fit its full entrance opening.")
 		get_tree().quit(1)
 		return
-	for visual_name in ["Grandpa window glass", "Grandpa window frame top", "Grandpa window vertical mullion", "Grandpa window shutter 1.0_1.0", "Grandpa window shutter -1.0_-1.0", "Grandfather door panel", "Grandfather door lower iron strap", "GrandpaPorch_Deck"]:
+	for visual_name in ["Grandpa window glass", "Grandpa window frame top", "Grandpa window vertical mullion", "Grandpa window shutter Right Right", "Grandpa window shutter Left Left", "Grandfather door panel", "Grandfather door lower iron strap", "GrandpaPorch_Deck"]:
 		if world.find_child(visual_name, true, false) == null:
 			push_error("The grandfather house entrance or window detail is missing: " + visual_name)
 			get_tree().quit(1)
