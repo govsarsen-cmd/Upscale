@@ -478,8 +478,15 @@ func _smoke_enter_trigger(trigger_id: String) -> void:
 		push_error("Smoke test could not find quest trigger: " + trigger_id)
 		get_tree().quit(1)
 		return
+	if not trigger.monitoring:
+		push_error("Smoke test found a disabled quest trigger: " + trigger_id)
+		get_tree().quit(1)
+		return
 	player.velocity = Vector3.ZERO
 	player.global_position = trigger.global_position
+	# Physics overlaps are committed after the physics step; the world scans them on the idle frame.
+	await get_tree().physics_frame
+	await get_tree().process_frame
 	await get_tree().physics_frame
 
 func _run_headless_smoke_test() -> void:
