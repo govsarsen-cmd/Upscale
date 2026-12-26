@@ -550,7 +550,10 @@ func _run_headless_smoke_test() -> void:
 		{"house": "Пустой дом", "prop": "Interior_BedFrame"},
 		{"house": "Сарай", "prop": "Barn_Workbench"}
 	]:
-		var house_root: Node3D = village_expansion.get_node_or_null(str(interior_check["house"])) as Node3D
+		var house_name: String = str(interior_check["house"])
+		var house_root: Node3D = village_expansion.get_node_or_null(house_name) as Node3D
+		if house_root == null:
+			house_root = world.get_node_or_null(house_name) as Node3D
 		if house_root == null or house_root.get_node_or_null(str(interior_check["prop"])) == null:
 			push_error("An explorable village house is missing interior props: " + str(interior_check["house"]))
 			get_tree().quit(1)
