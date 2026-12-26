@@ -749,7 +749,7 @@ func _run_headless_smoke_test() -> void:
 		push_error("The grandfather house needs a closed physical door and an approach sensor.")
 		get_tree().quit(1)
 		return
-	var grandpa_door_collision := grandpa_door.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	var grandpa_door_collision := grandpa_door.find_child("GrandpaFrontDoorCollision", true, false) as CollisionShape3D
 	var grandpa_door_shape: BoxShape3D = null
 	if grandpa_door_collision != null:
 		grandpa_door_shape = grandpa_door_collision.shape as BoxShape3D

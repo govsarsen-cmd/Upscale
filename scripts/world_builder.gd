@@ -1523,6 +1523,7 @@ func _add_grandpa_front_door(wood_dark: Material, wood_mid: Material) -> void:
 	door.collision_layer = 1
 	door.collision_mask = 1
 	var collision := CollisionShape3D.new()
+	collision.name = "GrandpaFrontDoorCollision"
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(1.90, 2.50, 0.12)
 	collision.shape = shape
